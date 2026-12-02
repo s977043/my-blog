@@ -32,3 +32,42 @@ DRAFTED / NEEDS_VERIFICATION。主張と構成を維持し6回のレビュー・
 
 - 完全checkoutで公式freeze/completeness validationと18/16件集計を実行し結果保存。独立レビュー、現行plugin試用、CI最新head、著者承認は残件。
 - 公式 npm run check の実行・最終レビュー・公開承認・予約・公開確認は残件。マージ・公開しない。
+
+## 2026-12-03 ペルソナレビューと編集反映（Claude Opus 5.5）
+
+main との競合（`docs/article-graph.md`）は `npm run build:article-graph` で再生成して解消。
+
+### ペルソナとレビュー
+
+| ペルソナ | 観点 | 結果 |
+| --- | --- | --- |
+| 実験設計・統計の専門家／事実確認 | DAT 616a56d の DECISION.md・README.md・experiment.yaml・scripts、main README（6b77abf）と照合 | 誤りなし。数値・条件・コマンド・プラグイン手順はすべて一致。DAT #341（さくら pilot・A/B/C 3条件）との混同なし。任意2点（標本の小ささの明示、「途中経過」文の根拠不明） |
+| 想定読者（導入を迷う開発者・TL） | 導入の自分事化、用語の先出し、持ち帰り | 必須4（導入、結論文の未定義語、用語表、注記の詰め込み） |
+| Qiita 編集者 | タイトル、見出し、caveat 配置、図、締め | 必須2（タイトル、caveat の分散）、図2案 |
+
+### 編集部の選別（主張・主題は不変）
+
+| 指摘 | 判断 | 理由 |
+| --- | --- | --- |
+| 導入で読者の迷いを具体化 | 採用 | 必須 |
+| 結論文を平易な語に（T0/T1・Run 等は本文で定義） | 採用 | 必須 |
+| 用語表（Run／受理済み Run／比較ブロック） | 採用 | 必須 |
+| 限界を「この実験で言えないこと」に集約 | 採用 | caveat は削らず移動のみ |
+| 標本の小ささ（各条件9 Run・n=3/シナリオ×条件、検定なし、1 Runtime・1 モデル） | 採用 | 一次情報 Limitations 13 |
+| 「実験仕様の固定版には途中経過も残っている」 | 削除 | 616a56d の README は完了状態を記録しており根拠が不明 |
+| P0 を「今回の対象外」と明示、見出しの平易化、再集計コマンドを `<details>` 化、締めに具体的な一手 | 採用 | 任意・低リスク |
+| タイトル変更（B1） | 不採用 | Advent Calendar 登録済みタイトルと一致させるため |
+| タグ変更（OSS→ClaudeCode） | 不採用 | 実験 runtime は Codex、カレンダー文脈を優先 |
+| 採用判定フロー図（B8） | 不採用 | 4行の表で足りる |
+| 「Skill を実行していない」文 | 制作メモとして削除 | 読者向け情報ではない |
+
+### 図
+
+- 追加: `images/dat-exp-001-advent/t0-vs-t1.png`（diagram-design、default style、Chrome headless で PNG 化。self_check OK）。T0/T1 の構成と結果を1枚で示す
+- Worker の補足は一次情報で範囲を確かめていないため「実装役」に留めた
+
+### 確認
+
+- `npm run check`: exit 0
+- 残件: 図の raw URL は main マージ後に有効。公式スクリプトの完全 checkout 実行・著者承認・公開は未実施
+- article-visual-review: KEEP（数値・用語・alt 整合、追加図不要）
