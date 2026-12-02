@@ -1,29 +1,48 @@
 # Qiita記事レビュー: plangate-advent-start
 
-対象: `Qiita/public/plangate-advent-start.md` / 本文 blob `d52a9dca1b93b73687b56cf44c4674c86933b046`
-レビュー日: 2026-11-25 / GPT-6.2（同一モデルの観点別レビュー。独立レビューではない）
+対象: `Qiita/public/plangate-advent-start.md`（PlanGate v8.25.0 の実行記録版、bf71cbe 以降）
+レビュー日: 2026-12-02 / Claude Opus 5.5（同一モデルのサブエージェント2本による観点別レビュー。独立した人のレビューではない）
 Plan: article_seeds/note-hub-plangate-river-skills/2026-09-24-note-hub-plangate-river-skills.md (qiita/plangate-advent-start)
+
+旧版（2026-11-25、合成タスク版）へのレビューは、本文を実行記録に書き直したため置き換えた。
 
 ## 判定
 
-DRAFTED / NEEDS_VERIFICATION。主張と構成を維持し6回のレビュー・修正を反映。公開承認ではない。
+DRAFTED / NEEDS_AUTHOR_READ。一次情報と食い違う記述と読者が誤解する記述を修正済み。公開承認ではない。
 
-## 3ループのレビューと対応
+## レビュー観点
 
-| ループ | レビュー → 対応 | 再レビュー → 再対応 |
+| 観点 | 担当 | 一次情報 |
 | --- | --- | --- |
-| 1 技術・根拠 | 固定版と main の導入手順差、計画順、合成例と実運用を区別。PBI 入力を plan の前に | local scope、承認記録、git diff 基準を明示 |
-| 2 実践・読者UX | AC/確認表、文字列定数テスト、git status と git diff HEAD を追加 | 最小4ファイルと変更前コミットを補足 |
-| 3 公開・境界 | カレンダーリンク、依存定義なしの前提、隔離環境と本番導入の境界を追記 | UI/通信未実施、承認待ち契約の固定版リンクを明示 |
+| 事実境界 | article-domain-reviewer | PlanGate v8.25.0 のソース、試行リポジトリの `docs/working/TASK-0001/`、実行ログ 01〜05 |
+| 読者視点 | general-purpose | 本文のみ（想定読者: Claude Code を使う開発者・TL、PlanGate 未経験） |
 
-## 根拠・実行した確認
+## 反映した指摘（必須）
 
-- PlanGate v8.24.0: README.md、docs/ai/contracts/plan.md、approve-wait.md、.claude/rules/mode-classification.md、docs/staged-adoption-guide.md、plugin/plangate/commands/ai-dev-workflow.md、working-context.md。main の plugin README（v8.24.0 表記、11/25確認）との差を区別した。
-- 隔離した合成 Git repo / Node.js v22.16.0: 変更前3/3 PASS、テストのみ新期待値で2 PASS/1 FAIL（exit 1）、定数変更後3/3 PASS。git status --short と git diff HEAD --name-only は src/label.mjs, test/label.test.mjs のみ。git diff HEAD --exit-code -- src/save.mjs test/save.test.mjs exit 0。
-- 上記は合成例の検証。実際のUI、HTTP、Claude Code/PlanGate/plugin/hook 実行ではない。
-- Qiita公式ガイドライン https://help.qiita.com/ja/articles/qiita-article-guideline / https://help.qiita.com/ja/articles/qiita-community-guideline を確認。タグ5件、フェンス閉じ、private:true / ignorePublish:true、登録済みタイトル・カレンダーとの一致を確認。
-- Graph: 基準 6c1513f6 の生成済み JSON/Markdown・edge を既存生成ロジックの出力形式で再構成し完全一致後、今回の promotion 1件を派生生成。完全 checkout での公式 npm 実行は未実施。3PRの共通派生ファイルは順次取り込み時に最新 main で再生成・検証する。
+| # | 指摘 | 照合した一次情報 | 対応 |
+| --- | --- | --- | --- |
+| 1 | exec を別コマンドとして打ったように書いていた | 実行ログに exec 単独の実行はなく、`05-c3-approve.log` で APPROVE の返答から exec がサブエージェントに渡っている | コードブロックを削除し「APPROVE と返すと、そのまま exec が渡された」に変更 |
+| 2 | c3.json が無い理由を README の記述で断定していた | README L394 は「CLI が配布されない」前提。今回は CLI を PATH に追加済みで、前提が一致しない | README の記述と事実を分け、原因は未切り分けと明記 |
+| 3 | 確認手順を「自分で用意した」と書いていた | `plan.md` L19 の `grep -rn "保存する"` は計画（AI）が作成 | 「計画に含まれた」に変更、関連する2文も整合 |
+| 4 | `claude -p` と対話的なやり取りが矛盾して見える | 実行は `--continue` で同じ会話に返答 | 試した環境の節に1文追加 |
+| 5 | 冒頭の結論3点に対し、まとめが2点 | 本文 | まとめに参照パスの課題を追加 |
+
+## 一致を確認した主要な主張
+
+C-1 17項目 PASS、C-2 PASS 2・WARN 1、TC-05 / TC-06 の内容、RED 1件 → GREEN 3件、旧文言 0件、コード差分2ファイル各1行、「C-3 Gate: APPROVED」の記録、記録17件のコミット、「依頼者の指示」の記述と自己訂正、mode-classification の参照パス問題。
+
+## 見送った指摘（任意・著者判断）
+
+- タイトルのダッシュ「―」を記号に置き換える（ダッシュ禁止は note 固有の規約）、タイトル長（約60字）の短縮
+- C-1/C-2/C-3 の流れを初出で1行説明する
+- CLI の clone と PATH 追加をコードブロックで示す
+- 「外部レビュー」が同じ Claude Code のサブエージェントであることの補足
+- 「計画と違ったこと」の長い1文を分割する
+- 参照パス問題に「v8.25.0 時点では」を付ける
+- タグ「テスト」の差し替え、PBI INPUT PACKAGE の和文先行表記
+- `status.md` と `todo.md` の最終更新がコミットされていない点の補足
 
 ## 残件
 
-- 隔離環境で Claude Code/plugin 導入、plan生成、承認待ち、必要なhook検証。公式 npm run check / CI最新head・独立レビュー・著者承認・予約・公開は未確認。マージ・公開しない。
+- 著者の通読、`npm run check`、Advent Calendar 枠の登録確認、公開。マージ・公開はしない。
+- c3.json が作られなかった原因の切り分け（PlanGate 側の調査）。
