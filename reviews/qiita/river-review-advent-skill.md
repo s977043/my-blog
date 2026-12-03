@@ -33,3 +33,29 @@ DRAFTED / NEEDS_VERIFICATION。主張と構成を維持し6回のレビュー・
 
 - 完全取得した隔離環境で npm ci / npm run eval:fixtures、plugin実行と対象外ケースを検証し証拠保存。独立レビュー・CI最新head・著者承認は残件。
 - 公式 npm run check の実行・最終レビュー・公開承認・予約・公開確認は残件。マージ・公開しない。
+
+## 2026-12-03 ペルソナレビューと編集部反映（Claude Opus 5.5）
+
+ペルソナ3本を並列実行（同一モデル系。独立レビューではない）: 想定読者（開発者・TL）/ Qiita 編集者 / River Review 事実照合（v1.139.5 クローンで全主張を照合）。
+
+### 編集部判断（主張・主題は維持）
+
+| 区分 | 指摘 | 対応 |
+| --- | --- | --- |
+| 必須 | 表の fixture 名が golden と対応していない（`01-silent-catch.diff` には同名 golden なし） | 一次情報で確認し、fixture `01-silent-catch-happy.md` ↔ golden 同名に修正。golden 列を追加 |
+| 必須 | fixture / golden / NO_ISSUES / NO_REVIEW の初出説明不足 | 単体テストの入力・期待値として定義し、NO_ISSUES と NO_REVIEW を対比で明示。冒頭の問いと接続 |
+| 必須 | タイトルの全角ダッシュ | 「：」に置換 |
+| 必須 | 冒頭のフックが弱い | 告知直後に問いを太字で配置 |
+| 必須 | 締めの行動が曖昧 | River Review 不要でできる3ステップに。Issue リンクを追加 |
+| 必須 | Review Coverage の説明不足 | 「実行範囲を指摘件数と別に記録する実験的な仕組み」と定義 |
+| 任意・採用 | 但し書きの密集 | `--phase` を note info、導入版・APIキー・Skill 実行保証を note warn に集約。評価前提を箇条書き化 |
+| 任意・採用 | 図の追加 | 指摘ゼロの分岐図、fixture/golden 照合図を diagram-design で作成（PNG） |
+| 任意・保留 | 節の並べ替え・タグ「テスト」の差し替え | 構成変更が大きく、公開直前の範囲外として保留 |
+
+### 確認結果
+
+- 事実照合: v1.139.5 で主張は OK（fixture 表の1件のみ NG→修正）。API キー不要の記述は UNVERIFIED のまま（README の記述に依拠）。
+- v1.141.0 との差分で、記事が参照するファイルの変更なし。v1.139.5 固定を維持。
+- `npm run eval:fixtures` を v1.139.5 で実行し exit 0（17ケース PASS）。ただし Node v26（EBADENGINE 警告）での結果のため本文には載せない。
+- `npm run check` exit 0。
+- 図の画像 URL は main マージ後に有効になる。article-visual-review はセッション中断で未完了（目視確認のみ）。
