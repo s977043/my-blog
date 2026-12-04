@@ -58,4 +58,11 @@ DRAFTED / NEEDS_VERIFICATION。主張と構成を維持し6回のレビュー・
 - v1.141.0 との差分で、記事が参照するファイルの変更なし。v1.139.5 固定を維持。
 - `npm run eval:fixtures` を v1.139.5 で実行し exit 0（17ケース PASS）。ただし Node v26（EBADENGINE 警告）での結果のため本文には載せない。
 - `npm run check` exit 0。
-- 図の画像 URL は main マージ後に有効になる。article-visual-review はセッション中断で未完了（目視確認のみ）。
+- 図の画像 URL は main マージ後に有効になる。
+
+### article-visual-review（2026-12-04）
+
+- `river-review-advent-fixture-golden.png`: KEEP（定義→図→表の順、用語・01/02 の対応が本文と一致、alt 十分）
+- `river-review-advent-zero-findings.png`: KEEP（NO_ISSUES / NO_REVIEW の定義と分岐が一致。下端の一文は本文と軽く重複するが要点表示として許容）
+- ADD なし（Review Coverage は表で足りる）。UPDATE / REMOVE なしのため本文・図は変更しない
+- 残件: マージ後に raw URL での表示を確認する
