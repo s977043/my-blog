@@ -66,3 +66,16 @@ DRAFTED / NEEDS_VERIFICATION。主張と構成を維持し6回のレビュー・
 - `river-review-advent-zero-findings.png`: KEEP（NO_ISSUES / NO_REVIEW の定義と分岐が一致。下端の一文は本文と軽く重複するが要点表示として許容）
 - ADD なし（Review Coverage は表で足りる）。UPDATE / REMOVE なしのため本文・図は変更しない
 - 残件: マージ後に raw URL での表示を確認する
+
+## 2026-12-04 外部レビュー（Codex / Antigravity）とデザイン確認
+
+| レビュー | 結果 | 主な反映 |
+| --- | --- | --- |
+| Codex（内容、v1.139.5 静的照合） | 必須4・任意2 | `NO_ISSUES` を「確認済みの証拠」と読める表現を修正し、実行未確認の扱いを追加。golden は自動採点されず Promptfoo は `.diff` とキーワードで検査する旨を追記。まとめの手順3を「期待した判断が出たか」の確認に変更。review-local の対象確認（`対象:`、未追跡は対象外）を追記。eval の照合内容を具体化 |
+| Antigravity（日本語表現） | 必須9・任意9 | 翻訳調（「処理を失う」「入口があります」「存在します」）、主述のねじれ、硬い否定の連続、箇条書きの文体、冒頭の重複、「こと〜こと」、数詞の揺れを修正 |
+| デザイン（diagram-design / design-critique 基準） | 図追加不要・UX必須2 | 「指摘ゼロを二つに分ける」節を独立させ、Coverage 節を「実行状態を指摘件数と分けて記録する」に改題して結論の重複を解消。warn を2項目に絞り API キーは本文へ |
+
+- Codex 指摘のうち Promptfoo 設定・review-local の対象解決・Review Coverage 仕様（意図的スキップは未観測、ゲート連携は opt-in）は v1.139.5 の一次情報で確認済み。
+- 図の公開 URL（Codex 必須4）はマージ後に raw URL と Qiita プレビューで確認する（残件）。
+- 見送り: 図の下端キャプション削除、golden 横ラベル位置の調整（任意。図は KEEP 判定済み）。
+- `npm run check` exit 0。
