@@ -1,5 +1,5 @@
 ---
-title: "Claude Codeに任せる前に「変えないこと」を決める：PlanGateで小さなタスクを回した記録"
+title: Claude Codeに任せる前に「変えないこと」を決める：PlanGateで小さなタスクを回した記録
 tags:
   - ClaudeCode
   - AI駆動開発
@@ -7,11 +7,11 @@ tags:
   - PlanGate
   - 生成AI
 private: true
-updated_at: null
-id: null
+updated_at: '2026-12-06T20:29:18+09:00'
+id: 00819aef2e6a29756dc9
 organization_url_name: null
 slide: false
-ignorePublish: true
+ignorePublish: false
 posting_campaign_uuid: null
 agreed_posting_campaign_term: false
 ---
