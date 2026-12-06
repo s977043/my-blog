@@ -6,10 +6,10 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 
 ## Summary
 
-- Seeds: 29
-- Explicit provenance contract: 21
+- Seeds: 30
+- Explicit provenance contract: 22
 - Legacy seeds: 8
-- Promotion edges: 16
+- Promotion edges: 17
 - Seeds with open author input gate: 6
 
 ## Seeds
@@ -45,6 +45,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 | `seed-20260923-agent-role-boundaries` | 2026-09-23 | seed | external | verified | 0 | analysis, insight | AIエージェントを増やす前に、役割と委譲境界を分ける | `article_seeds/media-operating-system/2026-09-23-agent-role-boundaries.md` | 0 |
 | `seed-20260923-publish-contract` | 2026-09-23 | seed | external | verified | 0 | analysis, tutorial, insight | 自動投稿より先に、公開前の契約とfail-closedを固定する | `article_seeds/media-operating-system/2026-09-23-publish-contract.md` | 0 |
 | `seed-20260924-note-hub-plangate-river-skills` | 2026-09-24 | seed | external | verified | 0 | insight, analysis | 計画を止める・判断を残す・手順を渡す：PlanGate / River Review / Agent Skills の入口 | `article_seeds/note-hub-plangate-river-skills/2026-09-24-note-hub-plangate-river-skills.md` | 1 |
+| `seed-20261128-self-introduction` | 2026-11-28 | seed | experience | verified | 0 | experience | note の自己紹介記事 | `article_seeds/self-introduction/2026-11-28-self-introduction.md` | 1 |
 
 ## Promotions
 
@@ -64,6 +65,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 - `seed-20261106-dat-observation-gaps` → articles/dat-observation-gaps.md
 - `seed-20261120-ai-review-cognitive-load` → articles_note/published/nf4a30bdbb91d.md
 - `seed-20261126-proni-pr-review-order` → articles_note/new/PRONI-pr-review-order.md
+- `seed-20261128-self-introduction` → articles_note/new/self-introduction-story.md
 
 ## Warnings
 
