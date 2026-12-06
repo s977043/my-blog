@@ -1,5 +1,5 @@
 ---
-title: "AIのコードレビューを信用するのではなく、検証する：自作OSS River Reviewでレビュー基準をテストする"
+title: AIのコードレビューを信用するのではなく、検証する：自作OSS River Reviewでレビュー基準をテストする
 tags:
   - AI駆動開発
   - コードレビュー
@@ -7,11 +7,11 @@ tags:
   - OSS
   - テスト
 private: true
-updated_at: null
-id: null
+updated_at: '2026-12-06T20:10:07+09:00'
+id: 9e228e518be155b01bd9
 organization_url_name: null
 slide: false
-ignorePublish: true
+ignorePublish: false
 posting_campaign_uuid: null
 agreed_posting_campaign_term: false
 ---

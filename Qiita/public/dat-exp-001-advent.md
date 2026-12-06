@@ -1,17 +1,17 @@
 ---
-title: "マルチエージェントは本当に必要なのか？ 自作OSS「DAT」で18回比較実験して分かったこと"
+title: マルチエージェントは本当に必要なのか？ 自作OSS「DAT」で18回比較実験して分かったこと
 tags:
   - AIエージェント
   - AI駆動開発
-  - Codex
+  - codex
   - OSS
   - マルチエージェント
 private: true
-updated_at: null
-id: null
+updated_at: '2026-12-06T20:10:38+09:00'
+id: 529fd695aaf2da5fc027
 organization_url_name: null
 slide: false
-ignorePublish: true
+ignorePublish: false
 posting_campaign_uuid: null
 agreed_posting_campaign_term: false
 ---
