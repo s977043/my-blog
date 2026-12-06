@@ -71,3 +71,34 @@ CI on head: success (run 47569538131).
 Independent review complete. Article Contract held. No must/high issues. Ready for author final review of text, title, and cover selection.
 
 Remaining: author cover A/B choice, note live preview, formal finalize if desired, author approval before merge/publish/contest entry.
+
+---
+
+## 追記: 編集部による言い回し改善パス（最新原稿対象）
+
+- 対象: articles_note/new/ai-expanded-2026-reflection.md（PR #1086, 開始時 head d83b34d の原稿）
+- 上記の旧レビュー（Target head c4f240c8）は旧原稿を対象としたもので、本追記の改稿後の原稿には適用しない。
+- 観点: article-humanizer-ja / note-article-review / note-thesis-review-loop（loops=3）を同一エージェントが観点切替で実施。独立レビューではない。
+- 独立 Codex / Antigravity レビュー: 未実施（UNVERIFIED）。
+
+### 変更（6箇所、主張・事実・数値・経験は不変）
+
+| 箇所 | 変更 | 区分 |
+|---|---|---|
+| わがまま節 | 「私の言葉でいえば」の独立段落を前段へ統合 | 回りくどさ削減 |
+| わがまま節 | 「押し通したいわけではありません」の否定対比を削除 | 不自然な対比 |
+| 任せ方節 | 「もちろん、〜ではありません」を「〜とは限りません」へ圧縮 | 回りくどさ削減 |
+| Gemini/Codex節 | 「記録から確認できるのは〜」を1文化、「AIの数を増やすことが目的ではありません」を削除し目的を直接記述 | 否定対比・冗長 |
+| 確かめる仕組み節 | 「〜増やすのではなく」を「〜は増やさず」へ（2箇所） | 不自然な対比 |
+| 結び | 「実現したいことを試せる機会が増えたからこそ」を削除（冒頭・導入との重複） | 繰り返し |
+
+### lint 分類
+
+- check:article-sentence-style: OK（混在なし）
+- check:article-language-density: WARN 2件。いずれも意図的に残す。L95 は DAT の正式名称の定義句、末尾は関連記事リンク集の題名で、本文表現ではない。
+
+### 残課題・著者確認
+
+- 見出し・題名は維持。著者の言葉（わがまま）は保持。
+- 結びの太字、「正しいものを正しく作る〜」の太字は著者の主張核として残した。著者判断で外してよい。
+- 独立 Codex（内容・主張境界）と Antigravity（日本語）の確認は未実施。
