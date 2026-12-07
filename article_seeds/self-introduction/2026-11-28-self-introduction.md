@@ -102,7 +102,7 @@ note 個人アカウントに自己紹介記事がない。記事が増えたの
 - channel: note（個人）
 - slug: self-introduction-story（`self-introduction` の別案。2026-12-04 著者の指示で、現案を残したまま作成。どちらを採るかは著者が選ぶ）
 - article_type: experience
-- 仮タイトル: 自己紹介｜AIとチームで、遠くへ
+- 仮タイトル: 自己紹介｜すべてに理由がある。AIとチームで、遠くへ（2026-12-07 著者が選択）
 - reader_problem: `self-introduction` と同じ
 - central_claim: 最初の現場で学んだ「影響は扇状に広がる」「証跡を残す」「すべてに理由がある」と、現場・スクラム・マネジメントの総合力が、いま AI をチーム開発に乗せる仕事の強みになっている
 - out_of_scope: `self-introduction` と同じ「書かない範囲」。CTO の時期は個人の振り返りにとどめ、役職変更の理由や社内事情と読まれる書き方をしない
