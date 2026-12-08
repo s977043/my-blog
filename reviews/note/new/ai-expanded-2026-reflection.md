@@ -102,3 +102,23 @@ Remaining: author cover A/B choice, note live preview, formal finalize if desire
 - 見出し・題名は維持。著者の言葉（わがまま）は保持。
 - 結びの太字、「正しいものを正しく作る〜」の太字は著者の主張核として残した。著者判断で外してよい。
 - 独立 Codex（内容・主張境界）と Antigravity（日本語）の確認は未実施。
+
+## note-finalize Workflow（2026-12-08、894eb4a 時点）
+
+判定は UNVERIFIED。blocker はなし。言語密度・図・編集の各 Gate は PASS で、Domain Gate だけが一次情報に届かず未検証になった。
+
+Domain Gate が未検証とした事実主張は、メインセッションで一次情報と照合し、すべて一致した。
+
+| 主張 | 照合した一次情報 | 結果 |
+|---|---|---|
+| River Review と PlanGate は個人リポジトリ | `gh repo view` の owner（どちらも s977043） | 一致 |
+| PlanGate でマージ完了報告を信じて PR を閉じ、リモートブランチを削除した | 公開済み note `nb5d70c30380b` | 一致 |
+| River Review でレビューを3本入れても欠陥が2つ残り、原因は入力の作り方 | 公開済み note `nf4a30bdbb91d` | 一致 |
+| 5月17日に Gemini が、適用済みの誤認を防ぐ案と迂回を不要にする案を出して採用された | PlanGate `docs/working/TASK-0070/direction-codex-gemini.md`（e8d977f）の G1・G2 | 一致 |
+| DAT は15日間で109件、84件で所要時間が unknown、追加した4項目は0件、全件が validator を通過 | Zenn `articles/dat-observation-gaps.md` | 一致 |
+
+任意の指摘（反映していない）:
+
+- 結論の問いは「実現したいこと」と「確かめ方」の2つで、冒頭の3要素から「何を任せるか」が抜けている（編集）
+- 5月17日の Gemini の貢献が、2つの節で2回出てくる（編集）
+- 「確かめたこと／確かめていないこと」の比較図や、改善のループ図を追加する（図）
