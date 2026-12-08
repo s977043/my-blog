@@ -5,9 +5,9 @@ tags:
   - コードレビュー
   - ClaudeCode
   - OSS
-  - テスト
+  - CodeRabbit
 private: true
-updated_at: '2026-12-06T20:10:07+09:00'
+updated_at: '2026-12-07T18:07:55+09:00'
 id: 9e228e518be155b01bd9
 organization_url_name: null
 slide: false

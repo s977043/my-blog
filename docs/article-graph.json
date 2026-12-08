@@ -598,6 +598,34 @@
       "legacy": false
     },
     {
+      "id": "seed-20261206-ai-expanded-2026-reflection",
+      "path": "article_seeds/ai-driven-development/2026-12-06-ai-expanded-2026-reflection.md",
+      "title": "AIに任せるほど、「確かめ方」を作り直した2026年",
+      "date": "2026-12-06",
+      "status": "seed",
+      "topics": [
+        "ai-driven-development",
+        "decision-making",
+        "experience",
+        "verification",
+        "knowledge-sharing"
+      ],
+      "source": "experience",
+      "source_url": "https://note.com/mine_unilabo/n/n5fe2e97b9600",
+      "source_ref": "https://github.com/s977043/my-blog/issues/1085",
+      "evidence_status": "observed",
+      "promoted_to": [
+        "articles_note/new/ai-expanded-2026-reflection.md"
+      ],
+      "article_type_candidates": [
+        "experience",
+        "insight"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
       "id": "seed-20261103-omikuji-lockfile-repair",
       "path": "article_seeds/app-development/2026-11-03-omikuji-lockfile-repair.md",
       "title": "pnpmの重複lock修復と検証範囲を分ける",
@@ -840,6 +868,11 @@
       "from": "seed-20261128-self-introduction",
       "relation": "promoted_to",
       "to": "articles_note/new/self-introduction-story.md"
+    },
+    {
+      "from": "seed-20261206-ai-expanded-2026-reflection",
+      "relation": "promoted_to",
+      "to": "articles_note/new/ai-expanded-2026-reflection.md"
     }
   ],
   "warnings": [
