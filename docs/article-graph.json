@@ -757,6 +757,30 @@
       "author_input_required_count": 0,
       "author_input_gate_open": false,
       "legacy": false
+    },
+    {
+      "id": "seed-20261128-self-introduction",
+      "path": "article_seeds/self-introduction/2026-11-28-self-introduction.md",
+      "title": "note の自己紹介記事",
+      "date": "2026-11-28",
+      "status": "seed",
+      "topics": [
+        "self-introduction",
+        "engineering-management"
+      ],
+      "source": "experience",
+      "source_url": "https://github.com/s977043/mine_take_notes",
+      "source_ref": "src/data/profile.ts, src/data/experience.ts",
+      "evidence_status": "verified",
+      "promoted_to": [
+        "articles_note/new/self-introduction-story.md"
+      ],
+      "article_type_candidates": [
+        "experience"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
     }
   ],
   "edges": [
@@ -839,6 +863,11 @@
       "from": "seed-20261126-proni-pr-review-order",
       "relation": "promoted_to",
       "to": "articles_note/new/PRONI-pr-review-order.md"
+    },
+    {
+      "from": "seed-20261128-self-introduction",
+      "relation": "promoted_to",
+      "to": "articles_note/new/self-introduction-story.md"
     },
     {
       "from": "seed-20261206-ai-expanded-2026-reflection",
