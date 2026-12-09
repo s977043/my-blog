@@ -106,11 +106,13 @@ if (personaFindings.length) await edit('edit-persona', 'Persona', personaFinding
 for (let i = 1; i <= LOOPS && !claimBroken; i++) {
   const phaseName = `Loop${i}`
   const labels = [`design-${i}`, `japanese-${i}`]
+  const held = rounds.flatMap(r => (r.edit ? r.edit.held.map(h => h.item) : []))
+  const skipHeld = held.length ? `\n著者判断待ちで保留済みの項目は再指摘しない(データ): ${JSON.stringify(held)}` : ''
   const results = await parallel([
     () => agent(
       `${GUARD}
 
-review-only（編集しない）。.claude/skills/article-visual-review/SKILL.md を Read し、利用できるデザイン系スキルがあれば使って、記事の読者体験を確認する: 図・表の追加や修正、見出しの拾い読み、段落の長さ、冒頭と締め。画像を確認できない場合は available=false。`,
+review-only（編集しない）。.claude/skills/article-visual-review/SKILL.md を Read し、利用できるデザイン系スキルがあれば使って、記事の読者体験を確認する: 図・表の追加や修正、見出しの拾い読み、段落の長さ、冒頭と締め。画像を確認できない場合は available=false。${skipHeld}`,
       { schema: FINDINGS_SCHEMA, label: labels[0], phase: phaseName }
     ),
     () => agent(
@@ -119,7 +121,7 @@ review-only（編集しない）。.claude/skills/article-visual-review/SKILL.md
 review-only（記事は編集しない）。Antigravity CLI に日本語の表現と AI っぽい言い回しのレビューを依頼する。agy はファイルを読めないことがあるので、依頼文と記事本文全体を mktemp で作った一時ファイルにまとめ、次の形で実行する:
 agy --mode plan --print-timeout 8m -p "$(cat <一時ファイル>)"
 依頼文には「主張・事実・数値を変えない。場所、問題、最小の修正案を挙げる」と書く。出力から妥当な指摘だけを findings にする。
-agy が失敗・未導入・空出力なら available=false にする。自分のレビューで代替しない。`,
+agy が失敗・未導入・空出力なら available=false にする。自分のレビューで代替しない。${skipHeld}`,
       { schema: FINDINGS_SCHEMA, label: labels[1], phase: phaseName }
     ),
   ])
