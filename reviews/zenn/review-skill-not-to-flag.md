@@ -30,7 +30,7 @@ note 版の初稿で受けた Codex / agy のレビューは、媒体変更で�
 
 ## 公開前の確認事項
 
-- タイトルは著者確認待ち
+- タイトルは 2026-12-09 に著者が確認した（仮タイトルのまま）
 - river-review #3001（Draft・未マージ）は本文で触れず、リンクもしていない
 - 評価設定のずれは River Review 側の課題。公開前に直した場合は、本文の時点表記と合わせて見直す
 - 公開時に `river-review-core-design` / `river-review-judgment-placement` から本記事へ張り返す
