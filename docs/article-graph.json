@@ -673,6 +673,30 @@
       "legacy": false
     },
     {
+      "id": "seed-20261209-name-failure-before-adding-agents",
+      "path": "article_seeds/dat-adding-agents/2026-12-09-name-the-failure-before-adding-agents.md",
+      "title": "エージェントを足す前に、減らしたい失敗を言えるか",
+      "date": "2026-12-09",
+      "status": "seed",
+      "topics": [
+        "ai-agent",
+        "dynamic-agent-topology"
+      ],
+      "source": "experience",
+      "source_url": "https://github.com/s977043/dynamic-agent-topology/pull/353",
+      "source_ref": "s977043/dynamic-agent-topology experiments/EXP-001-t0-vs-t1/DECISION.md, docs/ARCHITECTURE_GUIDE.ja.md (main d93189f)",
+      "evidence_status": "verified",
+      "promoted_to": [
+        "articles_note/new/name-the-failure-before-adding-agents.md"
+      ],
+      "article_type_candidates": [
+        "insight"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
       "id": "seed-20260911-media-operating-system-boundaries",
       "path": "article_seeds/media-operating-system/2026-09-11-four-repository-media-operating-system.md",
       "title": "Webメディアを4つのリポジトリに分けた。分けたかったのはコードではなく「変更理由」だった",
@@ -896,6 +920,11 @@
       "from": "seed-20261206-ai-expanded-2026-reflection",
       "relation": "promoted_to",
       "to": "articles_note/new/ai-expanded-2026-reflection.md"
+    },
+    {
+      "from": "seed-20261209-name-failure-before-adding-agents",
+      "relation": "promoted_to",
+      "to": "articles_note/new/name-the-failure-before-adding-agents.md"
     }
   ],
   "warnings": [
