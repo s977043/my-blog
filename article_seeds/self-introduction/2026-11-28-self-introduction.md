@@ -11,7 +11,7 @@ source_url: https://github.com/s977043/mine_take_notes
 source_ref: src/data/profile.ts, src/data/experience.ts
 evidence_status: verified
 promoted_to:
-  - articles_note/new/self-introduction-story.md
+  - articles_note/published/ncca66b762ee8.md
 article_type_candidates:
   - experience
 ---

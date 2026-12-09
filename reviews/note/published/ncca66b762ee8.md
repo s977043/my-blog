@@ -1,4 +1,4 @@
-# レビュー: articles_note/new/self-introduction-story.md
+# レビュー: articles_note/published/ncca66b762ee8.md（レビュー時: articles_note/new/self-introduction-story.md、2026-12-09 公開）
 
 - 日付: 2026-12-04
 - 方式: 内容は Codex、日本語は Antigravity、図と UX は article-visual-reviewer。統合と反映はメインセッション

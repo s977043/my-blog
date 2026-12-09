@@ -615,7 +615,7 @@
       "source_ref": "https://github.com/s977043/my-blog/issues/1085",
       "evidence_status": "observed",
       "promoted_to": [
-        "articles_note/new/ai-expanded-2026-reflection.md"
+        "articles_note/published/n37227faff87e.md"
       ],
       "article_type_candidates": [
         "experience",
@@ -818,7 +818,7 @@
       "source_ref": "src/data/profile.ts, src/data/experience.ts",
       "evidence_status": "verified",
       "promoted_to": [
-        "articles_note/new/self-introduction-story.md"
+        "articles_note/published/ncca66b762ee8.md"
       ],
       "article_type_candidates": [
         "experience"
@@ -912,12 +912,12 @@
     {
       "from": "seed-20261128-self-introduction",
       "relation": "promoted_to",
-      "to": "articles_note/new/self-introduction-story.md"
+      "to": "articles_note/published/ncca66b762ee8.md"
     },
     {
       "from": "seed-20261206-ai-expanded-2026-reflection",
       "relation": "promoted_to",
-      "to": "articles_note/new/ai-expanded-2026-reflection.md"
+      "to": "articles_note/published/n37227faff87e.md"
     }
   ],
   "warnings": [
