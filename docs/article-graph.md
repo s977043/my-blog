@@ -6,10 +6,10 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 
 ## Summary
 
-- Seeds: 32
-- Explicit provenance contract: 24
+- Seeds: 33
+- Explicit provenance contract: 25
 - Legacy seeds: 8
-- Promotion edges: 18
+- Promotion edges: 19
 - Seeds with open author input gate: 6
 
 ## Seeds
@@ -42,6 +42,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 | `seed-20261126-proni-pr-review-order` | 2026-11-26 | seed | experience | observed | 0 | experience, insight | 小さいPRでもレビュー待ちは溜まる。後続をブロックするかでレビューの順番を決める | `article_seeds/ai-driven-development/2026-11-26-proni-pr-review-order.md` | 1 |
 | `seed-20261206-ai-expanded-2026-reflection` | 2026-12-06 | seed | experience | observed | 0 | experience, insight | AIに任せるほど、「確かめ方」を作り直した2026年 | `article_seeds/ai-driven-development/2026-12-06-ai-expanded-2026-reflection.md` | 1 |
 | `seed-20261207-three-lessons-ai-team` | 2026-12-07 | seed | experience | observed | 0 | experience, how-to | 最初の現場の3つの学びを、AIのチーム導入でどう使うか | `article_seeds/ai-driven-development/2026-12-07-three-lessons-ai-team.md` | 0 |
+| `seed-20261209-review-comment-to-team-criteria` | 2026-12-09 | draft | experience | verified | 0 | experience, insight | レビュー指摘は「指摘しない条件」まで書くと、チームの判断基準になる | `article_seeds/ai-driven-development/2026-12-09-review-comment-to-team-criteria.md` | 1 |
 | `seed-20261103-omikuji-lockfile-repair` | 2026-11-03 | seed | external | verified | 0 | analysis | pnpmの重複lock修復と検証範囲を分ける | `article_seeds/app-development/2026-11-03-omikuji-lockfile-repair.md` | 1 |
 | `seed-20260911-media-operating-system-boundaries` | 2026-09-11 | seed | experience | observed | 0 | experience, analysis | Webメディアを4つのリポジトリに分けた。分けたかったのはコードではなく「変更理由」だった | `article_seeds/media-operating-system/2026-09-11-four-repository-media-operating-system.md` | 1 |
 | `seed-20260923-agent-role-boundaries` | 2026-09-23 | seed | external | verified | 0 | analysis, insight | AIエージェントを増やす前に、役割と委譲境界を分ける | `article_seeds/media-operating-system/2026-09-23-agent-role-boundaries.md` | 0 |
@@ -69,6 +70,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 - `seed-20261126-proni-pr-review-order` → articles_note/new/PRONI-pr-review-order.md
 - `seed-20261128-self-introduction` → articles_note/new/self-introduction-story.md
 - `seed-20261206-ai-expanded-2026-reflection` → articles_note/new/ai-expanded-2026-reflection.md
+- `seed-20261209-review-comment-to-team-criteria` → articles_note/new/review-comment-to-team-criteria.md
 
 ## Warnings
 

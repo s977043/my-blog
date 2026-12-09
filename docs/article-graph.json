@@ -649,6 +649,31 @@
       "legacy": false
     },
     {
+      "id": "seed-20261209-review-comment-to-team-criteria",
+      "path": "article_seeds/ai-driven-development/2026-12-09-review-comment-to-team-criteria.md",
+      "title": "レビュー指摘は「指摘しない条件」まで書くと、チームの判断基準になる",
+      "date": "2026-12-09",
+      "status": "draft",
+      "topics": [
+        "code-review",
+        "river-review"
+      ],
+      "source": "experience",
+      "source_url": "https://github.com/s977043/river-review",
+      "source_ref": "s977043/river-review PR #1529, #1536, #3001 (head 47bf775)",
+      "evidence_status": "verified",
+      "promoted_to": [
+        "articles_note/new/review-comment-to-team-criteria.md"
+      ],
+      "article_type_candidates": [
+        "experience",
+        "insight"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
       "id": "seed-20261103-omikuji-lockfile-repair",
       "path": "article_seeds/app-development/2026-11-03-omikuji-lockfile-repair.md",
       "title": "pnpmの重複lock修復と検証範囲を分ける",
@@ -896,6 +921,11 @@
       "from": "seed-20261206-ai-expanded-2026-reflection",
       "relation": "promoted_to",
       "to": "articles_note/new/ai-expanded-2026-reflection.md"
+    },
+    {
+      "from": "seed-20261209-review-comment-to-team-criteria",
+      "relation": "promoted_to",
+      "to": "articles_note/new/review-comment-to-team-criteria.md"
     }
   ],
   "warnings": [
