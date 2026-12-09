@@ -14,7 +14,7 @@ source_url: https://note.com/mine_unilabo/n/n5fe2e97b9600
 source_ref: https://github.com/s977043/my-blog/issues/1085
 evidence_status: observed
 promoted_to:
-  - articles_note/new/ai-expanded-2026-reflection.md
+  - articles_note/published/n37227faff87e.md
 article_type_candidates:
   - experience
   - insight
