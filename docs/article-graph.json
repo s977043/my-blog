@@ -664,7 +664,7 @@
       "source_ref": "https://github.com/s977043/PlanGate/pull/1692",
       "evidence_status": "observed",
       "promoted_to": [
-        "articles_note/new/review-verify-approve-before-delegating-ai.md"
+        "articles/plangate-review-verify-approve.md"
       ],
       "article_type_candidates": [
         "experience",
@@ -926,7 +926,7 @@
     {
       "from": "seed-20261209-review-verify-approve",
       "relation": "promoted_to",
-      "to": "articles_note/new/review-verify-approve-before-delegating-ai.md"
+      "to": "articles/plangate-review-verify-approve.md"
     }
   ],
   "warnings": [

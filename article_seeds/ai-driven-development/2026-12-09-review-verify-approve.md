@@ -12,7 +12,7 @@ source_url: https://github.com/s977043/PlanGate/pull/1692
 source_ref: https://github.com/s977043/PlanGate/pull/1692
 evidence_status: observed
 promoted_to:
-  - articles_note/new/review-verify-approve-before-delegating-ai.md
+  - articles/plangate-review-verify-approve.md
 article_type_candidates:
   - experience
   - insight
@@ -47,14 +47,15 @@ AIに任せる前の計画で、完了の条件と、レビュー・検証・承
 - [ ] 著者が本人語りを確認する
 - [ ] PR #1692 のマージ後に、未マージの記述と参照先を差し替える
 
-## Draft Article Plan: note/review-verify-approve-before-delegating-ai
+## Draft Article Plan: zenn/plangate-review-verify-approve
 
-- channel: note
-- slug: review-verify-approve-before-delegating-ai
-- article_type: experience
+- channel: zenn
+- slug: plangate-review-verify-approve
+- article_type: tech
+- channel_change: 2026-12-09 に note から Zenn へ変更（ユーザー承認を親セッションが伝達）。中心主張は変えず、成果物とゲートへの対応を深掘りする。
 - reader_problem: AIに実装や文書作成を任せている人が、AIの「確認しました」を受けて次へ進んでよいか判断できない。
 - central_claim: AIに任せる前の計画で、何ができたら完了かを決め、レビュー（問題を探す）・検証（条件と実際の結果を照らす）・承認（次へ進むと決める）を別のものとして置く。
-- out_of_scope: PlanGate の機能・識別子・Mode の網羅、CLI と Hook の手順、ai-loop の自律承認、生産性や品質の改善効果、アーキテクチャ解説ドキュメントの紹介。
+- out_of_scope: PlanGate の機能・識別子・Mode の網羅（説明に要るゲートと成果物だけ扱う）、CLI と Hook の手順、ai-loop の自律承認、生産性や品質の改善効果、アーキテクチャ解説ドキュメントの紹介。
 - reader_promise: 次の依頼で、完了の条件と「誰が何を見て次へ進めるか」を3行で書ける。
 
 ### Evidence Boundary
@@ -69,9 +70,11 @@ AIに任せる前の計画で、完了の条件と、レビュー・検証・承
 2. 実例: 解説ドキュメントのPRで、指摘・修正・再確認・未承認が別々に残った。
 3. 3つに分ける（図）。
 4. 計画で先に書く（架空例: 通知の重複）。
-5. PlanGate との関係（Plugin、強制は別）。
-6. 結び: 次の依頼で3行書く。
+5. PlanGate のゲートと成果物への対応。
+6. 混ぜないための決まり。
+7. Plugin（強制は別）。
+8. 結び: 次の依頼で3行書く。
 
 ### 重複を避ける理由
 
-既存の note は「実装前に承認する場所」（`n02992266d622`）、フローの紹介（`n3aae6b5467b9`）、事故とガード（`nb5d70c30380b`）。本稿は承認の前後にある「確認」の中身を分けることに絞る。
+既存の Zenn はフローとテンプレート（`plangate-ai-coding-workflow`）、Hook と計測、設計変遷、MERGE_READY、ゲートの呼び出し計測。本稿は承認の前後にある「確認」の中身を分けることに絞る。

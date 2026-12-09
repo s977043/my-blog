@@ -70,7 +70,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 - `seed-20261126-proni-pr-review-order` → articles_note/new/PRONI-pr-review-order.md
 - `seed-20261128-self-introduction` → articles_note/new/self-introduction-story.md
 - `seed-20261206-ai-expanded-2026-reflection` → articles_note/new/ai-expanded-2026-reflection.md
-- `seed-20261209-review-verify-approve` → articles_note/new/review-verify-approve-before-delegating-ai.md
+- `seed-20261209-review-verify-approve` → articles/plangate-review-verify-approve.md
 
 ## Warnings
 
