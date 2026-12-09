@@ -1,0 +1,52 @@
+---
+name: article-prepublish-polish
+description: 公開前の記事を、複数の仮想ペルソナレビュー→編集部エージェントの改善→デザインUXとAntigravity日本語レビューの3ループ→ペルソナへの価値ヒアリングで仕上げる。「公開前の仕上げ」「ペルソナレビューして改善」「AIっぽい言い回しを直して3ループ」「この記事の価値を聞いて」で使う。会社公式（PRONI-）記事は対象外。
+---
+
+# article-prepublish-polish
+
+公開前の仕上げ手順。順序制御は Workflow が持つので、手で順番を再現しない。
+
+`/review-improve-loop`（事実精度・構成の反復改善と publish-readiness の記録）や `note-finalize`（公開可否の判定）の代わりではない。読者の反応と日本語・UX を仕上げる段階で使う。
+
+## 起動
+
+```
+Workflow({ name: "article-prepublish-polish", args: { article: "articles/<slug>.md" } })
+```
+
+| 引数 | 既定 | 内容 |
+|---|---|---|
+| `article` | 必須 | `articles/<slug>.md` / `articles_note/new/<slug>.md` / `Qiita/public/<slug>.md` |
+| `loops` | `3` | デザインUX・日本語レビューの周回数（1〜5） |
+| `personas` | 媒体別の2人 | `docs/reader-review/personas.md` の ID、または人物像の文の配列（2人以上） |
+
+`args` が渡らず失敗する場合は `.claude/commands/review-improve-loop.md` の「既知の落とし穴」と同じ回避策を使う。
+
+## 流れ
+
+| 段階 | 担当 | 本文の編集 |
+|---|---|---|
+| 1. 主張と強調点の抽出 | workflow | しない |
+| 2. ペルソナレビュー（並列） | `article-persona-reader` | しない |
+| 3. 編集部の改善 | `article-editor` | する |
+| 4. ×N: デザインUX確認と Antigravity 日本語確認（並列）→ 改善 | review agent + `article-editor` | 改善のみ |
+| 5. 価値ヒアリング | `article-persona-reader` | しない |
+| 6. 記録 | workflow | レビュー成果物のみ |
+
+周回は指摘が少なくても `loops` 回まわす。
+
+## 不変条件
+
+- 中心主張・強調点・書かない範囲（Article Plan）を変えない。変える必要がある指摘は採用せず、著者に確認する
+- `published` / `ignorePublish` を変えない。公開済み記事は対象外
+- 体験・数値・固有名詞を創作しない
+- git 操作、公開、マージ、投稿はしない
+- Antigravity が使えないときは別の手段で代替せず、`UNVERIFIED` と記録する
+
+## 完了後
+
+1. `status` が `COMPLETE` でなければ、理由（`unverified` / `claimBroken` / `aborted`）をそのまま報告する
+2. 価値ヒアリングの回答と、著者判断が必要な保留項目を報告する
+3. 差分を確認し、`npm run check` を実行する
+4. 成果物 `reviews/<media>/<slug>.prepublish.md` は、記事の公開・改善 PR に同梱しない
