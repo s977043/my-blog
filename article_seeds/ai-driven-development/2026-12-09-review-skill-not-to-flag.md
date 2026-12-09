@@ -21,14 +21,14 @@ article_type_candidates:
 
 ## 観測事実
 
-- River Review の PR #1529 で、調査用の項目（`debug.rawLlmOutput`）が、表示用コメントにはかかっていたマスク処理を通らずに生の応答を保持していた。Gemini Code Assist が指摘し、格納する時点でマスクする修正を採用した
+- River Review の PR #1529 で、パース失敗の調査用にログ出力を足した。出力する `debug.rawLlmOutput`（以前から存在）は、表示用コメントにはかかっていたマスク処理を通らずに生の応答を保持していた。Gemini Code Assist が指摘し、格納する時点でマスクする修正を採用した
 - PR #1536（2026-07-12）で、この観点を `logging-observability` Skill に追加した。指摘しない側の記述は、実行前ゲート、Non-goals、False-positive guards に分かれている
 - 同 Skill には、検出する例（fixture 04）と検出しない例（fixture 05）がある。差は格納する行の `redactSecrets` の有無（とコメント）
 - main `583cdd50` では、同 Skill の `eval/promptfoo.yaml` が読む `prompt/system.md` / `prompt/user.md` に、マスク迂回の観点も対応する抑制条件も入っておらず、`{{diff}}` の埋め込み先もない
 
 ## 自分の解釈
 
-「指摘しない」は1種類ではない。レビューしない、扱わない、満たしているので指摘しない、の3つを分けて書くと、外れたときに直す場所が決まる。例を置くことと、追加した基準を評価することは別。
+「指摘しない」は1種類ではない。レビューしない、担当しない、満たしている、の3つを分けて書くと、外れたときに直す場所が決まる。例を置くことと、追加した基準を評価することは別。
 
 ## 違和感 / Reader Problem
 
@@ -57,8 +57,8 @@ AIレビューの Skill やルールに指摘条件を足すほど、直し済�
 ### Evidence Boundary
 
 - Observed: PR #1529 の指摘と対応コメント（`gh api repos/s977043/river-review/pulls/1529/comments`）
-- Verified: main `583cdd50` の `skills/midstream/logging-observability/`（SKILL.md、fixtures 04/05、golden 04/05、eval/promptfoo.yaml、prompt/）、`skills/agent-skills/river-review/SKILL.md`、`commands/setup-team.md`
-- Interpretation: 「レビューしない / 扱わない / 指摘しない」の3分類は記事側の整理。判定の順序を保証する実装ではない
+- Verified: main `583cdd50` の `skills/midstream/logging-observability/`（SKILL.md、fixtures 04/05、golden 04/05、eval/promptfoo.yaml、prompt/）、`skills/agent-skills/river-review/SKILL.md`、`commands/setup-team.md`。`claude -p`（claude-sonnet-5-5、ツールなし、各3回）で `SKILL.md` の記述を消しても、fixtures 04/05 のマスク迂回の指摘の有無は変わらなかった（条件と結果はレビュー記録）
+- Interpretation: 「レビューしない / 担当しない / 満たしている」の3分類は記事側の整理。判定の順序を保証する実装ではない
 - Unverified: promptfoo の評価は実行していない。Claude Code 上で Plugin の手順も実行していない。誤指摘がどれだけ減るかは測っていない
 
 ### 範囲
