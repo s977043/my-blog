@@ -43,7 +43,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 | `seed-20261206-ai-expanded-2026-reflection` | 2026-12-06 | seed | experience | observed | 0 | experience, insight | AIに任せるほど、「確かめ方」を作り直した2026年 | `article_seeds/ai-driven-development/2026-12-06-ai-expanded-2026-reflection.md` | 1 |
 | `seed-20261207-three-lessons-ai-team` | 2026-12-07 | seed | experience | observed | 0 | experience, how-to | 最初の現場の3つの学びを、AIのチーム導入でどう使うか | `article_seeds/ai-driven-development/2026-12-07-three-lessons-ai-team.md` | 0 |
 | `seed-20261103-omikuji-lockfile-repair` | 2026-11-03 | seed | external | verified | 0 | analysis | pnpmの重複lock修復と検証範囲を分ける | `article_seeds/app-development/2026-11-03-omikuji-lockfile-repair.md` | 1 |
-| `seed-20261209-name-failure-before-adding-agents` | 2026-12-09 | seed | experience | verified | 0 | insight | エージェントを足す前に、減らしたい失敗を言えるか | `article_seeds/dat-adding-agents/2026-12-09-name-the-failure-before-adding-agents.md` | 1 |
+| `seed-20261209-r0-routing-all-inputs` | 2026-12-09 | seed | experience | verified | 0 | tutorial | エージェント構成の選択ルールを全入力で実行する | `article_seeds/dat-routing/2026-12-09-r0-routing-all-inputs.md` | 1 |
 | `seed-20260911-media-operating-system-boundaries` | 2026-09-11 | seed | experience | observed | 0 | experience, analysis | Webメディアを4つのリポジトリに分けた。分けたかったのはコードではなく「変更理由」だった | `article_seeds/media-operating-system/2026-09-11-four-repository-media-operating-system.md` | 1 |
 | `seed-20260923-agent-role-boundaries` | 2026-09-23 | seed | external | verified | 0 | analysis, insight | AIエージェントを増やす前に、役割と委譲境界を分ける | `article_seeds/media-operating-system/2026-09-23-agent-role-boundaries.md` | 0 |
 | `seed-20260923-publish-contract` | 2026-09-23 | seed | external | verified | 0 | analysis, tutorial, insight | 自動投稿より先に、公開前の契約とfail-closedを固定する | `article_seeds/media-operating-system/2026-09-23-publish-contract.md` | 0 |
@@ -70,7 +70,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 - `seed-20261126-proni-pr-review-order` → articles_note/new/PRONI-pr-review-order.md
 - `seed-20261128-self-introduction` → articles_note/new/self-introduction-story.md
 - `seed-20261206-ai-expanded-2026-reflection` → articles_note/new/ai-expanded-2026-reflection.md
-- `seed-20261209-name-failure-before-adding-agents` → articles_note/new/name-the-failure-before-adding-agents.md
+- `seed-20261209-r0-routing-all-inputs` → articles/dat-r0-routing-all-inputs.md
 
 ## Warnings
 
