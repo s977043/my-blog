@@ -649,9 +649,9 @@
       "legacy": false
     },
     {
-      "id": "seed-20261209-review-comment-to-team-criteria",
-      "path": "article_seeds/ai-driven-development/2026-12-09-review-comment-to-team-criteria.md",
-      "title": "レビュー指摘は「指摘しない条件」まで書くと、チームの判断基準になる",
+      "id": "seed-20261209-review-skill-not-to-flag",
+      "path": "article_seeds/ai-driven-development/2026-12-09-review-skill-not-to-flag.md",
+      "title": "AIレビューの「指摘しない」を設計する",
       "date": "2026-12-09",
       "status": "draft",
       "topics": [
@@ -660,14 +660,14 @@
       ],
       "source": "experience",
       "source_url": "https://github.com/s977043/river-review",
-      "source_ref": "s977043/river-review PR #1529, #1536, #3001 (head 47bf775)",
+      "source_ref": "s977043/river-review PR #1529, #1536, main 583cdd50",
       "evidence_status": "verified",
       "promoted_to": [
-        "articles_note/new/review-comment-to-team-criteria.md"
+        "articles/review-skill-not-to-flag.md"
       ],
       "article_type_candidates": [
-        "experience",
-        "insight"
+        "analysis",
+        "experience"
       ],
       "author_input_required_count": 0,
       "author_input_gate_open": false,
@@ -923,9 +923,9 @@
       "to": "articles_note/new/ai-expanded-2026-reflection.md"
     },
     {
-      "from": "seed-20261209-review-comment-to-team-criteria",
+      "from": "seed-20261209-review-skill-not-to-flag",
       "relation": "promoted_to",
-      "to": "articles_note/new/review-comment-to-team-criteria.md"
+      "to": "articles/review-skill-not-to-flag.md"
     }
   ],
   "warnings": [
