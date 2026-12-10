@@ -30,6 +30,8 @@ article_type_candidates:
   - 結果: 5件 PASS。壊したコピーでテストが失敗することも確認
   - ずれ: `audit_routing_states.py` は期待値を T2 固定ではなく `{risk: high}` ルールの topology にする。そのルールを先頭にして T0 に書き換えた入力で `NO_COUNTEREXAMPLE_IN_FINITE_ABSTRACTION`（T0=12, T1=3, 一致なし=9）。親セッションでも再現。この定義は RFC に記載あり
   - 他の指摘: 新テストは CI 未実行、実 R0 の件数はテストで固定されていない、一致なし9状態の入力は出力されない
+  - 所要時間: 約2分（119秒、ツール実行40回）
+  - 渡した条件5件: (1) R0 YAML を直接読む読み取り専用の探索スクリプト (2) 24通りを先勝ち順で評価 (3) 「risk=high なら常に T2」の反例がある (4) 合成ルールで検出と誤検知なしを確認 (5) Policy・Schema・必須 CI を変更していない
 
 ## Draft Article Plan: note/ai-driven-review-qa-session
 
