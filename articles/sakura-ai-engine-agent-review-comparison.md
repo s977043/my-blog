@@ -3,7 +3,7 @@ title: "AIレビューに検証役の見直しを足したら負担2倍、品質
 emoji: "🔬"
 type: "tech"
 topics: ["ai", "agent", "llm", "sakura", "benchmark"]
-published: false
+published: true
 ---
 
 AIコードレビューで見落としが怖いとき、レビュー役のAIをもう1人増やせば安心できるでしょうか。
