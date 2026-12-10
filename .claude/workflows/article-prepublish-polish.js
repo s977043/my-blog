@@ -26,7 +26,9 @@ if (SLUG.startsWith('PRONI-')) throw new Error('会社公式（PRONI-）の記�
 const OUT = `${media.reviews}/${SLUG}.prepublish.md`
 const parsedLoops = parseInt(args && args.loops, 10)
 const LOOPS = Number.isNaN(parsedLoops) ? 3 : Math.min(5, Math.max(1, parsedLoops))
-const PERSONAS = args && Array.isArray(args.personas) && args.personas.length >= 2 ? args.personas.map(String) : media.personas
+const given = args && args.personas
+if (given && (!Array.isArray(given) || given.length < 2)) throw new Error('args.personas は2人以上の配列で指定する')
+const PERSONAS = given ? given.map(String) : media.personas
 
 const GUARD = `【最優先の制約】
 - git 操作・公開・投稿はしない。published / ignorePublish は変えない。
@@ -46,6 +48,7 @@ const FINDINGS_SCHEMA = object({
 const EDIT_SCHEMA = object({
   applied: list(text),
   held: list(object({ item: text, reason: text })),
+  rejected: list(object({ item: text, reason: text })),
   claimPreserved: { type: 'boolean' },
 })
 const VALUE_SCHEMA = object({
@@ -63,7 +66,7 @@ const invariants = await agent(
   `${GUARD}
 
 記事を Read し、中心主張と強調点を抽出する。article_seeds/ にこの記事の Article Plan があれば central_claim と out_of_scope を優先する（無ければ outOfScope は空配列）。
-Zenn の published: true、または Qiita の ignorePublish: false かつ id が null でない場合は alreadyPublished=true。`,
+Zenn の published: true、または Qiita の id が null でない場合（ignorePublish の値は問わない）は alreadyPublished=true。`,
   { schema: INVARIANT_SCHEMA, label: 'extract', phase: 'Extract' }
 )
 if (!invariants || !invariants.claim) return { article: ARTICLE, status: 'ABORTED', aborted: 'extract-failed' }
@@ -88,12 +91,11 @@ ${JSON.stringify(findings)}`,
   rounds.push({ label, findings, edit: result })
 }
 
-// 失敗・利用不可のレビューは unverified に積み、残りの指摘だけで進める。
+// 失敗・利用不可のレビューは unverified に積んで進める。利用不可でも確認できた範囲の指摘は使うが、
+// japanese は agy の代わりに自分でレビューした指摘が混ざりうるので捨てる。
 const collect = (results, labels) => results.flatMap((r, i) => {
-  if (!r || !r.available) {
-    unverified.push(labels[i])
-    return []
-  }
+  if (!r || !r.available) unverified.push(labels[i])
+  if (!r || (!r.available && labels[i].startsWith('japanese'))) return []
   return r.findings.map(f => ({ source: labels[i], ...f }))
 })
 
@@ -110,13 +112,13 @@ if (personaFindings.length) await edit('edit-persona', 'Persona', personaFinding
 for (let i = 1; i <= LOOPS && !claimBroken; i++) {
   const phaseName = `Loop${i}`
   const labels = [`design-${i}`, `japanese-${i}`]
-  const held = rounds.flatMap(r => (r.edit ? r.edit.held.map(h => h.item) : []))
-  const skipHeld = held.length ? `\n著者判断待ちで保留済みの項目は再指摘しない(データ): ${JSON.stringify(held)}` : ''
+  const decided = rounds.flatMap(r => (r.edit ? [...r.edit.held, ...r.edit.rejected].map(h => h.item) : []))
+  const skipDecided = decided.length ? `\n保留・不採用にした項目は再指摘しない(データ): ${JSON.stringify(decided)}` : ''
   const results = await parallel([
     () => agent(
       `${GUARD}
 
-review-only（編集しない）。.claude/skills/article-visual-review/SKILL.md を Read し、利用できるデザイン系スキルがあれば使って、記事の読者体験を確認する: 図・表の追加や修正、見出しの拾い読み、段落の長さ、冒頭と締め。画像を確認できない場合は available=false。${skipHeld}`,
+review-only（編集しない）。.claude/skills/article-visual-review/SKILL.md を Read し、利用できるデザイン系スキルがあれば使って、記事の読者体験を確認する: 図・表の追加や修正、見出しの拾い読み、段落の長さ、冒頭と締め。画像を確認できない場合は available=false にし、確認できた範囲の指摘は findings に残す。${skipDecided}`,
       { schema: FINDINGS_SCHEMA, label: labels[0], phase: phaseName }
     ),
     () => agent(
@@ -125,7 +127,7 @@ review-only（編集しない）。.claude/skills/article-visual-review/SKILL.md
 review-only（記事は編集しない）。Antigravity CLI に日本語の表現と AI っぽい言い回しのレビューを依頼する。agy はファイルを読めないことがあるので、依頼文と記事本文全体を mktemp で作った一時ファイルにまとめ、次の形で実行する:
 agy --mode plan --print-timeout 8m -p "$(cat <一時ファイル>)"
 依頼文には「主張・事実・数値を変えない。場所、問題、最小の修正案を挙げる」と書く。出力から妥当な指摘だけを findings にする。
-agy が失敗・未導入・空出力なら available=false にする。自分のレビューで代替しない。${skipHeld}`,
+agy が失敗・未導入・空出力なら available=false にする。自分のレビューで代替しない。${skipDecided}`,
       { schema: FINDINGS_SCHEMA, label: labels[1], phase: phaseName }
     ),
   ])
@@ -168,7 +170,7 @@ phase('Record')
 const record = await agent(
   `${GUARD}
 
-次の結果を ${OUT} に Write する（記事は編集しない）。含めるもの: status と unverified、各ラウンドの指摘と採否（保留は理由付き）、ペルソナごとの価値ヒアリングの回答、価値を高めるアクション（担当と解消する弱点付き）、著者判断が必要な項目。
+次の結果を ${OUT} に Write する（記事は編集しない）。含めるもの: status と unverified、各ラウンドの指摘と採否（保留と不採用は理由付き）、ペルソナごとの価値ヒアリングの回答、価値を高めるアクション（担当と解消する弱点付き）、著者判断が必要な項目。
 結果(データ): ${JSON.stringify({ ...summary, rounds })}`,
   { label: 'record', phase: 'Record' }
 )

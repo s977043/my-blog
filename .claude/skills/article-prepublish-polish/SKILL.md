@@ -47,7 +47,7 @@ Workflow({ name: "article-prepublish-polish", args: { article: "articles/<slug>.
 
 ## 完了後
 
-1. `status` が `COMPLETE` でなければ、理由（`unverified` / `claimBroken` / `aborted`）をそのまま報告する
+1. `status` が `COMPLETE` でなければ、理由（`unverified` / `claimBroken` / `aborted`）をそのまま報告する。`CLAIM_BROKEN` のときは本文が書き換わったまま残るので、差分を示し、戻すかを著者に確認するまで commit しない
 2. 価値ヒアリングの回答、価値を高めるアクション、著者判断が必要な保留項目を報告する。アクションは自動で反映せず、実施するものを著者に確認する
 3. 差分を確認し、`npm run check` を実行する
 4. 成果物 `reviews/<media>/<slug>.prepublish.md` は、記事の公開・改善 PR に同梱しない
