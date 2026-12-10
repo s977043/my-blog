@@ -671,6 +671,31 @@
       "legacy": false
     },
     {
+      "id": "seed-20261211-ai-review-qa-session",
+      "path": "article_seeds/ai-driven-development/2026-12-11-ai-review-qa-session.md",
+      "title": "AIがレビューした後、誰が動かして確かめるのか",
+      "date": "2026-12-11",
+      "status": "seed",
+      "topics": [
+        "ai-driven-development",
+        "code-review",
+        "qa"
+      ],
+      "source": "mixed",
+      "source_url": "https://note.com/moto_solo_works/n/nd71f6cb07ee2",
+      "source_ref": "s977043/dynamic-agent-topology#336",
+      "evidence_status": "observed",
+      "promoted_to": [
+        "articles_note/new/ai-driven-review-qa-session.md"
+      ],
+      "article_type_candidates": [
+        "analysis"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
       "id": "seed-20261211-surface-ultra-hybrid-qa",
       "path": "article_seeds/ai-driven-development/2026-12-11-surface-ultra-hybrid-qa.md",
       "title": "もしSurface Laptop Ultraを手に入れたら、E2E失敗分析をローカルLLMから始めたい",
@@ -944,6 +969,11 @@
       "from": "seed-20261206-ai-expanded-2026-reflection",
       "relation": "promoted_to",
       "to": "articles_note/published/n37227faff87e.md"
+    },
+    {
+      "from": "seed-20261211-ai-review-qa-session",
+      "relation": "promoted_to",
+      "to": "articles_note/new/ai-driven-review-qa-session.md"
     },
     {
       "from": "seed-20261211-surface-ultra-hybrid-qa",
