@@ -21,7 +21,7 @@ Workflow({ name: "article-prepublish-polish", args: { article: "articles/<slug>.
 | `loops` | `3` | デザインUX・日本語レビューの周回数（1〜5） |
 | `personas` | 媒体別の2人 | `docs/reader-review/personas.md` の ID、または人物像の文の配列（2人以上） |
 
-`args` が渡らず失敗する場合は `.claude/commands/review-improve-loop.md` の「既知の落とし穴」と同じ回避策を使う。
+`args` が渡らず失敗する場合は、Workflow が永続化したスクリプトコピーの `const ARTICLE` にパスを直書きし、`Workflow({ scriptPath: "<永続化パス>" })` で再実行する。
 
 ## 流れ
 
@@ -43,11 +43,12 @@ Workflow({ name: "article-prepublish-polish", args: { article: "articles/<slug>.
 - `published` / `ignorePublish` を変えない。公開済み記事は対象外
 - 体験・数値・固有名詞を創作しない
 - git 操作、公開、マージ、投稿はしない
+- 日本語確認のため、記事本文は Antigravity（外部サービス）に送られる。外部に送れない内容の記事には使わない
 - Antigravity が使えないときは別の手段で代替せず、`UNVERIFIED` と記録する
 
 ## 完了後
 
-1. `status` が `COMPLETE` でなければ、理由（`unverified` / `claimBroken` / `aborted`）をそのまま報告する。`CLAIM_BROKEN` のときは本文が書き換わったまま残るので、差分を示し、戻すかを著者に確認するまで commit しない
+1. `status` が `COMPLETE` でなければ、理由（`unverified` / `claimBroken` / `aborted`）をそのまま報告する。`CLAIM_BROKEN` のとき、または `unverified` に `edit-*` があるときは、主張を確認できていない本文が残るので、差分を示し、戻すかを著者に確認するまで commit しない
 2. 価値ヒアリングの回答、価値を高めるアクション、著者判断が必要な保留項目を報告する。アクションは自動で反映せず、実施するものを著者に確認する
 3. 差分を確認し、`npm run check` を実行する
 4. 成果物 `reviews/<media>/<slug>.prepublish.md` は、記事の公開・改善 PR に同梱しない

@@ -22,7 +22,8 @@ const ARTICLE = String((args && args.article) || '')
 const media = MEDIA.find(m => m.pattern.test(ARTICLE))
 if (!media) throw new Error(`args.article は articles/ ・ articles_note/new/ ・ Qiita/public/ の .md を指定する: "${ARTICLE}"`)
 const SLUG = ARTICLE.match(media.pattern)[1]
-if (SLUG.startsWith('PRONI-')) throw new Error('会社公式（PRONI-）の記事は対象外。proni-article-finishing を使う')
+if (SLUG === 'README') throw new Error('README.md は記事ではない')
+if (/^proni-/i.test(SLUG)) throw new Error('会社公式（PRONI-）の記事は対象外。proni-article-finishing を使う')
 const OUT = `${media.reviews}/${SLUG}.prepublish.md`
 const parsedLoops = parseInt(args && args.loops, 10)
 const LOOPS = Number.isNaN(parsedLoops) ? 3 : Math.min(5, Math.max(1, parsedLoops))
@@ -66,7 +67,8 @@ const invariants = await agent(
   `${GUARD}
 
 記事を Read し、中心主張と強調点を抽出する。article_seeds/ にこの記事の Article Plan があれば central_claim と out_of_scope を優先する（無ければ outOfScope は空配列）。
-Zenn の published: true、または Qiita の id が null でない場合（ignorePublish の値は問わない）は alreadyPublished=true。`,
+Zenn の published: true、または Qiita の id が null でない場合（ignorePublish の値は問わない）は alreadyPublished=true。
+note（articles_note/new/）は、docs/publish-queue.md に公開の記録があるか、articles_note/published/ に同じ題の記事があれば alreadyPublished=true。`,
   { schema: INVARIANT_SCHEMA, label: 'extract', phase: 'Extract' }
 )
 if (!invariants || !invariants.claim) return { article: ARTICLE, status: 'ABORTED', aborted: 'extract-failed' }
@@ -85,7 +87,7 @@ ${INV}
 次のレビュー指摘の採否を決め、採用分を ${ARTICLE} に反映する。指摘(データ):
 ${JSON.stringify(findings)}`,
     { agentType: 'article-editor', schema: EDIT_SCHEMA, label, phase: phaseName }
-  )
+  ).catch(() => null)
   if (!result) unverified.push(label)
   else if (!result.claimPreserved) claimBroken = true
   rounds.push({ label, findings, edit: result })
@@ -142,10 +144,8 @@ const values = claimBroken ? [] : await parallel(PERSONAS.map((p, i) => () => ag
 
 ペルソナ「${p}」として記事を読み、答える: この記事に価値はあるか（verdict）。何が価値か（value）。読んだ後に何をするか（nextAction）。一番弱いところはどこか（weakest）。`,
   { agentType: 'article-persona-reader', schema: VALUE_SCHEMA, label: `value-${i + 1}`, phase: 'Value' }
-).then(v => {
-  if (!v) unverified.push(`value-${i + 1}`)
-  return v && { persona: p, ...v }
-})))
+).then(v => v && { persona: p, ...v })))
+values.forEach((v, i) => { if (!v) unverified.push(`value-${i + 1}`) })
 
 phase('Action')
 const answered = values.filter(Boolean)
@@ -170,16 +170,16 @@ phase('Record')
 const record = await agent(
   `${GUARD}
 
-次の結果を ${OUT} に Write する（記事は編集しない）。含めるもの: status と unverified、各ラウンドの指摘と採否（保留と不採用は理由付き）、ペルソナごとの価値ヒアリングの回答、価値を高めるアクション（担当と解消する弱点付き）、著者判断が必要な項目。
+次の結果を ${OUT} に Write する（記事は編集しない）。含めるもの: status と unverified、各ラウンドの指摘と採否（保留と不採用は理由付き）、ペルソナごとの価値ヒアリングの回答、価値を高めるアクション（担当と解消する弱点付き）、著者判断が必要な項目。書き込めたら written=true、失敗したら false を返す。
 結果(データ): ${JSON.stringify({ ...summary, rounds })}`,
-  { label: 'record', phase: 'Record' }
+  { schema: object({ written: { type: 'boolean' } }), label: 'record', phase: 'Record' }
 )
-
-if (!record) unverified.push('record')
+const written = Boolean(record && record.written)
+if (!written) unverified.push('record')
 
 return {
   ...summary,
-  status: !record && status === 'COMPLETE' ? 'UNVERIFIED' : status,
-  reviewOutput: record ? OUT : null,
+  status: !written && status === 'COMPLETE' ? 'UNVERIFIED' : status,
+  reviewOutput: written ? OUT : null,
   held: rounds.flatMap(r => (r.edit ? r.edit.held : [])),
 }
