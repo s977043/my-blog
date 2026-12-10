@@ -6,10 +6,10 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 
 ## Summary
 
-- Seeds: 28
-- Explicit provenance contract: 20
+- Seeds: 35
+- Explicit provenance contract: 27
 - Legacy seeds: 8
-- Promotion edges: 10
+- Promotion edges: 20
 - Seeds with open author input gate: 6
 
 ## Seeds
@@ -26,37 +26,54 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 | `legacy:article_seeds/ai-driven-development/2026-09-10-small-team-cant-measure-speed` | 2026-09-10 | seed | experience | legacy | 0 |  | 5人チームでは「改善速度」を安定して測れなかった | `article_seeds/ai-driven-development/2026-09-10-small-team-cant-measure-speed.md` | 0 |
 | `seed-20260926-agent-team-topology-audit` | 2026-09-26 | draft | experience | observed | 0 | experience, insight, analysis | AIにどこまで任せるか、ではなく「どの境界で自律させるか」を考えたい | `article_seeds/ai-driven-development/2026-09-26-agent-team-topology-audit.md` | 1 |
 | `seed-20260929-fresh-context-restart` | 2026-09-29 | seed | external | verified | 0 | analysis, insight | いつ会話を捨てて、新しいセッションで始めるか | `article_seeds/ai-driven-development/2026-09-29-fresh-context-restart.md` | 0 |
-| `seed-20260929-river-review-core-design` | 2026-09-29 | draft | mixed | verified | 0 | analysis, insight | River Reviewのコア設計：AIレビューではなく、チームの判断を再現しやすい形で残す | `article_seeds/ai-driven-development/2026-09-29-river-review-core-design.md` | 1 |
+| `seed-20260929-river-review-core-design` | 2026-09-29 | draft | mixed | verified | 0 | analysis, insight | River Reviewのコア設計：AIレビューではなく、チームの判断を再現しやすい形で残す | `article_seeds/ai-driven-development/2026-09-29-river-review-core-design.md` | 2 |
 | `seed-20260930-openspec-plangate-living-spec` | 2026-09-30 | draft | mixed | verified | 0 | analysis, insight | AI駆動開発で「今の仕様」をどう残すか。OpenSpecのDelta Specから考えた | `article_seeds/ai-driven-development/2026-09-30-openspec-plangate-living-spec.md` | 1 |
 | `seed-20261001-agent-execution-policy-evidence` | 2026-10-01 | published | mixed | verified | 0 | experience, analysis, insight | AIエージェントは「よく考える」より「証拠を取りに行く」で設計する | `article_seeds/ai-driven-development/2026-10-01-agent-execution-policy-evidence.md` | 1 |
 | `seed-20261010-agile-hotl-practice-evolution` | 2026-10-10 | draft | mixed | verified | 0 | experience, insight | AIが賢くなった今、アジャイルの原点に戻ってきた | `article_seeds/ai-driven-development/2026-10-10-agile-hotl-practice-evolution.md` | 0 |
 | `seed-20261011-claude-code-hook-fail-open` | 2026-10-11 | seed | external | verified | 0 | experience, analysis | 危険コマンドを止める Claude Code hook が、検査の手前で素通ししていた | `article_seeds/ai-driven-development/2026-10-11-claude-code-hook-fail-open.md` | 0 |
 | `seed-20261015-swe-journey-requirements` | 2026-10-15 | draft | mixed | verified | 0 | insight, analysis | SWE-Journeyを読んで、専門家が行う要求分析をAIが補えないかと考えた | `article_seeds/ai-driven-development/2026-10-15-swe-journey-requirements.md` | 1 |
-| `seed-20261021-ai-agent-kpt-retrospective` | 2026-10-21 | seed | experience | observed | 0 | experience, insight | AIエージェントとKPTをやってみた。アジャイルの振り返りをAI駆動開発に取り入れる | `article_seeds/ai-driven-development/2026-10-21-ai-agent-kpt-retrospective.md` | 0 |
+| `seed-20261021-ai-agent-kpt-retrospective` | 2026-10-21 | seed | experience | observed | 0 | experience, insight | AIエージェントとKPTをやってみた。アジャイルの振り返りをAI駆動開発に取り入れる | `article_seeds/ai-driven-development/2026-10-21-ai-agent-kpt-retrospective.md` | 1 |
 | `seed-20261022-advisory-ai-review-silent-failure` | 2026-10-22 | seed | experience | observed | 0 | experience | CI が green のまま、AI レビューが約 2 か月止まっていた | `article_seeds/ai-driven-development/2026-10-22-advisory-ai-review-silent-failure.md` | 0 |
 | `seed-20261025-codex-skill-budget-overflow` | 2026-10-25 | seed | experience | observed | 0 | tips | Codex でプラグインのスキルが出てこない原因は、スキル一覧の予算超過 | `article_seeds/ai-driven-development/2026-10-25-codex-skill-budget-overflow.md` | 0 |
 | `seed-20261027-riskmap-first-match-shadow` | 2026-10-27 | seed | experience | observed | 0 | deep-dive | 先に一致したルールが、後ろの厳しいルールを隠す：river-review の risk-map の first-match を診断する | `article_seeds/ai-driven-development/2026-10-27-riskmap-first-match-shadow.md` | 0 |
-| `seed-20261102-sakura-agent-review-comparison` | 2026-11-02 | seed | mixed | verified | 0 | evidence, tutorial | Zennfes Autumn 2026: さくらのAI Engineで単独レビューとVerifier付きレビューを比較する | `article_seeds/ai-driven-development/2026-11-02-sakura-agent-review-comparison.md` | 1 |
+| `seed-20261102-sakura-agent-review-comparison` | 2026-11-02 | seed | mixed | verified | 0 | evidence, tutorial | Zennfes Autumn 2026: さくらのAI Engineで単独レビューとVerifier付きレビューを比較する | `article_seeds/ai-driven-development/2026-11-02-sakura-agent-review-comparison.md` | 2 |
 | `seed-20261106-dat-observation-gaps` | 2026-11-06 | seed | mixed | observed | 0 | experience, analysis | DATの運用記録を約2週間で109件貯めて分かった、記録の取り方の失敗 | `article_seeds/ai-driven-development/2026-11-06-dat-observation-gaps.md` | 1 |
-| `seed-20261120-ai-review-cognitive-load` | 2026-11-20 | seed | experience | unverified | 0 | insight | AIレビュー疲れの正体を認知負荷で説明する | `article_seeds/ai-driven-development/2026-11-20-ai-review-cognitive-load.md` | 0 |
+| `seed-20261120-ai-review-cognitive-load` | 2026-11-20 | seed | experience | unverified | 0 | insight | AIレビュー疲れの正体を認知負荷で説明する | `article_seeds/ai-driven-development/2026-11-20-ai-review-cognitive-load.md` | 1 |
+| `seed-20261126-proni-pr-review-order` | 2026-11-26 | seed | experience | observed | 0 | experience, insight | 小さいPRでもレビュー待ちは溜まる。後続をブロックするかでレビューの順番を決める | `article_seeds/ai-driven-development/2026-11-26-proni-pr-review-order.md` | 1 |
+| `seed-20261206-ai-expanded-2026-reflection` | 2026-12-06 | seed | experience | observed | 0 | experience, insight | AIに任せるほど、「確かめ方」を作り直した2026年 | `article_seeds/ai-driven-development/2026-12-06-ai-expanded-2026-reflection.md` | 1 |
+| `seed-20261207-three-lessons-ai-team` | 2026-12-07 | seed | experience | observed | 0 | experience, how-to | 最初の現場の3つの学びを、AIのチーム導入でどう使うか | `article_seeds/ai-driven-development/2026-12-07-three-lessons-ai-team.md` | 0 |
+| `seed-20261209-judgment-placement-review-triage` | 2026-12-09 | seed | experience | observed | 0 | tips | AIレビューに全部投げない：レビュー観点を4つに仕分ける | `article_seeds/ai-driven-development/2026-12-09-judgment-placement-review-triage.md` | 0 |
+| `seed-20261211-ai-review-qa-session` | 2026-12-11 | seed | mixed | observed | 0 | analysis | AIがレビューした後、誰が動かして確かめるのか | `article_seeds/ai-driven-development/2026-12-11-ai-review-qa-session.md` | 1 |
+| `seed-20261211-surface-ultra-hybrid-qa` | 2026-12-11 | draft | mixed | verified | 0 | analysis, insight | もしSurface Laptop Ultraを手に入れたら、E2E失敗分析をローカルLLMから始めたい | `article_seeds/ai-driven-development/2026-12-11-surface-ultra-hybrid-qa.md` | 1 |
 | `seed-20261103-omikuji-lockfile-repair` | 2026-11-03 | seed | external | verified | 0 | analysis | pnpmの重複lock修復と検証範囲を分ける | `article_seeds/app-development/2026-11-03-omikuji-lockfile-repair.md` | 1 |
 | `seed-20260911-media-operating-system-boundaries` | 2026-09-11 | seed | experience | observed | 0 | experience, analysis | Webメディアを4つのリポジトリに分けた。分けたかったのはコードではなく「変更理由」だった | `article_seeds/media-operating-system/2026-09-11-four-repository-media-operating-system.md` | 1 |
 | `seed-20260923-agent-role-boundaries` | 2026-09-23 | seed | external | verified | 0 | analysis, insight | AIエージェントを増やす前に、役割と委譲境界を分ける | `article_seeds/media-operating-system/2026-09-23-agent-role-boundaries.md` | 0 |
 | `seed-20260923-publish-contract` | 2026-09-23 | seed | external | verified | 0 | analysis, tutorial, insight | 自動投稿より先に、公開前の契約とfail-closedを固定する | `article_seeds/media-operating-system/2026-09-23-publish-contract.md` | 0 |
-| `seed-20260924-note-hub-plangate-river-skills` | 2026-09-24 | seed | external | verified | 0 | insight, analysis | 計画を止める・判断を残す・手順を渡す：PlanGate / River Review / Agent Skills の入口 | `article_seeds/note-hub-plangate-river-skills/2026-09-24-note-hub-plangate-river-skills.md` | 0 |
+| `seed-20260924-note-hub-plangate-river-skills` | 2026-09-24 | seed | external | verified | 0 | insight, analysis | 計画を止める・判断を残す・手順を渡す：PlanGate / River Review / Agent Skills の入口 | `article_seeds/note-hub-plangate-river-skills/2026-09-24-note-hub-plangate-river-skills.md` | 1 |
+| `seed-20261128-self-introduction` | 2026-11-28 | seed | experience | verified | 0 | experience | note の自己紹介記事 | `article_seeds/self-introduction/2026-11-28-self-introduction.md` | 1 |
 
 ## Promotions
 
 - `legacy:article_seeds/ai-driven-development/2026-09-10-flow-efficiency` → https://x.com/mine_take/status/2097800316070855017
 - `seed-20260911-media-operating-system-boundaries` → articles_note/new/media-operating-system-boundary-by-change.md
+- `seed-20260924-note-hub-plangate-river-skills` → Qiita/public/plangate-advent-start.md
 - `seed-20260926-agent-team-topology-audit` → articles/ai-agent-team-topology-judgment-escalation.md
 - `seed-20260929-river-review-core-design` → articles/river-review-core-design.md
+- `seed-20260929-river-review-core-design` → Qiita/public/river-review-advent-skill.md
 - `seed-20260930-openspec-plangate-living-spec` → articles/openspec-plangate-living-spec.md
 - `seed-20261001-agent-execution-policy-evidence` → https://x.com/mine_take/status/2105518834686026114
 - `seed-20261015-swe-journey-requirements` → articles_note/published/n514c78b42bf1.md
+- `seed-20261021-ai-agent-kpt-retrospective` → articles_note/published/nc8667790bca5.md
 - `seed-20261102-sakura-agent-review-comparison` → articles/sakura-ai-engine-agent-review-comparison.md
+- `seed-20261102-sakura-agent-review-comparison` → Qiita/public/dat-exp-001-advent.md
 - `seed-20261103-omikuji-lockfile-repair` → Qiita/public/pnpm-duplicate-lockfile-repair.md
 - `seed-20261106-dat-observation-gaps` → articles/dat-observation-gaps.md
+- `seed-20261120-ai-review-cognitive-load` → articles_note/published/nf4a30bdbb91d.md
+- `seed-20261126-proni-pr-review-order` → articles_note/new/PRONI-pr-review-order.md
+- `seed-20261128-self-introduction` → articles_note/published/ncca66b762ee8.md
+- `seed-20261206-ai-expanded-2026-reflection` → articles_note/published/n37227faff87e.md
+- `seed-20261211-ai-review-qa-session` → articles_note/new/ai-driven-review-qa-session.md
+- `seed-20261211-surface-ultra-hybrid-qa` → articles/surface-ultra-hybrid-qa.md
 
 ## Warnings
 

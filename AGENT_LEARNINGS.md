@@ -86,6 +86,8 @@ AIエージェント（Claude Code / Codex / その他）がこのリポジト�
 - 2026-05-16 — note `new/` と `drafts/` の重複は用途で正を分ける
 - 2026-09-23 — note WXR はCI構造preflightと公式export完全比較を二段階に分ける。検査側の誤判定も疑う
 - 2026-09-14 — エクスポート取り込みで出る画像の `M` はメタデータ数バイトの churn。検体1点を測ってから一括 revert（新規は `??` で出る）
+- 2026-11-25 — note エディタの直接編集は、既存の手順メモを読んでから始める。内蔵ブラウザでの画像投入は img+canvas と合成 drop で通る
+- 2026-12-09 — note のインポートは本文画像の alt と見出し画像を落とす。取り込み後にエディタで設定する
 
 ### D. 並列セッション / ブランチ干渉 / commit
 **現行正本**: `docs/pr-operations.md` §並列セッション耐性 / `scripts/hooks/pre-commit`
@@ -104,6 +106,7 @@ AIエージェント（Claude Code / Codex / その他）がこのリポジト�
 
 - 2026-09-07 — PR 番号の飛びは並行セッションの作業衝突のサイン。`check:pr-conflict` で同一ファイルを触る open PR を検知する
 - 2026-09-24 — squash マージ済みブランチは `--is-ancestor` でも3点 diff でも未マージに見える。PR の状態で判定する（`npm run clean:merged-branches`）
+- 2026-12-09 — 既存 PR ブランチの作業場所は fetch してから作る。古いリモート追跡ブランチの原稿で改稿してやり直しになった
 ### E. GitHub account / gh CLI / PR 運用
 **現行正本**: `CLAUDE.md` §作業開始時のチェックリスト / `scripts/hooks/pre-push`
 - 2026-05-21 — gh active account の自動切替を毎回 pre-push で検知する
@@ -725,6 +728,34 @@ done
 **対策/学び**: 委託前にセッションの cwd が対象リポジトリかを確かめる。違う場合は、オーガナイザーが対象リポジトリ側に worktree を作り、ワーカーにはその worktree に限って `git -C <絶対パス>`・絶対パスの Read/Edit・`npm --prefix` を許可する。数行の修正なら委託せずに直す。
 
 **根拠**: #1000、#1009（修正 commit 3f6f33f、120afe6）
+
+### 2026-11-25 — note エディタの直接編集は、既存の手順メモを読んでから始める [note]
+
+**観察**: note 下書きの文言修正・図の差し替え・見出し画像の設定を内蔵ブラウザで行った。段落の新設（p の末尾で Enter すると `<br>` になる）や図の差し替えの手順は過去の記録に既にあったのに、読まずに試行錯誤し、誤操作を3回 cmd+z で戻した。agy のヘッドレス実行がファイル読み取りを自動拒否する件も既知だったのに再発した。
+
+**対策/学び**:
+- note エディタを自動操作する前と、agy を呼ぶ前に、それぞれの手順メモを開く
+- ページ内 `fetch` は CSP でローカルも外部も通らない。CORS ヘッダ付きのローカル静的サーバから `<img crossOrigin="anonymous">` → canvas → `toBlob` で Blob を作る。本文の図は対象段落へ `DragEvent('drop')`、見出し画像は file input の `click` を差し替えて File を渡す
+- 図の削除は img をクリックして選択してから `Delete`。図の直後の段落の先頭で Backspace すると、その段落が消える
+- 文言は DOM Range で選択し、300ms 待ってから `ClipboardEvent('paste')` で置き換えると、リンクや太字を壊さない
+
+**根拠**: PR #1070（review-count-not-safety の公開準備）
+
+### 2026-12-09 — 既存 PR ブランチの作業場所は fetch してから作る [git]
+
+**観察**: PR ブランチの改稿を委託するため、`git worktree add <dir> origin/<branch>` で作業場所を作った。リモート追跡ブランチが古く、リモートより 12 コミット前の原稿で3ループ改稿した。push が non-fast-forward で拒否されて気づき、やり直しになった。
+
+**対策/学び**: 既存ブランチから作業場所を作る前に `git fetch origin <branch>` を実行する。委託する場合は、渡す HEAD の SHA を `gh pr view <n> --json headRefOid` と突き合わせてから着手させる。
+
+**根拠**: PR #1103（自己紹介記事の第13〜15ラウンド）
+
+### 2026-12-09 — note のインポートは本文画像の alt と見出し画像を落とす [note]
+
+**観察**: WXR に alt 付きの画像を入れて取り込んだところ、画像は note の画像サーバーに保存されたが、alt は空になっていた。見出し画像も付かない。`note-finalize` は `args.article` に絶対パスを渡すと形式チェックで止まる。
+
+**対策/学び**: 取り込み後に note エディタで、画像を選択 → 「代替テキスト」から原稿の alt を入力し、見出し画像を設定してから下書きを保存する。`note-finalize` には `articles_note/<state>/<slug>.md` の相対パスを渡し、対象ブランチを cwd の作業場所でチェックアウトしてから実行する。
+
+**根拠**: PR #1103、note ncca66b762ee8
 
 ---
 
