@@ -32,7 +32,8 @@ Workflow({ name: "article-prepublish-polish", args: { article: "articles/<slug>.
 | 3. 編集部の改善 | `article-editor` | する |
 | 4. ×N: デザインUX確認と Antigravity 日本語確認（並列）→ 改善 | review agent + `article-editor` | 改善のみ |
 | 5. 価値ヒアリング | `article-persona-reader` | しない |
-| 6. 記録 | workflow | レビュー成果物のみ |
+| 6. 価値を高めるアクション（最大3件、担当 ai / author） | workflow | しない |
+| 7. 記録 | workflow | レビュー成果物のみ |
 
 周回は指摘が少なくても `loops` 回まわす。
 
@@ -47,6 +48,6 @@ Workflow({ name: "article-prepublish-polish", args: { article: "articles/<slug>.
 ## 完了後
 
 1. `status` が `COMPLETE` でなければ、理由（`unverified` / `claimBroken` / `aborted`）をそのまま報告する
-2. 価値ヒアリングの回答と、著者判断が必要な保留項目を報告する
+2. 価値ヒアリングの回答、価値を高めるアクション、著者判断が必要な保留項目を報告する。アクションは自動で反映せず、実施するものを著者に確認する
 3. 差分を確認し、`npm run check` を実行する
 4. 成果物 `reviews/<media>/<slug>.prepublish.md` は、記事の公開・改善 PR に同梱しない

@@ -1,12 +1,13 @@
 export const meta = {
   name: 'article-prepublish-polish',
-  description: '公開前の記事をペルソナレビュー→編集部改善→デザインUXとAntigravity日本語のNループ→価値ヒアリングで仕上げる',
+  description: '公開前の記事をペルソナレビュー→編集部改善→デザインUXとAntigravity日本語のNループ→価値ヒアリング→価値を高めるアクション提示で仕上げる',
   whenToUse: '公開前の記事を仕上げるとき。手順と不変条件は .claude/skills/article-prepublish-polish/SKILL.md',
   phases: [
     { title: 'Extract' },
     { title: 'Persona' },
     { title: 'Loop1' }, { title: 'Loop2' }, { title: 'Loop3' }, { title: 'Loop4' }, { title: 'Loop5' },
     { title: 'Value' },
+    { title: 'Action' },
     { title: 'Record' },
   ],
 }
@@ -52,6 +53,9 @@ const VALUE_SCHEMA = object({
   value: text,
   nextAction: text,
   weakest: text,
+})
+const ACTIONS_SCHEMA = object({
+  actions: list(object({ action: text, resolves: text, owner: { type: 'string', enum: ['ai', 'author'] } })),
 })
 
 phase('Extract')
@@ -141,14 +145,30 @@ const values = claimBroken ? [] : await parallel(PERSONAS.map((p, i) => () => ag
   return v && { persona: p, ...v }
 })))
 
+phase('Action')
+const answered = values.filter(Boolean)
+let actions = []
+if (answered.length) {
+  const result = await agent(
+    `${GUARD}
+${INV}
+
+review-only（編集しない）。価値ヒアリングの弱点を受けて、記事の価値を高めるアクションを効果の大きい順に最大3件挙げる。owner は、原稿と手元の記録だけで直せるなら ai、実験・実体験・著者の判断が要るなら author。resolves には解消する弱点を書く。
+価値ヒアリング(データ): ${JSON.stringify(answered)}`,
+    { schema: ACTIONS_SCHEMA, label: 'actions', phase: 'Action' }
+  )
+  if (result) actions = result.actions.slice(0, 3)
+  else unverified.push('actions')
+}
+
 const status = claimBroken ? 'CLAIM_BROKEN' : unverified.length ? 'UNVERIFIED' : 'COMPLETE'
-const summary = { article: ARTICLE, status, loops: LOOPS, personas: PERSONAS, claimBroken, unverified, values: values.filter(Boolean) }
+const summary = { article: ARTICLE, status, loops: LOOPS, personas: PERSONAS, claimBroken, unverified, values: answered, actions }
 
 phase('Record')
 const record = await agent(
   `${GUARD}
 
-次の結果を ${OUT} に Write する（記事は編集しない）。含めるもの: status と unverified、各ラウンドの指摘と採否（保留は理由付き）、ペルソナごとの価値ヒアリングの回答、著者判断が必要な項目。
+次の結果を ${OUT} に Write する（記事は編集しない）。含めるもの: status と unverified、各ラウンドの指摘と採否（保留は理由付き）、ペルソナごとの価値ヒアリングの回答、価値を高めるアクション（担当と解消する弱点付き）、著者判断が必要な項目。
 結果(データ): ${JSON.stringify({ ...summary, rounds })}`,
   { label: 'record', phase: 'Record' }
 )
