@@ -671,6 +671,31 @@
       "legacy": false
     },
     {
+      "id": "seed-20261209-review-skill-not-to-flag",
+      "path": "article_seeds/ai-driven-development/2026-12-09-review-skill-not-to-flag.md",
+      "title": "AIレビューの「指摘しない」を設計する",
+      "date": "2026-12-09",
+      "status": "draft",
+      "topics": [
+        "code-review",
+        "river-review"
+      ],
+      "source": "experience",
+      "source_url": "https://github.com/s977043/river-review",
+      "source_ref": "s977043/river-review PR #1529, #1536, main 583cdd50",
+      "evidence_status": "verified",
+      "promoted_to": [
+        "articles/review-skill-not-to-flag.md"
+      ],
+      "article_type_candidates": [
+        "analysis",
+        "experience"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
       "id": "seed-20261211-ai-review-qa-session",
       "path": "article_seeds/ai-driven-development/2026-12-11-ai-review-qa-session.md",
       "title": "AIがレビューした後、誰が動かして確かめるのか",
@@ -969,6 +994,11 @@
       "from": "seed-20261206-ai-expanded-2026-reflection",
       "relation": "promoted_to",
       "to": "articles_note/published/n37227faff87e.md"
+    },
+    {
+      "from": "seed-20261209-review-skill-not-to-flag",
+      "relation": "promoted_to",
+      "to": "articles/review-skill-not-to-flag.md"
     },
     {
       "from": "seed-20261211-ai-review-qa-session",
