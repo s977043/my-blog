@@ -696,6 +696,32 @@
       "legacy": false
     },
     {
+      "id": "seed-20261211-qa-agent-verify-the-verifier",
+      "path": "article_seeds/ai-driven-development/2026-12-11-qa-agent-verify-the-verifier.md",
+      "title": "AIが出したPASSを、どこまで信じていいのか",
+      "date": "2026-12-11",
+      "status": "seed",
+      "topics": [
+        "ai-driven-development",
+        "qa",
+        "code-review"
+      ],
+      "source": "experience",
+      "source_url": "https://github.com/s977043/my-blog/issues/1125",
+      "source_ref": "s977043/river-review#2952",
+      "evidence_status": "observed",
+      "promoted_to": [
+        "articles_note/new/qa-agent-verify-the-verifier.md"
+      ],
+      "article_type_candidates": [
+        "experience",
+        "analysis"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
       "id": "seed-20261211-surface-ultra-hybrid-qa",
       "path": "article_seeds/ai-driven-development/2026-12-11-surface-ultra-hybrid-qa.md",
       "title": "もしSurface Laptop Ultraを手に入れたら、E2E失敗分析をローカルLLMから始めたい",
@@ -974,6 +1000,11 @@
       "from": "seed-20261211-ai-review-qa-session",
       "relation": "promoted_to",
       "to": "articles_note/new/ai-driven-review-qa-session.md"
+    },
+    {
+      "from": "seed-20261211-qa-agent-verify-the-verifier",
+      "relation": "promoted_to",
+      "to": "articles_note/new/qa-agent-verify-the-verifier.md"
     },
     {
       "from": "seed-20261211-surface-ultra-hybrid-qa",

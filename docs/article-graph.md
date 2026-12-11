@@ -6,10 +6,10 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 
 ## Summary
 
-- Seeds: 35
-- Explicit provenance contract: 27
+- Seeds: 36
+- Explicit provenance contract: 28
 - Legacy seeds: 8
-- Promotion edges: 20
+- Promotion edges: 21
 - Seeds with open author input gate: 6
 
 ## Seeds
@@ -44,6 +44,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 | `seed-20261207-three-lessons-ai-team` | 2026-12-07 | seed | experience | observed | 0 | experience, how-to | 最初の現場の3つの学びを、AIのチーム導入でどう使うか | `article_seeds/ai-driven-development/2026-12-07-three-lessons-ai-team.md` | 0 |
 | `seed-20261209-judgment-placement-review-triage` | 2026-12-09 | seed | experience | observed | 0 | tips | AIレビューに全部投げない：レビュー観点を4つに仕分ける | `article_seeds/ai-driven-development/2026-12-09-judgment-placement-review-triage.md` | 0 |
 | `seed-20261211-ai-review-qa-session` | 2026-12-11 | seed | mixed | observed | 0 | analysis | AIがレビューした後、誰が動かして確かめるのか | `article_seeds/ai-driven-development/2026-12-11-ai-review-qa-session.md` | 1 |
+| `seed-20261211-qa-agent-verify-the-verifier` | 2026-12-11 | seed | experience | observed | 0 | experience, analysis | AIが出したPASSを、どこまで信じていいのか | `article_seeds/ai-driven-development/2026-12-11-qa-agent-verify-the-verifier.md` | 1 |
 | `seed-20261211-surface-ultra-hybrid-qa` | 2026-12-11 | draft | mixed | verified | 0 | analysis, insight | もしSurface Laptop Ultraを手に入れたら、E2E失敗分析をローカルLLMから始めたい | `article_seeds/ai-driven-development/2026-12-11-surface-ultra-hybrid-qa.md` | 1 |
 | `seed-20261103-omikuji-lockfile-repair` | 2026-11-03 | seed | external | verified | 0 | analysis | pnpmの重複lock修復と検証範囲を分ける | `article_seeds/app-development/2026-11-03-omikuji-lockfile-repair.md` | 1 |
 | `seed-20260911-media-operating-system-boundaries` | 2026-09-11 | seed | experience | observed | 0 | experience, analysis | Webメディアを4つのリポジトリに分けた。分けたかったのはコードではなく「変更理由」だった | `article_seeds/media-operating-system/2026-09-11-four-repository-media-operating-system.md` | 1 |
@@ -73,6 +74,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 - `seed-20261128-self-introduction` → articles_note/published/ncca66b762ee8.md
 - `seed-20261206-ai-expanded-2026-reflection` → articles_note/published/n37227faff87e.md
 - `seed-20261211-ai-review-qa-session` → articles_note/new/ai-driven-review-qa-session.md
+- `seed-20261211-qa-agent-verify-the-verifier` → articles_note/new/qa-agent-verify-the-verifier.md
 - `seed-20261211-surface-ultra-hybrid-qa` → articles/surface-ultra-hybrid-qa.md
 
 ## Warnings
