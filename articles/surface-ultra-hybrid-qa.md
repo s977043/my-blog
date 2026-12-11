@@ -3,7 +3,7 @@ title: "もしSurface Laptop Ultraを手に入れたら、E2E失敗分析をロ�
 emoji: "🔎"
 type: "tech"
 topics: ["llm", "localllm", "aiagent", "e2e", "surface"]
-published: true
+published: false
 ---
 
 :::message
