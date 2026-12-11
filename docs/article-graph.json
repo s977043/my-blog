@@ -696,6 +696,32 @@
       "legacy": false
     },
     {
+      "id": "seed-20261209-review-verify-approve",
+      "path": "article_seeds/ai-driven-development/2026-12-09-review-verify-approve.md",
+      "title": "AIの「確認しました」を、レビュー・検証・承認に分ける",
+      "date": "2026-12-09",
+      "status": "seed",
+      "topics": [
+        "ai-driven-development",
+        "verification",
+        "planning"
+      ],
+      "source": "experience",
+      "source_url": "https://github.com/s977043/PlanGate/pull/1692",
+      "source_ref": "https://github.com/s977043/PlanGate/pull/1692",
+      "evidence_status": "observed",
+      "promoted_to": [
+        "articles/plangate-review-verify-approve.md"
+      ],
+      "article_type_candidates": [
+        "experience",
+        "insight"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
       "id": "seed-20261211-ai-review-qa-session",
       "path": "article_seeds/ai-driven-development/2026-12-11-ai-review-qa-session.md",
       "title": "AIがレビューした後、誰が動かして確かめるのか",
@@ -999,6 +1025,11 @@
       "from": "seed-20261209-review-skill-not-to-flag",
       "relation": "promoted_to",
       "to": "articles/review-skill-not-to-flag.md"
+    },
+    {
+      "from": "seed-20261209-review-verify-approve",
+      "relation": "promoted_to",
+      "to": "articles/plangate-review-verify-approve.md"
     },
     {
       "from": "seed-20261211-ai-review-qa-session",
