@@ -27,6 +27,7 @@ articles_note/published/<slug>.md
 1. `AGENTS.md` を読む
 2. 対象stateを確認する
 3. `drafts/` は読み取り専用ミラー、`published/` はnote側手動反映が必要であることを確認する
+4. `new/` の個人記事は、`reviews/note/new/<slug>.prepublish.md` の最新の shasum が `shasum articles_note/new/<slug>.md` と一致しなければ、今の本文は未校正とみなす。`article-prepublish-polish` の `mode: "proofread"` を勧め、省くかをユーザーに確認する（本文が変わるので、最終判定より先に行う。`PRONI-` の記事は対象外）
 
 ## 手順
 
