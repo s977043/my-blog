@@ -6,10 +6,10 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 
 ## Summary
 
-- Seeds: 36
-- Explicit provenance contract: 28
+- Seeds: 37
+- Explicit provenance contract: 29
 - Legacy seeds: 8
-- Promotion edges: 21
+- Promotion edges: 22
 - Seeds with open author input gate: 6
 
 ## Seeds
@@ -47,6 +47,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 | `seed-20261211-ai-review-qa-session` | 2026-12-11 | seed | mixed | observed | 0 | analysis | AIがレビューした後、誰が動かして確かめるのか | `article_seeds/ai-driven-development/2026-12-11-ai-review-qa-session.md` | 1 |
 | `seed-20261211-surface-ultra-hybrid-qa` | 2026-12-11 | draft | mixed | verified | 0 | analysis, insight | もしSurface Laptop Ultraを手に入れたら、E2E失敗分析をローカルLLMから始めたい | `article_seeds/ai-driven-development/2026-12-11-surface-ultra-hybrid-qa.md` | 1 |
 | `seed-20261103-omikuji-lockfile-repair` | 2026-11-03 | seed | external | verified | 0 | analysis | pnpmの重複lock修復と検証範囲を分ける | `article_seeds/app-development/2026-11-03-omikuji-lockfile-repair.md` | 1 |
+| `seed-20261209-r0-routing-all-inputs` | 2026-12-09 | seed | experience | verified | 0 | tutorial | エージェント構成の選択ルールを全入力で実行する | `article_seeds/dat-routing/2026-12-09-r0-routing-all-inputs.md` | 1 |
 | `seed-20260911-media-operating-system-boundaries` | 2026-09-11 | seed | experience | observed | 0 | experience, analysis | Webメディアを4つのリポジトリに分けた。分けたかったのはコードではなく「変更理由」だった | `article_seeds/media-operating-system/2026-09-11-four-repository-media-operating-system.md` | 1 |
 | `seed-20260923-agent-role-boundaries` | 2026-09-23 | seed | external | verified | 0 | analysis, insight | AIエージェントを増やす前に、役割と委譲境界を分ける | `article_seeds/media-operating-system/2026-09-23-agent-role-boundaries.md` | 0 |
 | `seed-20260923-publish-contract` | 2026-09-23 | seed | external | verified | 0 | analysis, tutorial, insight | 自動投稿より先に、公開前の契約とfail-closedを固定する | `article_seeds/media-operating-system/2026-09-23-publish-contract.md` | 0 |
@@ -73,6 +74,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 - `seed-20261126-proni-pr-review-order` → articles_note/new/PRONI-pr-review-order.md
 - `seed-20261128-self-introduction` → articles_note/published/ncca66b762ee8.md
 - `seed-20261206-ai-expanded-2026-reflection` → articles_note/published/n37227faff87e.md
+- `seed-20261209-r0-routing-all-inputs` → articles/dat-r0-routing-all-inputs.md
 - `seed-20261209-review-skill-not-to-flag` → articles/review-skill-not-to-flag.md
 - `seed-20261211-ai-review-qa-session` → articles_note/new/ai-driven-review-qa-session.md
 - `seed-20261211-surface-ultra-hybrid-qa` → articles/surface-ultra-hybrid-qa.md

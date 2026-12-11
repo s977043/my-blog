@@ -771,6 +771,30 @@
       "legacy": false
     },
     {
+      "id": "seed-20261209-r0-routing-all-inputs",
+      "path": "article_seeds/dat-routing/2026-12-09-r0-routing-all-inputs.md",
+      "title": "エージェント構成の選択ルールを全入力で実行する",
+      "date": "2026-12-09",
+      "status": "seed",
+      "topics": [
+        "ai-agent",
+        "dynamic-agent-topology"
+      ],
+      "source": "experience",
+      "source_url": "https://github.com/s977043/dynamic-agent-topology/pull/353",
+      "source_ref": "s977043/dynamic-agent-topology policies/routing/R0_dynamic.yaml, scripts/audit_routing_states.py (main d93189f)",
+      "evidence_status": "verified",
+      "promoted_to": [
+        "articles/dat-r0-routing-all-inputs.md"
+      ],
+      "article_type_candidates": [
+        "tutorial"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
       "id": "seed-20260911-media-operating-system-boundaries",
       "path": "article_seeds/media-operating-system/2026-09-11-four-repository-media-operating-system.md",
       "title": "Webメディアを4つのリポジトリに分けた。分けたかったのはコードではなく「変更理由」だった",
@@ -994,6 +1018,11 @@
       "from": "seed-20261206-ai-expanded-2026-reflection",
       "relation": "promoted_to",
       "to": "articles_note/published/n37227faff87e.md"
+    },
+    {
+      "from": "seed-20261209-r0-routing-all-inputs",
+      "relation": "promoted_to",
+      "to": "articles/dat-r0-routing-all-inputs.md"
     },
     {
       "from": "seed-20261209-review-skill-not-to-flag",
