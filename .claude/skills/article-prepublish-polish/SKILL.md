@@ -1,6 +1,6 @@
 ---
 name: article-prepublish-polish
-description: 公開前の記事を、複数の仮想ペルソナレビュー→編集部エージェントの改善→デザインUXとAntigravity日本語レビューの3ループ→ペルソナへの価値ヒアリングで仕上げる。「公開前の仕上げ」「ペルソナレビューして改善」「AIっぽい言い回しを直して3ループ」「この記事の価値を聞いて」で使う。会社公式（PRONI-）記事は対象外。
+description: 公開前の記事を、複数の仮想ペルソナレビュー→編集部エージェントの改善→デザインUXとAntigravity日本語レビューの3ループ→校正チームの校正→ペルソナへの価値ヒアリングで仕上げる。「公開前の仕上げ」「ペルソナレビューして改善」「AIっぽい言い回しを直して3ループ」「この記事の価値を聞いて」で使う。会社公式（PRONI-）記事は対象外。
 ---
 
 # article-prepublish-polish
@@ -31,9 +31,10 @@ Workflow({ name: "article-prepublish-polish", args: { article: "articles/<slug>.
 | 2. ペルソナレビュー（並列） | `article-persona-reader` | しない |
 | 3. 編集部の改善 | `article-editor` | する |
 | 4. ×N: デザインUX確認と Antigravity 日本語確認（並列）→ 改善 | review agent + `article-editor` | 改善のみ |
-| 5. 価値ヒアリング | `article-persona-reader` | しない |
-| 6. 価値を高めるアクション（最大3件、担当 ai / author） | workflow | しない |
-| 7. 記録 | workflow | レビュー成果物のみ |
+| 5. 校正: 表記と整合の2人（`article-proofreader`）、表現と言い回しは Antigravity に相談（並列）→ 改善 | review agent + `article-editor` | 改善のみ |
+| 6. 価値ヒアリング | `article-persona-reader` | しない |
+| 7. 価値を高めるアクション（最大3件、担当 ai / author） | workflow | しない |
+| 8. 記録 | workflow | レビュー成果物のみ |
 
 周回は指摘が少なくても `loops` 回まわす。
 

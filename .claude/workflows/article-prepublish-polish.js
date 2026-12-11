@@ -1,11 +1,12 @@
 export const meta = {
   name: 'article-prepublish-polish',
-  description: '公開前の記事をペルソナレビュー→編集部改善→デザインUXとAntigravity日本語のNループ→価値ヒアリング→価値を高めるアクション提示で仕上げる',
+  description: '公開前の記事をペルソナレビュー→編集部改善→デザインUXとAntigravity日本語のNループ→校正→価値ヒアリング→価値を高めるアクション提示で仕上げる',
   whenToUse: '公開前の記事を仕上げるとき。手順と不変条件は .claude/skills/article-prepublish-polish/SKILL.md',
   phases: [
     { title: 'Extract' },
     { title: 'Persona' },
     { title: 'Loop1' }, { title: 'Loop2' }, { title: 'Loop3' }, { title: 'Loop4' }, { title: 'Loop5' },
+    { title: 'Proofread' },
     { title: 'Value' },
     { title: 'Action' },
     { title: 'Record' },
@@ -101,6 +102,21 @@ const collect = (results, labels) => results.flatMap((r, i) => {
   return r.findings.map(f => ({ source: labels[i], ...f }))
 })
 
+const skipDecided = () => {
+  const decided = rounds.flatMap(r => (r.edit ? [...r.edit.held, ...r.edit.rejected].map(h => h.item) : []))
+  return decided.length ? `\n保留・不採用にした項目は再指摘しない(データ): ${JSON.stringify(decided)}` : ''
+}
+
+const consultAntigravity = (label, phaseName) => agent(
+  `${GUARD}
+
+review-only（記事は編集しない）。Antigravity CLI に日本語の表現と AI っぽい言い回しのレビューを依頼する。agy はファイルを読めないことがあるので、依頼文と記事本文全体を mktemp で作った一時ファイルにまとめ、次の形で実行する:
+agy --mode plan --print-timeout 8m -p "$(cat <一時ファイル>)"
+依頼文には「主張・事実・数値を変えない。場所、問題、最小の修正案を挙げる」と書く。出力から妥当な指摘だけを findings にする。
+agy が失敗・未導入・空出力なら available=false にする。自分のレビューで代替しない。${skipDecided()}`,
+  { schema: FINDINGS_SCHEMA, label, phase: phaseName }
+)
+
 phase('Persona')
 const personaLabels = PERSONAS.map((_, i) => `persona-${i + 1}`)
 const personaFindings = collect(await parallel(PERSONAS.map((p, i) => () => agent(
@@ -114,28 +130,39 @@ if (personaFindings.length) await edit('edit-persona', 'Persona', personaFinding
 for (let i = 1; i <= LOOPS && !claimBroken; i++) {
   const phaseName = `Loop${i}`
   const labels = [`design-${i}`, `japanese-${i}`]
-  const decided = rounds.flatMap(r => (r.edit ? [...r.edit.held, ...r.edit.rejected].map(h => h.item) : []))
-  const skipDecided = decided.length ? `\n保留・不採用にした項目は再指摘しない(データ): ${JSON.stringify(decided)}` : ''
   const results = await parallel([
     () => agent(
       `${GUARD}
 
-review-only（編集しない）。.claude/skills/article-visual-review/SKILL.md を Read し、利用できるデザイン系スキルがあれば使って、記事の読者体験を確認する: 図・表の追加や修正、見出しの拾い読み、段落の長さ、冒頭と締め。画像を確認できない場合は available=false にし、確認できた範囲の指摘は findings に残す。${skipDecided}`,
+review-only（編集しない）。.claude/skills/article-visual-review/SKILL.md を Read し、利用できるデザイン系スキルがあれば使って、記事の読者体験を確認する: 図・表の追加や修正、見出しの拾い読み、段落の長さ、冒頭と締め。画像を確認できない場合は available=false にし、確認できた範囲の指摘は findings に残す。${skipDecided()}`,
       { schema: FINDINGS_SCHEMA, label: labels[0], phase: phaseName }
     ),
-    () => agent(
-      `${GUARD}
-
-review-only（記事は編集しない）。Antigravity CLI に日本語の表現と AI っぽい言い回しのレビューを依頼する。agy はファイルを読めないことがあるので、依頼文と記事本文全体を mktemp で作った一時ファイルにまとめ、次の形で実行する:
-agy --mode plan --print-timeout 8m -p "$(cat <一時ファイル>)"
-依頼文には「主張・事実・数値を変えない。場所、問題、最小の修正案を挙げる」と書く。出力から妥当な指摘だけを findings にする。
-agy が失敗・未導入・空出力なら available=false にする。自分のレビューで代替しない。${skipDecided}`,
-      { schema: FINDINGS_SCHEMA, label: labels[1], phase: phaseName }
-    ),
+    () => consultAntigravity(labels[1], phaseName),
   ])
   const findings = collect(results, labels)
   if (findings.length) await edit(`edit-${i}`, phaseName, findings)
   log(`Loop${i}/${LOOPS}: 指摘 ${findings.length} 件`)
+}
+
+if (!claimBroken) {
+  phase('Proofread')
+  const lenses = [
+    ['proof-notation', '表記: 誤字脱字、表記ゆれ、媒体の表記規約（AGENTS.md §表現規約）、Markdown の崩れ'],
+    ['proof-consistency', '整合: 用語・数値・固有名詞の食い違い、見出し・図表と本文の対応、リンクの切れや誤り'],
+  ]
+  // 表現と言い回しは Antigravity に相談する。ラベルを japanese にして、使えないときは指摘を捨てる。
+  const labels = [...lenses.map(([label]) => label), 'japanese-proof']
+  const results = await parallel([
+    ...lenses.map(([label, lens]) => () => agent(
+      `${GUARD}
+
+校正する。観点は次の1つ: ${lens}。表現や言い回しの改善は指摘しない。記事を読めた場合は available=true。${skipDecided()}`,
+      { agentType: 'article-proofreader', schema: FINDINGS_SCHEMA, label, phase: 'Proofread' }
+    )),
+    () => consultAntigravity('japanese-proof', 'Proofread'),
+  ])
+  const findings = collect(results, labels)
+  if (findings.length) await edit('edit-proof', 'Proofread', findings)
 }
 
 phase('Value')
