@@ -671,6 +671,31 @@
       "legacy": false
     },
     {
+      "id": "seed-20261209-review-skill-not-to-flag",
+      "path": "article_seeds/ai-driven-development/2026-12-09-review-skill-not-to-flag.md",
+      "title": "AIレビューの「指摘しない」を設計する",
+      "date": "2026-12-09",
+      "status": "draft",
+      "topics": [
+        "code-review",
+        "river-review"
+      ],
+      "source": "experience",
+      "source_url": "https://github.com/s977043/river-review",
+      "source_ref": "s977043/river-review PR #1529, #1536, main 583cdd50",
+      "evidence_status": "verified",
+      "promoted_to": [
+        "articles/review-skill-not-to-flag.md"
+      ],
+      "article_type_candidates": [
+        "analysis",
+        "experience"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
       "id": "seed-20261211-ai-review-qa-session",
       "path": "article_seeds/ai-driven-development/2026-12-11-ai-review-qa-session.md",
       "title": "AIがレビューした後、誰が動かして確かめるのか",
@@ -690,6 +715,32 @@
       ],
       "article_type_candidates": [
         "analysis"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
+      "id": "seed-20261211-surface-ultra-hybrid-qa",
+      "path": "article_seeds/ai-driven-development/2026-12-11-surface-ultra-hybrid-qa.md",
+      "title": "もしSurface Laptop Ultraを手に入れたら、E2E失敗分析をローカルLLMから始めたい",
+      "date": "2026-12-11",
+      "status": "draft",
+      "topics": [
+        "ai",
+        "localllm",
+        "qa"
+      ],
+      "source": "mixed",
+      "source_url": "https://zenn.dev/contests/zennfes-autumn-2026-microsoft",
+      "source_ref": "https://github.com/s977043/river-review/blob/9333fa20cc72282804850f8386191015898d11a4/src/lib/qa-evidence.mjs",
+      "evidence_status": "verified",
+      "promoted_to": [
+        "articles/surface-ultra-hybrid-qa.md"
+      ],
+      "article_type_candidates": [
+        "analysis",
+        "insight"
       ],
       "author_input_required_count": 0,
       "author_input_gate_open": false,
@@ -974,9 +1025,19 @@
       "to": "articles/dat-r0-routing-all-inputs.md"
     },
     {
+      "from": "seed-20261209-review-skill-not-to-flag",
+      "relation": "promoted_to",
+      "to": "articles/review-skill-not-to-flag.md"
+    },
+    {
       "from": "seed-20261211-ai-review-qa-session",
       "relation": "promoted_to",
       "to": "articles_note/new/ai-driven-review-qa-session.md"
+    },
+    {
+      "from": "seed-20261211-surface-ultra-hybrid-qa",
+      "relation": "promoted_to",
+      "to": "articles/surface-ultra-hybrid-qa.md"
     }
   ],
   "warnings": [
