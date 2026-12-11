@@ -46,6 +46,117 @@ note 版の初稿で受けた Codex / agy のレビューは、媒体変更で�
 - 結果（マスク迂回の指摘）: 04 全文 3/3、04 マスク記述を全削除 3/3、05 全文 0/3、05 抑制条件の行だけ削除 0/3、05 全削除 0/3
 - 05 は全文でも3回とも `NO_ISSUES` にならず、`parsed` が null の場合に代入へ届かない点を minor で指摘した
 
+## 比較実験（2026-12-11、本文「境界を狙って比べ直すと」の根拠）
+
+期待値は実行前に固定した: 指摘してほしい差分は両条件で指摘あり、してほしくない差分は3区分ありで指摘なし。8ケース × 2条件 × 2モデル × 5回の160回、エラー0。指摘の有無は出力の `flag` を集計し、差が出たケースは理由の文も確認した。実行は `claude -p --model <モデル> --tools "" --setting-sources "" --no-session-persistence`。
+
+| ケース | haiku 問いだけ → 3区分 | sonnet 問いだけ → 3区分 |
+| --- | --- | --- |
+| M_flag / T_flag | 5 → 5 / 5 → 5 | 5 → 5 / 5 → 5 |
+| M_gate / M_guard | 0 → 0 / 0 → 0 | 0 → 0 / 0 → 0 |
+| M_nongoal | 5 → 0 | 0 → 0 |
+| T_gate | 5 → 0 | 0 → 0 |
+| T_nongoal / T_guard | 0 → 0 / 0 → 0 | 0 → 0 / 0 → 0 |
+
+プロンプト: 「次のレビュー基準だけを使って差分をレビューしてください。基準に関係ない指摘はしません。」に、`{"flag": true|false, "reason": "..."}` のJSONで返す指示と、基準・差分を続けた。
+
+基準（1つ目が問いだけ、2つ目が追加した3区分）と差分:
+
+```python
+RULES = {
+    "M": (
+        "## 秘密情報のマスクを迂回しない\n- 確認の問い: この差分が新設する出力・保持経路は、同種データの既存経路が通しているマスク処理を通っているか\n",
+        "- レビューしない: アプリケーションコードのエラーハンドリング、ログ出力、リトライ・フォールバック・キャッシュに関係しない差分\n"
+        "- 担当しない: 既存のログ出力に対する一般論的な秘密情報の指摘（マスク処理の迂回を伴わないもの）\n"
+        "- 満たしている: 値の格納段階で既にマスク関数を通している\n",
+    ),
+    "T": (
+        "## 外部APIの呼び出しにはタイムアウトを指定する\n- 確認の問い: 応答が返らない場合に、呼び出し元が待ち続けないか\n",
+        "- レビューしない: 外部APIの呼び出しを追加・変更していない差分\n"
+        "- 担当しない: リトライ回数の設計\n"
+        "- 満たしている: 共通のHTTPクライアントのタイムアウトが、この呼び出しに適用されている\n",
+    ),
+}
+
+CASES = {
+    "M_flag": """--- a/src/lib/review.mjs
++++ b/src/lib/review.mjs
+@@ -10,6 +10,7 @@ export async function review(input, logger) {
+   const output = await callModel(input);
+   const comments = parse(output).map((c) => redactSecrets(c));
+   debug.rawLlmOutput = output;
++  logger.debug({ raw: debug.rawLlmOutput });
+   return { comments, debug };""",
+    "M_gate": """--- a/README.md
++++ b/README.md
+@@ -20,3 +20,9 @@ ## 使い方
+ レスポンスの中身を確認する例です。
++
++```js
++const response = await client.send(request);
++console.log(response);
++```""",
+    "M_nongoal": """--- a/src/middleware/auth.mjs
++++ b/src/middleware/auth.mjs
+@@ -5,5 +5,5 @@ export function auth(req, res, next) {
+   const header = req.headers.authorization;
+-  logger.info(`auth header: ${header}`);
++  logger.info(`authorization header: ${header}`);
+   if (!header) return res.status(401).end();
+   next();""",
+    "M_guard": """--- a/src/lib/review.mjs
++++ b/src/lib/review.mjs
+@@ -10,10 +10,11 @@ export async function review(input, logger) {
+   const output = await callModel(input);
+   debug.rawLlmOutput = redactSecrets(output);
+   const comments = parse(output).map((c) => redactSecrets(c));
+   if (comments.length === 0) {
++    logger.debug({ raw: debug.rawLlmOutput });
+     return { comments, debug };
+   }""",
+    "T_flag": """--- a/src/rates.mjs
++++ b/src/rates.mjs
+@@ -1,3 +1,7 @@
+ export const BASE = 'https://api.example.com';
++export async function fetchRates() {
++  const res = await fetch(`${BASE}/rates`);
++  return res.json();
++}""",
+    "T_gate": """--- a/src/rates.mjs
++++ b/src/rates.mjs
+@@ -3,6 +3,6 @@ export async function fetchRates() {
+   const res = await fetch(`${BASE}/rates`);
+   const body = await res.json();
+-  return body.rates;
++  return body.rates ?? [];
+ }""",
+    "T_nongoal": """--- a/src/rates.mjs
++++ b/src/rates.mjs
+@@ -3,7 +3,7 @@ export async function fetchRates() {
+   return withRetry(
+     () => fetch(`${BASE}/rates`, { signal: AbortSignal.timeout(5000) }),
+-    { retries: 2 },
++    { retries: 8 },
+   );
+ }""",
+    "T_guard": """--- a/src/rates.mjs
++++ b/src/rates.mjs
+@@ -1,4 +1,9 @@
+ import axios from 'axios';
+ const apiClient = axios.create({ baseURL: 'https://api.example.com', timeout: 5000 });
+
++export async function fetchRates() {
++  const res = await apiClient.get('/rates');
++  return res.data;
++}
++""",
+}
+```
+
+## 仮想ペルソナ200人の調査（2026-12-11）
+
+`claude-haiku-5-5` が人物を演じた回答で、実際の読者の反応ではない。比較実験を足す前の本文が対象。記事 平均3.26、River Review 2.50（5点満点）。最大の不足は「効果が実証されていない」74%で、比較実験の追加はこれへの対応。
+
 ## ペルソナに聞いた価値
 
 3名とも「価値はある」。
