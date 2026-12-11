@@ -89,6 +89,8 @@
     "test:growth-signals": "node scripts/growth-signals.js --self-test",
     "check:talk": "node scripts/check-talk.js",
     "test:talk": "node scripts/check-talk.js --self-test",
+    "render:talk": "node scripts/render-talk.js",
+    "test:talk-render": "node scripts/render-talk.js --self-test",
     "check:article-skill-routing-eval": "node scripts/check-article-skill-routing-eval.js",
     "test:article-skill-routing-eval": "node scripts/check-article-skill-routing-eval.js --self-test",
     "check:tech-blog-writing-contract": "node scripts/check-tech-blog-writing.js",
