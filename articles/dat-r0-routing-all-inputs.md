@@ -24,7 +24,7 @@ published: false
 
 ここで扱うのは構成の提案で、実行を許すかどうかは導入先の権限や承認が決めます。
 
-DATを使わない方向けの確認手順は、後半の「DATがなくても使える5手順」にまとめました。
+DATを使わない方向けに、後半の「DATがなくても使える5手順」へ、手順と書き換えて使えるスクリプトをまとめました。
 
 ![値の分かる入力を24通りに抽象化してR0の3つの分岐に上から当てた内訳。T0が6通り（うち高リスクが2通り）、T1が3通り、T2が6通り、選択保留が9通り](/images/dat-r0-routing-all-inputs/routing-24.png)
 *T0は実装役のみ、T1は実装役→検証役、T2は実装役→指摘役→検証役。図の「複雑さ」は`complexity`、「曖昧さ」は`ambiguity`です*
@@ -179,9 +179,53 @@ DATの記録では、この性質を採用するには別に事前の比較を�
 4. **反例を探す**: 「この入力なら軽い扱いにならないはず」という性質を1つ書き、全組み合わせで反例を探す
 5. **意図を確認する**: 反例が出たら、順序を変える前に、現在の挙動が意図したものかを確かめる
 
-手順2の結果を組ごとに保存してCIで比べれば、ルールの変更で判定先が変わったことに気づけそうです。件数の比較だけでは、組の入れ替わりを見落とします。
+手順1〜4は、Pythonの標準ライブラリだけで書けます。次のスクリプトはR0の条件を書き写したもので、DATの診断スクリプトとは別の実装です。実行すると、T0が6、T1が3、T2が6、一致なしが9、反例が2件になりました。
 
-まずは自分のルールで一致なしの件数を出し、反例を1つ探してみてください。
+:::details 書き換えて使える check_rules.py
+```python:check_rules.py
+import sys
+from collections import Counter
+from itertools import product
+
+# ここを自分のルールに置き換える。上から順に調べ、最初に一致したものを使う
+RULES = [
+    ({"complexity": "low", "ambiguity": "low"}, "T0"),
+    ({"existingEvidence": "strong", "risk": "medium"}, "T1"),
+    ({"risk": "high"}, "T2"),
+]
+# 入力ごとに「ルールに出てくる値」と「それ以外」を並べる
+DOMAINS = {
+    "complexity": ["low", "other"],
+    "ambiguity": ["low", "other"],
+    "existingEvidence": ["strong", "other"],
+    "risk": ["high", "medium", "other"],
+}
+
+
+def select(task):
+    for when, result in RULES:
+        if all(task[key] == value for key, value in when.items()):
+            return result
+    return "NO-MATCH"
+
+
+counts = Counter()
+counterexamples = 0
+for values in product(*DOMAINS.values()):
+    task = dict(zip(DOMAINS, values))
+    result = select(task)
+    print(*values, result, sep=",")
+    counts[result] += 1
+    # 「risk high なら T0 にならないはず」という性質の反例
+    counterexamples += task["risk"] == "high" and result == "T0"
+
+print(dict(counts), "反例:", counterexamples, file=sys.stderr)
+```
+:::
+
+判定の一覧を `python3 check_rules.py > routing.csv` で保存しておくと、ルールを変えた後に `python3 check_rules.py | diff routing.csv -` で比べられます。試しに `risk: high` の条件を先頭へ移すと、2行が `T0` から `T2` に変わり、`diff` は終了コード1を返しました。このコマンドをCIに置けば、判定先の変化に気づけそうです（CIでは試していません）。件数の比較だけでは、組の入れ替わりを見落とします。
+
+まずは `RULES` と `DOMAINS` を自分のルールに置き換えて、一致なしの件数を数え、反例を1つ探してみてください。
 
 ## 参考
 
