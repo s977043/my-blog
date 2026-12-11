@@ -6,8 +6,8 @@ tags:
   - OSS
   - PlanGate
   - 生成AI
-private: true
-updated_at: '2026-12-06T20:29:18+09:00'
+private: false
+updated_at: '2026-12-10T07:05:36+09:00'
 id: 00819aef2e6a29756dc9
 organization_url_name: null
 slide: false
