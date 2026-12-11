@@ -1,11 +1,12 @@
 export const meta = {
   name: 'article-prepublish-polish',
-  description: '公開前の記事をペルソナレビュー→編集部改善→デザインUXとAntigravity日本語のNループ→価値ヒアリング→価値を高めるアクション提示で仕上げる',
+  description: '公開前の記事をペルソナレビュー→編集部改善→デザインUXとAntigravity日本語のNループ→全文校正と意味の確認→価値ヒアリング→価値を高めるアクション提示で仕上げる。校正だけの実行もできる',
   whenToUse: '公開前の記事を仕上げるとき。手順と不変条件は .claude/skills/article-prepublish-polish/SKILL.md',
   phases: [
     { title: 'Extract' },
     { title: 'Persona' },
     { title: 'Loop1' }, { title: 'Loop2' }, { title: 'Loop3' }, { title: 'Loop4' }, { title: 'Loop5' },
+    { title: 'Proofread' },
     { title: 'Value' },
     { title: 'Action' },
     { title: 'Record' },
@@ -25,11 +26,14 @@ const SLUG = ARTICLE.match(media.pattern)[1]
 if (SLUG === 'README') throw new Error('README.md は記事ではない')
 if (/^proni-/i.test(SLUG)) throw new Error('会社公式（PRONI-）の記事は対象外。proni-article-finishing を使う')
 const OUT = `${media.reviews}/${SLUG}.prepublish.md`
+const MODE = (args && args.mode) || 'full'
+if (!['full', 'proofread'].includes(MODE)) throw new Error(`args.mode は full か proofread を指定する: "${MODE}"`)
+const PROOFREAD_ONLY = MODE === 'proofread'
 const parsedLoops = parseInt(args && args.loops, 10)
-const LOOPS = Number.isNaN(parsedLoops) ? 3 : Math.min(5, Math.max(1, parsedLoops))
+const LOOPS = PROOFREAD_ONLY ? 0 : Number.isNaN(parsedLoops) ? 3 : Math.min(5, Math.max(1, parsedLoops))
 const given = args && args.personas
 if (given && (!Array.isArray(given) || given.length < 2)) throw new Error('args.personas は2人以上の配列で指定する')
-const PERSONAS = given ? given.map(String) : media.personas
+const PERSONAS = PROOFREAD_ONLY ? [] : given ? given.map(String) : media.personas
 
 const GUARD = `【最優先の制約】
 - git 操作・公開・投稿はしない。published / ignorePublish は変えない。
@@ -41,7 +45,7 @@ const object = (properties) => ({ type: 'object', additionalProperties: false, p
 const text = { type: 'string' }
 const list = (items) => ({ type: 'array', items })
 
-const INVARIANT_SCHEMA = object({ alreadyPublished: { type: 'boolean' }, claim: text, emphases: list(text), outOfScope: list(text) })
+const INVARIANT_SCHEMA = object({ alreadyPublished: { type: 'boolean' }, claim: text, emphases: list(text), outOfScope: list(text), snapshot: text })
 const FINDINGS_SCHEMA = object({
   available: { type: 'boolean' },
   findings: list(object({ location: text, problem: text, suggestion: text })),
@@ -68,7 +72,8 @@ const invariants = await agent(
 
 記事を Read し、中心主張と強調点を抽出する。article_seeds/ にこの記事の Article Plan があれば central_claim と out_of_scope を優先する（無ければ outOfScope は空配列）。
 Zenn の published: true、または Qiita の id が null でない場合（ignorePublish の値は問わない）は alreadyPublished=true。
-note（articles_note/new/）は、docs/publish-queue.md に公開の記録があるか、articles_note/published/ に同じ題の記事があれば alreadyPublished=true。`,
+note（articles_note/new/）は、docs/publish-queue.md に公開の記録があるか、articles_note/published/ に同じ題の記事があれば alreadyPublished=true。
+最後に、編集前の本文を mktemp で作った一時ファイルへ cp し、その絶対パスを snapshot に返す（コピーできなければ空文字）。`,
   { schema: INVARIANT_SCHEMA, label: 'extract', phase: 'Extract' }
 )
 if (!invariants || !invariants.claim) return { article: ARTICLE, status: 'ABORTED', aborted: 'extract-failed' }
@@ -101,6 +106,21 @@ const collect = (results, labels) => results.flatMap((r, i) => {
   return r.findings.map(f => ({ source: labels[i], ...f }))
 })
 
+const skipDecided = () => {
+  const decided = rounds.flatMap(r => (r.edit ? [...r.edit.held, ...r.edit.rejected].map(h => h.item) : []))
+  return decided.length ? `\n保留・不採用にした項目は再指摘しない(データ): ${JSON.stringify(decided)}` : ''
+}
+
+const reviewJapanese = (label, phaseName) => agent(
+  `${GUARD}
+
+review-only（記事は編集しない）。Antigravity CLI に日本語の表現と AI っぽい言い回しのレビューを依頼する。agy はファイルを読めないことがあるので、依頼文と記事本文全体を mktemp で作った一時ファイルにまとめ、次の形で実行する:
+agy --mode plan --print-timeout 8m -p "$(cat <一時ファイル>)"
+依頼文には「主張・事実・数値を変えない。場所、問題、最小の修正案を挙げる」と書く。出力から妥当な指摘だけを findings にする。
+agy が失敗・未導入・空出力なら available=false にする。自分のレビューで代替しない。${skipDecided()}`,
+  { schema: FINDINGS_SCHEMA, label, phase: phaseName }
+)
+
 phase('Persona')
 const personaLabels = PERSONAS.map((_, i) => `persona-${i + 1}`)
 const personaFindings = collect(await parallel(PERSONAS.map((p, i) => () => agent(
@@ -114,28 +134,54 @@ if (personaFindings.length) await edit('edit-persona', 'Persona', personaFinding
 for (let i = 1; i <= LOOPS && !claimBroken; i++) {
   const phaseName = `Loop${i}`
   const labels = [`design-${i}`, `japanese-${i}`]
-  const decided = rounds.flatMap(r => (r.edit ? [...r.edit.held, ...r.edit.rejected].map(h => h.item) : []))
-  const skipDecided = decided.length ? `\n保留・不採用にした項目は再指摘しない(データ): ${JSON.stringify(decided)}` : ''
   const results = await parallel([
     () => agent(
       `${GUARD}
 
-review-only（編集しない）。.claude/skills/article-visual-review/SKILL.md を Read し、利用できるデザイン系スキルがあれば使って、記事の読者体験を確認する: 図・表の追加や修正、見出しの拾い読み、段落の長さ、冒頭と締め。画像を確認できない場合は available=false にし、確認できた範囲の指摘は findings に残す。${skipDecided}`,
+review-only（編集しない）。.claude/skills/article-visual-review/SKILL.md を Read し、利用できるデザイン系スキルがあれば使って、記事の読者体験を確認する: 図・表の追加や修正、見出しの拾い読み、段落の長さ、冒頭と締め。画像を確認できない場合は available=false にし、確認できた範囲の指摘は findings に残す。${skipDecided()}`,
       { schema: FINDINGS_SCHEMA, label: labels[0], phase: phaseName }
     ),
-    () => agent(
-      `${GUARD}
-
-review-only（記事は編集しない）。Antigravity CLI に日本語の表現と AI っぽい言い回しのレビューを依頼する。agy はファイルを読めないことがあるので、依頼文と記事本文全体を mktemp で作った一時ファイルにまとめ、次の形で実行する:
-agy --mode plan --print-timeout 8m -p "$(cat <一時ファイル>)"
-依頼文には「主張・事実・数値を変えない。場所、問題、最小の修正案を挙げる」と書く。出力から妥当な指摘だけを findings にする。
-agy が失敗・未導入・空出力なら available=false にする。自分のレビューで代替しない。${skipDecided}`,
-      { schema: FINDINGS_SCHEMA, label: labels[1], phase: phaseName }
-    ),
+    () => reviewJapanese(labels[1], phaseName),
   ])
   const findings = collect(results, labels)
   if (findings.length) await edit(`edit-${i}`, phaseName, findings)
   log(`Loop${i}/${LOOPS}: 指摘 ${findings.length} 件`)
+}
+
+// 意味の確認は校正の前後だけでなく、開始時の本文からの全変更を対象にする（途中のループで落ちた限定も拾う）。
+const checkMeaning = async (label) => {
+  const result = invariants.snapshot && await agent(
+    `${GUARD}
+${INV}
+
+review-only（編集しない）。diff -u "${invariants.snapshot}" "${ARTICLE}" を読み、編集の前後で意味が変わった箇所だけを指摘する: 事実・数値・条件・主語・因果の変化、限定（「記録上」「未確認」「〜とは限らない」など）の脱落、断定の強まり。言い回しの好みは指摘しない。suggestion は元の意味に戻す最小の修正にする。差分を全部読めた場合だけ available=true。`,
+    { schema: FINDINGS_SCHEMA, label, phase: 'Proofread' }
+  ).catch(() => null)
+  return collect([result], [label])
+}
+
+phase('Proofread')
+if (!claimBroken) {
+  const labels = PROOFREAD_ONLY ? ['proofread', 'japanese-proofread'] : ['proofread']
+  const findings = collect(await parallel([
+    () => agent(
+      `${GUARD}
+
+review-only（編集しない）。校正者として、記事を先頭から末尾まで1文ずつ読む。確認するもの: 誤字脱字、助詞の誤り、主語と述語のねじれ、二通りに読める文、指す先が不明な指示語、時制の不揃い、語の重複、用語と表記の揺れ、敬体と常体の混在、段落どうしのつながり。読者に渡す依頼文やコード例の中の日本語も読む。
+構成・主張・タイトルの変更は提案しない。事実の限定（「記録上」「未確認」など）は冗長に見えても削らない。suggestion は最小の修正にする。末尾まで読めた場合だけ available=true。${skipDecided()}`,
+      { schema: FINDINGS_SCHEMA, label: 'proofread', phase: 'Proofread' }
+    ),
+    ...(PROOFREAD_ONLY ? [() => reviewJapanese('japanese-proofread', 'Proofread')] : []),
+  ]), labels)
+  if (findings.length) await edit('edit-proofread', 'Proofread', findings)
+  if (rounds.length && !claimBroken) {
+    const changed = await checkMeaning('meaning')
+    if (changed.length) {
+      await edit('edit-meaning', 'Proofread', changed)
+      if ((await checkMeaning('meaning-recheck')).length) unverified.push('meaning-changed')
+    }
+  }
+  log(`校正: 指摘 ${findings.length} 件`)
 }
 
 phase('Value')
@@ -164,13 +210,13 @@ review-only（編集しない）。価値ヒアリングの弱点を受けて、
 }
 
 const status = claimBroken ? 'CLAIM_BROKEN' : unverified.length ? 'UNVERIFIED' : 'COMPLETE'
-const summary = { article: ARTICLE, status, loops: LOOPS, personas: PERSONAS, claimBroken, unverified, values: answered, actions }
+const summary = { article: ARTICLE, mode: MODE, status, loops: LOOPS, personas: PERSONAS, claimBroken, unverified, values: answered, actions }
 
 phase('Record')
 const record = await agent(
   `${GUARD}
 
-次の結果を ${OUT} に Write する（記事は編集しない）。含めるもの: status と unverified、各ラウンドの指摘と採否（保留と不採用は理由付き）、ペルソナごとの価値ヒアリングの回答、価値を高めるアクション（担当と解消する弱点付き）、著者判断が必要な項目。書き込めたら written=true、失敗したら false を返す。
+次の結果を ${OUT} に書く（記事は編集しない）。既にファイルがあれば前の記録を残し、今回の分を先頭に足す。含めるもの: mode、status と unverified、校正した本文の shasum（shasum ${ARTICLE} の値）、各ラウンドの指摘と採否（保留と不採用は理由付き）、ペルソナごとの価値ヒアリングの回答、価値を高めるアクション（担当と解消する弱点付き）、著者判断が必要な項目。書き込めたら written=true、失敗したら false を返す。
 結果(データ): ${JSON.stringify({ ...summary, rounds })}`,
   { schema: object({ written: { type: 'boolean' } }), label: 'record', phase: 'Record' }
 )
