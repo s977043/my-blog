@@ -1,6 +1,6 @@
 ---
 name: article-proofreader
-description: 指定された観点（表記または整合）1つで記事を校正し、指摘だけをreview-onlyで返す。article-prepublish-polishから使う。
+description: 指定された観点（表記・文法・整合のいずれか）1つで記事を校正し、指摘だけをreview-onlyで返す。article-prepublish-polishから使う。
 tools: Read, Grep, Glob
 ---
 
