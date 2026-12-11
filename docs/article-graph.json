@@ -615,7 +615,7 @@
       "source_ref": "https://github.com/s977043/my-blog/issues/1085",
       "evidence_status": "observed",
       "promoted_to": [
-        "articles_note/new/ai-expanded-2026-reflection.md"
+        "articles_note/published/n37227faff87e.md"
       ],
       "article_type_candidates": [
         "experience",
@@ -643,6 +643,79 @@
       "article_type_candidates": [
         "experience",
         "how-to"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
+      "id": "seed-20261209-judgment-placement-review-triage",
+      "path": "article_seeds/ai-driven-development/2026-12-09-judgment-placement-review-triage.md",
+      "title": "AIレビューに全部投げない：レビュー観点を4つに仕分ける",
+      "date": "2026-12-09",
+      "status": "seed",
+      "topics": [
+        "code-review",
+        "river-review"
+      ],
+      "source": "experience",
+      "source_url": "https://zenn.dev/minewo/articles/river-review-judgment-placement",
+      "source_ref": "s977043/river-review 583cdd50",
+      "evidence_status": "observed",
+      "promoted_to": [],
+      "article_type_candidates": [
+        "tips"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
+      "id": "seed-20261211-ai-review-qa-session",
+      "path": "article_seeds/ai-driven-development/2026-12-11-ai-review-qa-session.md",
+      "title": "AIがレビューした後、誰が動かして確かめるのか",
+      "date": "2026-12-11",
+      "status": "seed",
+      "topics": [
+        "ai-driven-development",
+        "code-review",
+        "qa"
+      ],
+      "source": "mixed",
+      "source_url": "https://note.com/moto_solo_works/n/nd71f6cb07ee2",
+      "source_ref": "s977043/dynamic-agent-topology#336",
+      "evidence_status": "observed",
+      "promoted_to": [
+        "articles_note/new/ai-driven-review-qa-session.md"
+      ],
+      "article_type_candidates": [
+        "analysis"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
+      "id": "seed-20261211-surface-ultra-hybrid-qa",
+      "path": "article_seeds/ai-driven-development/2026-12-11-surface-ultra-hybrid-qa.md",
+      "title": "もしSurface Laptop Ultraを手に入れたら、E2E失敗分析をローカルLLMから始めたい",
+      "date": "2026-12-11",
+      "status": "draft",
+      "topics": [
+        "ai",
+        "localllm",
+        "qa"
+      ],
+      "source": "mixed",
+      "source_url": "https://zenn.dev/contests/zennfes-autumn-2026-microsoft",
+      "source_ref": "https://github.com/s977043/river-review/blob/9333fa20cc72282804850f8386191015898d11a4/src/lib/qa-evidence.mjs",
+      "evidence_status": "verified",
+      "promoted_to": [
+        "articles/surface-ultra-hybrid-qa.md"
+      ],
+      "article_type_candidates": [
+        "analysis",
+        "insight"
       ],
       "author_input_required_count": 0,
       "author_input_gate_open": false,
@@ -796,7 +869,7 @@
       "source_ref": "src/data/profile.ts, src/data/experience.ts",
       "evidence_status": "verified",
       "promoted_to": [
-        "articles_note/new/self-introduction-story.md"
+        "articles_note/published/ncca66b762ee8.md"
       ],
       "article_type_candidates": [
         "experience"
@@ -890,12 +963,22 @@
     {
       "from": "seed-20261128-self-introduction",
       "relation": "promoted_to",
-      "to": "articles_note/new/self-introduction-story.md"
+      "to": "articles_note/published/ncca66b762ee8.md"
     },
     {
       "from": "seed-20261206-ai-expanded-2026-reflection",
       "relation": "promoted_to",
-      "to": "articles_note/new/ai-expanded-2026-reflection.md"
+      "to": "articles_note/published/n37227faff87e.md"
+    },
+    {
+      "from": "seed-20261211-ai-review-qa-session",
+      "relation": "promoted_to",
+      "to": "articles_note/new/ai-driven-review-qa-session.md"
+    },
+    {
+      "from": "seed-20261211-surface-ultra-hybrid-qa",
+      "relation": "promoted_to",
+      "to": "articles/surface-ultra-hybrid-qa.md"
     }
   ],
   "warnings": [
