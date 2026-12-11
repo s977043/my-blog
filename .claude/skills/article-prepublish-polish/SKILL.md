@@ -31,7 +31,7 @@ Workflow({ name: "article-prepublish-polish", args: { article: "articles/<slug>.
 | 2. ペルソナレビュー（並列） | `article-persona-reader` | しない |
 | 3. 編集部の改善 | `article-editor` | する |
 | 4. ×N: デザインUX確認と Antigravity 日本語確認（並列）→ 改善 | review agent + `article-editor` | 改善のみ |
-| 5. 校正: 表記と整合の2人（`article-proofreader`）、表現と言い回しは Antigravity に相談（並列）→ 改善 | review agent + `article-editor` | 改善のみ |
+| 5. 校正: 表記と整合の2人（`article-proofreader`）、表現と言い回しは Antigravity に相談（並列）→ 改善。外部 URL の到達は確認しない | review agent + `article-editor` | 改善のみ |
 | 6. 価値ヒアリング | `article-persona-reader` | しない |
 | 7. 価値を高めるアクション（最大3件、担当 ai / author） | workflow | しない |
 | 8. 記録 | workflow | レビュー成果物のみ |

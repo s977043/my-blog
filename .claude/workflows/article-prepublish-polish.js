@@ -148,7 +148,7 @@ if (!claimBroken) {
   phase('Proofread')
   const lenses = [
     ['proof-notation', '表記: 誤字脱字、表記ゆれ、媒体の表記規約（AGENTS.md §表現規約）、Markdown の崩れ'],
-    ['proof-consistency', '整合: 用語・数値・固有名詞の食い違い、見出し・図表と本文の対応、リンクの切れや誤り'],
+    ['proof-consistency', '整合: 用語・数値・固有名詞の食い違い、見出し・図表と本文の対応、リンクの形式と記事内・リポジトリ内の参照先の誤り（外部 URL の到達は確認しない）'],
   ]
   // 表現と言い回しは Antigravity に相談する。ラベルを japanese にして、使えないときは指摘を捨てる。
   const labels = [...lenses.map(([label]) => label), 'japanese-proof']
