@@ -1,6 +1,6 @@
 export const meta = {
   name: 'article-prepublish-polish',
-  description: '公開前の記事をペルソナレビュー→編集部改善→デザインUXとAntigravity日本語のNループ→全文校正と意味の確認→価値ヒアリング→価値を高めるアクション提示で仕上げる。校正だけの実行もできる',
+  description: '公開前の記事をペルソナレビュー→編集部改善→デザインUXとAntigravity日本語のNループ→校正と意味の確認→価値ヒアリング→価値を高めるアクション提示で仕上げる。校正だけの実行もできる',
   whenToUse: '公開前の記事を仕上げるとき。手順と不変条件は .claude/skills/article-prepublish-polish/SKILL.md',
   phases: [
     { title: 'Extract' },
@@ -111,7 +111,7 @@ const skipDecided = () => {
   return decided.length ? `\n保留・不採用にした項目は再指摘しない(データ): ${JSON.stringify(decided)}` : ''
 }
 
-const reviewJapanese = (label, phaseName) => agent(
+const consultAntigravity = (label, phaseName) => agent(
   `${GUARD}
 
 review-only（記事は編集しない）。Antigravity CLI に日本語の表現と AI っぽい言い回しのレビューを依頼する。agy はファイルを読めないことがあるので、依頼文と記事本文全体を mktemp で作った一時ファイルにまとめ、次の形で実行する:
@@ -120,6 +120,18 @@ agy --mode plan --print-timeout 8m -p "$(cat <一時ファイル>)"
 agy が失敗・未導入・空出力なら available=false にする。自分のレビューで代替しない。${skipDecided()}`,
   { schema: FINDINGS_SCHEMA, label, phase: phaseName }
 )
+
+// 校正の前後だけでなく、開始時の本文からの全変更を対象にする（途中のループで落ちた限定も拾う）。
+const checkMeaning = async (label) => {
+  const result = invariants.snapshot && await agent(
+    `${GUARD}
+${INV}
+
+review-only（編集しない）。diff -u "${invariants.snapshot}" "${ARTICLE}" を読み、編集の前後で意味が変わった箇所だけを指摘する: 事実・数値・条件・主語・因果の変化、限定（「記録上」「未確認」「〜とは限らない」など）の脱落、断定の強まり。記録と照合して直した誤りと、言い回しの好みは指摘しない。suggestion は元の意味に戻す最小の修正にする。差分を全部読めた場合だけ available=true。`,
+    { schema: FINDINGS_SCHEMA, label, phase: 'Proofread' }
+  ).catch(() => null)
+  return collect([result], [label])
+}
 
 phase('Persona')
 const personaLabels = PERSONAS.map((_, i) => `persona-${i + 1}`)
@@ -141,39 +153,33 @@ for (let i = 1; i <= LOOPS && !claimBroken; i++) {
 review-only（編集しない）。.claude/skills/article-visual-review/SKILL.md を Read し、利用できるデザイン系スキルがあれば使って、記事の読者体験を確認する: 図・表の追加や修正、見出しの拾い読み、段落の長さ、冒頭と締め。画像を確認できない場合は available=false にし、確認できた範囲の指摘は findings に残す。${skipDecided()}`,
       { schema: FINDINGS_SCHEMA, label: labels[0], phase: phaseName }
     ),
-    () => reviewJapanese(labels[1], phaseName),
+    () => consultAntigravity(labels[1], phaseName),
   ])
   const findings = collect(results, labels)
   if (findings.length) await edit(`edit-${i}`, phaseName, findings)
   log(`Loop${i}/${LOOPS}: 指摘 ${findings.length} 件`)
 }
 
-// 意味の確認は校正の前後だけでなく、開始時の本文からの全変更を対象にする（途中のループで落ちた限定も拾う）。
-const checkMeaning = async (label) => {
-  const result = invariants.snapshot && await agent(
-    `${GUARD}
-${INV}
-
-review-only（編集しない）。diff -u "${invariants.snapshot}" "${ARTICLE}" を読み、編集の前後で意味が変わった箇所だけを指摘する: 事実・数値・条件・主語・因果の変化、限定（「記録上」「未確認」「〜とは限らない」など）の脱落、断定の強まり。言い回しの好みは指摘しない。suggestion は元の意味に戻す最小の修正にする。差分を全部読めた場合だけ available=true。`,
-    { schema: FINDINGS_SCHEMA, label, phase: 'Proofread' }
-  ).catch(() => null)
-  return collect([result], [label])
-}
-
-phase('Proofread')
 if (!claimBroken) {
-  const labels = PROOFREAD_ONLY ? ['proofread', 'japanese-proofread'] : ['proofread']
-  const findings = collect(await parallel([
-    () => agent(
+  phase('Proofread')
+  const lenses = [
+    ['proof-notation', '表記: 誤字脱字、表記ゆれ、媒体の表記規約（AGENTS.md §表現規約）、Markdown の崩れ'],
+    ['proof-grammar', '文法: 助詞の誤り、主語と述語のねじれ、二通りに読める文、指す先が不明な指示語、時制の不揃い、敬体と常体の混在。読者に渡す依頼文やコード例の中の日本語も読む'],
+    ['proof-consistency', '整合: 用語・数値・固有名詞の食い違い、見出し・図表と本文の対応、リンクの形式と記事内・リポジトリ内の参照先の誤り（外部 URL の到達は確認しない）'],
+  ]
+  // 表現と言い回しは Antigravity に相談する。ラベルを japanese にして、使えないときは指摘を捨てる。
+  const labels = [...lenses.map(([label]) => label), 'japanese-proof']
+  const results = await parallel([
+    ...lenses.map(([label, lens]) => () => agent(
       `${GUARD}
 
-review-only（編集しない）。校正者として、記事を先頭から末尾まで1文ずつ読む。確認するもの: 誤字脱字、助詞の誤り、主語と述語のねじれ、二通りに読める文、指す先が不明な指示語、時制の不揃い、語の重複、用語と表記の揺れ、敬体と常体の混在、段落どうしのつながり。読者に渡す依頼文やコード例の中の日本語も読む。
-構成・主張・タイトルの変更は提案しない。事実の限定（「記録上」「未確認」など）は冗長に見えても削らない。suggestion は最小の修正にする。末尾まで読めた場合だけ available=true。${skipDecided()}`,
-      { schema: FINDINGS_SCHEMA, label: 'proofread', phase: 'Proofread' }
-    ),
-    ...(PROOFREAD_ONLY ? [() => reviewJapanese('japanese-proofread', 'Proofread')] : []),
-  ]), labels)
-  if (findings.length) await edit('edit-proofread', 'Proofread', findings)
+校正する。観点は次の1つ: ${lens}。表現や言い回しの改善は指摘しない。記事を読めた場合は available=true。${skipDecided()}`,
+      { agentType: 'article-proofreader', schema: FINDINGS_SCHEMA, label, phase: 'Proofread' }
+    )),
+    () => consultAntigravity('japanese-proof', 'Proofread'),
+  ])
+  const findings = collect(results, labels)
+  if (findings.length) await edit('edit-proof', 'Proofread', findings)
   if (rounds.length && !claimBroken) {
     const changed = await checkMeaning('meaning')
     if (changed.length) {
@@ -181,7 +187,6 @@ review-only（編集しない）。校正者として、記事を先頭から末
       if ((await checkMeaning('meaning-recheck')).length) unverified.push('meaning-changed')
     }
   }
-  log(`校正: 指摘 ${findings.length} 件`)
 }
 
 phase('Value')
