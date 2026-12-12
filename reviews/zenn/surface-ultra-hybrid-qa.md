@@ -200,3 +200,43 @@ Codex が全文を確認し、必須1件（比較Bで、全構成に適用でき
 | 263 | 「複数のE2Eセッション」を、ほかと同じ「複数のセッションから依頼されたE2E」に変更 |
 | 82 | 「予算・回数上限」を、141行・292行と同じ「費用・回数の上限」に変更 |
 | 297 | 「そこで」を「その際は」に変更（「だから」とも読めるため） |
+
+
+## 2026-12-13 公開後改訂（ChatGPT / Grokレビュー統合）
+
+対象: `articles/surface-ultra-hybrid-qa.md`、公開版とmain/release/zenn一致確認。既存のArticle Plan、タイトル、公開状態、承認境界を維持。本文と補助資料 `docs/experiments/surface-ultra-hybrid-qa/README.md` は同じ読者向けの再現手順のため同一PRにまとめる。
+
+| 観点 | 指摘・対応 | 残る確認 |
+| --- | --- | --- |
+| 編集長 / 著者意図 | 既存の端末高負荷経験に限定して導入後の作業像を補足。新しい実体験を創作せず、構想部門の主題・締めを維持 | 著者による表現確認 |
+| Zenn読者 / UX | モデル選定と負荷測定を圧縮し、2例の比較表と再現手順を追加 | PC・スマホ実表示 |
+| テックリード | 比較A/Bを維持、分析完了率の分母を全件とし、保留を完了としない。独立QAからの保留経路を明記 | 実機・ルーティング実装 |
+| QA | 正常2例、異常8例、意味の誤りが形式検査を通る限界1例を実行。形式検査と分析品質を区別 | モデル実行・元artifactとの独立照合 |
+| セキュリティ | OS権限・サンドボックスで読む経路を制御する構想、送信直前の許可確認を維持。サンプルは通信・Runner実行・承認なし | 実際の権限・送信ゲート検証 |
+| コンテスト審査 | Surfaceの大容量メモリとE2E併用の問いを保持。構想と合成例と実行した形式検査を区別 | Surface実機の全計測 |
+
+### 形式チェッカーの実行記録
+
+検査関数とセルフテストをJavaScript実行環境で実行（2026-12-13）。Node.js CLI全体は未実行。全11件が期待結果と一致。ただし最後の1件は意味の誤りが形式検査を通ることを示す意図的な限界例。
+
+| Case | Expected | Actual |
+| --- | --- | --- |
+| API example | FORMAT_OK | FORMAT_OK |
+| Resource pressure example | FORMAT_OK | FORMAT_OK |
+| Unknown evidence ID | UNKNOWN_EVIDENCE_ID | UNKNOWN_EVIDENCE_ID |
+| Empty evidence references | INVALID_OBSERVATION | INVALID_OBSERVATION |
+| No next check | MISSING_NEXT_CHECK | MISSING_NEXT_CHECK |
+| Missing key | INVALID_KEYS | INVALID_KEYS |
+| Hypothesis as object | INVALID_HYPOTHESES | INVALID_HYPOTHESES |
+| Attempt to add status field | INVALID_KEYS | INVALID_KEYS |
+| Empty evidence | INVALID_FIXTURE | INVALID_FIXTURE |
+| Duplicate evidence ID | DUPLICATE_EVIDENCE_ID | DUPLICATE_EVIDENCE_ID |
+| Unsupported causal claim (known limitation: format-only) | FORMAT_OK | FORMAT_OK |
+
+### 判断と保留
+
+- ルールベースのみの分析を第四の主要比較構成にする提案は見送り。中心主張と比較A/Bを変えず、今回は決定論的な形式検査を具体化する。
+- 仮説へ証拠IDを付加するスキーマ変更は見送り。観測と仮説の区別を維持する。
+- 形式テストの通過をLLMの品質や安全性の合格としない。外部送信ゲート・モデル・実機の検証は未実施。
+- 今回の改訂の視点別レビューは同一のChatGPTによるもの。Grokのレビューは著者提供。別の独立エージェント実行や承認ではない。
+- CI、Zenn表示確認、著者承認は未完了。公開トグル変更・release/zenn更新・応募は行わない。
