@@ -64,6 +64,7 @@ AIエージェント（Claude Code / Codex / その他）がこのリポジト�
 - 2026-08-20 — `sync-release-zenn.sh` の公開影響プレビューは新規ファイル追加を検知しない。deploy 実差分を直接照合する
 - 2026-08-20 — Zenn `/api/articles` は約23件しか返さない。全件突合は `zenn.dev/<user>` の `articlesCount`
 - 2026-08-27 — Zenn は SVG を配信できない（Cloudinary `/image/fetch/` が 400）。図版は PNG 1600x900 で置く
+- 2026-12-13 — release/zenn への sync 前に、対象外で main だけ `published: true` の記事がないか差分で確かめ、あれば false のまま残す
 ### B. Qiita publish / drift / 重複公開
 **現行正本**: `docs/pr-operations.md` §公開前ガード（`check:qiita-remote-cache` / `publish:qiita` wrapper）
 - 2026-06-03 — `qiita publish` は冒頭で全記事 pull。`.remote/` 手編集でローカル改変が巻き戻る
@@ -107,6 +108,8 @@ AIエージェント（Claude Code / Codex / その他）がこのリポジト�
 - 2026-09-07 — PR 番号の飛びは並行セッションの作業衝突のサイン。`check:pr-conflict` で同一ファイルを触る open PR を検知する
 - 2026-09-24 — squash マージ済みブランチは `--is-ancestor` でも3点 diff でも未マージに見える。PR の状態で判定する（`npm run clean:merged-branches`）
 - 2026-12-09 — 既存 PR ブランチの作業場所は fetch してから作る。古いリモート追跡ブランチの原稿で改稿してやり直しになった
+- 2026-12-13 — 重ねた PR は、土台が squash マージされるとマージ先が main に変わり衝突する。マージ前に土台の状態を確かめ、マージ先が変わったら承認をもらい直す
+- 2026-12-13 — 衝突中のファイルへの `checkout --ours` は restore guard に止められる。マーカー部分だけをスクリプトで解消し、diff が空になることを確かめる
 ### E. GitHub account / gh CLI / PR 運用
 **現行正本**: `CLAUDE.md` §作業開始時のチェックリスト / `scripts/hooks/pre-push`
 - 2026-05-21 — gh active account の自動切替を毎回 pre-push で検知する
@@ -122,6 +125,7 @@ AIエージェント（Claude Code / Codex / その他）がこのリポジト�
 - 2026-08-27 — Dependabot alerts API の 403 はスコープが揃っていても発生。まず `gh auth refresh`
 - 2026-09-24 — my-blog の gh hook が操作先を見ずに s977043 へ戻していた。#689 で操作先 owner を判定するよう修正
 - 2026-10-05 — クラウドの routine の GitHub 連携はローカルの gh アカウントとは別設定。連携が kominem-unilabo だと結果の PR 化が 403 で失われる
+- 2026-12-13 — active が s977043 でも push・マージが kominem-unilabo で失敗（原因未特定）。同じ Bash 内で `gh auth switch -u s977043` してから再試行する
 
 ### F. review / 記事品質 / convention
 **現行正本**: `.claude/agents/*` / `AGENTS.md` §表現規約
@@ -756,6 +760,38 @@ done
 **対策/学び**: 取り込み後に note エディタで、画像を選択 → 「代替テキスト」から原稿の alt を入力し、見出し画像を設定してから下書きを保存する。`note-finalize` には `articles_note/<state>/<slug>.md` の相対パスを渡し、対象ブランチを cwd の作業場所でチェックアウトしてから実行する。
 
 **根拠**: PR #1103、note ncca66b762ee8
+
+### 2026-12-13 — 重ねた PR は、土台が先にマージされるとマージ先が main に変わる [Workflow]
+
+**観察**: #1111 のブランチに重ねて #1131 を出した。マージの承認をもらった時点で、#1111 はすでに squash で main にマージされていた。そのため #1131 のマージ先は main に変わり、同じ内容なのに3ファイルで add/add の衝突が出た。
+
+**対策/学び**: 重ねた PR をマージする前に、`gh pr view <土台> --json state` と、自分の PR の `baseRefName` を確かめる。マージ先が変わっていたら、衝突を解消してから、変わったマージ先を示して承認をもらい直す（前の「マージする」は、元のマージ先に対する承認）。squash で履歴が切れただけなら、`git diff <取り込み済みの土台の head> origin/main -- <対象>` が空になるので、自分の側を採っても main の変更は失われない。
+
+**根拠**: PR #1111、#1131
+
+### 2026-12-13 — release/zenn への sync で、対象外の公開待ち記事まで公開しそうになった [Gotcha]
+
+**観察**: 公開済み記事の図を更新する sync を準備していたところ、main では別の記事（`surface-ultra-hybrid-qa`）が main 段の公開で `published: true` になっていた。そのまま sync すると、rate-limit の間隔を空けずに新規公開されるところだった。
+
+**対策/学び**: sync の前に `git diff --stat origin/release/zenn origin/main -- articles books` で、対象以外の記事の差分を確かめる。差分がある記事は、sync PR で release/zenn 側の `published: false` を残す。2026-08-20 の「新規ファイルを検知しない」とは別の経路で、既存ファイルの flip でも起きる。
+
+**根拠**: PR #1123（main 段）、#1130（sync）
+
+### 2026-12-13 — active が s977043 でも、push とマージが kominem-unilabo として失敗した [Gotcha]
+
+**観察**: `gh auth status` の active は s977043 だったが、`git push` が2回、`gh pr merge` が1回、kominem-unilabo として権限エラーになった。1分間の監視と dry-run の push では切り替わりを再現できなかった。2026-06-11 の `gh auth setup-git` 後の反転とは別の事象で、原因は特定できていない（並行セッションによる切り替えを疑っている）。
+
+**対策/学び**: 失敗したら同じコマンドを繰り返さず、`gh auth switch -u s977043` を push やマージと同じ Bash コマンドの中で実行してから再試行する。この方法でマージが通った。
+
+**根拠**: PR #1130 のマージ（2026-12-11）
+
+### 2026-12-13 — 衝突中のファイルに checkout --ours を使うと restore guard に止められる [Tooling]
+
+**観察**: main を取り込んだときの add/add 衝突を `git checkout --ours -- <file>` で解消しようとしたところ、`uncommitted-restore-guard` に止められた。衝突中のファイルは未コミットの変更として扱われる。
+
+**対策/学び**: guard は迂回しない。衝突マーカーの部分だけを残したい側に置き換えるスクリプト（scratchpad に置き、`python3 -I` で実行）で解消し、`git diff <採りたい側のコミット> -- <file>` が空になることを確かめてから `git add` する。
+
+**根拠**: PR #1131 の衝突解消（0d7f23d）
 
 ---
 
