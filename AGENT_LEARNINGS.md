@@ -65,6 +65,8 @@ AIエージェント（Claude Code / Codex / その他）がこのリポジト�
 - 2026-08-20 — Zenn `/api/articles` は約23件しか返さない。全件突合は `zenn.dev/<user>` の `articlesCount`
 - 2026-08-27 — Zenn は SVG を配信できない（Cloudinary `/image/fetch/` が 400）。図版は PNG 1600x900 で置く
 - 2026-12-13 — release/zenn への sync 前に、対象外で main だけ `published: true` の記事がないか差分で確かめ、あれば false のまま残す
+- 2026-12-11 — sync 前の `check:zenn-pace` は main だけで true にした記事を数えず「0 件 / OK」になる（2026-06-08 の再発）。前回公開時刻で判断する
+- 2026-12-11 — 24h 経過前に公開 PR を頼まれたら、Draft で作りタイトルにマージ可能な時刻を書く
 ### B. Qiita publish / drift / 重複公開
 **現行正本**: `docs/pr-operations.md` §公開前ガード（`check:qiita-remote-cache` / `publish:qiita` wrapper）
 - 2026-06-03 — `qiita publish` は冒頭で全記事 pull。`.remote/` 手編集でローカル改変が巻き戻る
@@ -180,6 +182,7 @@ AIエージェント（Claude Code / Codex / その他）がこのリポジト�
 - 2026-11-02 — 「無い」と伝える前に検索方法を確かめる。他セッションとの期限付きの約束もその場で `docs/due-items.json` へ
 - 2026-11-02 — 依存の更新をマージしたら手元も `npm ci` で揃え、版を確かめてから check をやり直す
 - 2026-11-02 — 公開済み記事に足す理由は、記事本文か一次情報にある主張から引く
+- 2026-12-11 — 複数 worktree で Zenn プレビューを開くと `localhost:8123` が別 worktree を返す。`127.0.0.1` で開き slug を確かめる
 ---
 
 ## 🧭 学びエントリ
@@ -792,6 +795,32 @@ done
 **対策/学び**: guard は迂回しない。衝突マーカーの部分だけを残したい側に置き換えるスクリプト（scratchpad に置き、`python3 -I` で実行）で解消し、`git diff <採りたい側のコミット> -- <file>` が空になることを確かめてから `git add` する。
 
 **根拠**: PR #1131 の衝突解消（0d7f23d）
+
+---
+
+### 2026-12-11 — sync 前の zenn-pace は main だけの公開を数えない（2026-06-08 の再発） [Workflow][Tooling]
+
+**観察**: `surface-ultra-hybrid-qa` を main で `published: true` にした後、sync 前に `check:zenn-pace` を実行すると「新規公開 0 件 / OK」だった。前回の新規公開（同日 08:25）から 24 時間たっていなかった。sync ブランチを作ってから実行した公開影響プレビューでは、新規公開 1 件と経過 7.6h の WARN（FAIL 相当）が正しく出た。
+
+**対策/学び**: sync 前の OK は公開可否の根拠にしない。前回公開時刻（`git log origin/release/zenn` の publish コミット）から判断するか、`sync-release-zenn.sh` で sync ブランチを作ってから公開影響プレビューを読む。原因は 2026-06-08 のエントリ（`docs/agent-learnings/archive/2026.md`）と同じ。
+
+**根拠**: PR #1123（main 段）、#1136（公開段）
+
+### 2026-12-11 — 24h 経過前の公開 PR は Draft で作り、マージ可能な時刻をタイトルに書く [Workflow]
+
+**観察**: 前回公開から 7.6h の時点で公開 PR の作成を頼まれた。PR 作成自体は公開を起こさない。
+
+**対策/学び**: sync PR を Draft で作り、タイトルに「※<日時> 以降にマージ」と書く。本文の先頭にも理由とマージ前のチェック欄（時刻・その間の別公開・著者承認）を置く。マージ時に Draft を解除する。準備を先に済ませつつ、誤マージを防げる。
+
+**根拠**: PR #1136
+
+### 2026-12-11 — 複数 worktree の Zenn プレビューは `localhost:8123` が別の worktree を返す [Tooling]
+
+**観察**: 自分の worktree でプレビューを起動したのに、`localhost:8123` は別 worktree のプレビューを表示した。自分のプレビューは `127.0.0.1:8123` で開けた。
+
+**対策/学び**: 並列セッションがある時は `127.0.0.1` で開き、表示中の記事が対象の slug・最新の本文かを確かめてから判断する。
+
+**根拠**: surface-ultra-hybrid-qa の公開前のローカル確認（2026-12-11）
 
 ---
 
