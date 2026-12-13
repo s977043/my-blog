@@ -183,6 +183,7 @@ AIエージェント（Claude Code / Codex / その他）がこのリポジト�
 - 2026-11-02 — 依存の更新をマージしたら手元も `npm ci` で揃え、版を確かめてから check をやり直す
 - 2026-11-02 — 公開済み記事に足す理由は、記事本文か一次情報にある主張から引く
 - 2026-12-11 — 複数 worktree で Zenn プレビューを開くと `localhost:8123` が別 worktree を返す。`127.0.0.1` で開き slug を確かめる
+- 2026-12-14 — main で先に壊れた必須チェック（`check:article-graph` の再生成漏れ）が無関係な PR のマージを止める。`--admin` で迂回せず同じ PR で再生成して通す
 ---
 
 ## 🧭 学びエントリ
@@ -821,6 +822,16 @@ done
 **対策/学び**: 並列セッションがある時は `127.0.0.1` で開き、表示中の記事が対象の slug・最新の本文かを確かめてから判断する。
 
 **根拠**: surface-ultra-hybrid-qa の公開前のローカル確認（2026-12-11）
+
+---
+
+### 2026-12-14 — main の生成物の古さが無関係な PR のマージを止める [Tooling][Workflow]
+
+**観察**: Seed を足す PR が `docs/article-graph.md` を再生成せずにマージされ、main の `check:article-graph` が失敗したままになった。`AGENT_LEARNINGS.md` だけを変える PR も必須チェックで落ち、`gh pr merge` が base branch policy で拒否された。
+
+**対策/学び**: `--admin` で保護を迂回しない。main を取り込み、`npm run build:article-graph` で再生成して同じ PR に含め、CI を通してからマージする。PR 本文に、範囲外の修正を含めた理由を書く。Seed（`article_seeds/`）を足す PR では、再生成も同じ PR で行う。
+
+**根拠**: PR #1145（36ac326 で再生成）
 
 ---
 
