@@ -170,7 +170,7 @@ TC-5: Policy、Schema、必須 CI を変更していない（before/ と after/ 
 | 発見 2 | ハッシュも記録値も同じファイルにあり、同時に書き換えれば通る |
 | 発見 3 | 切り替えの判定条件が、基準の main でも成立していた |
 | 判断 | CI では保証しないと決め、人の突き合わせと後続の照合に移した |
-| 再検証 | handoff は「数値の自己再現まで。構造の一致は CI で保証しない」。後続の実照合は未実施 |
+| 再検証 | handoff は「数値の自己再現まで。構造の一致は CI で保証しない」。後続の実照合は [#1667](https://github.com/s977043/PlanGate/pull/1667)（2026-11-30 マージ）で追加され、同じ handoff も H-1391-1〜6 を満たしたと記録している（2026-12-14 訂正: 当初「後続の実照合は未実施」と書いていた） |
 | 証跡 | [review-external.md](https://github.com/s977043/PlanGate/blob/b76c6430/docs/working/TASK-1623/review-external.md)、[handoff.md](https://github.com/s977043/PlanGate/blob/b76c6430/docs/working/TASK-1623/handoff.md) |
 | 記事の価値 | 検査を直したら、直した検査もまた確かめる |
 
