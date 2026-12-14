@@ -74,6 +74,8 @@ git diff origin/main...origin/<branch> --stat         # 3点比較。現 main �
 - `state != OPEN` の場合は何もしない（並列セッションが先行マージ済み）
 - 3点 diff（`...`）が PR 本文の想定範囲を超える場合は stale の疑い。**`gh pr` 上の diff は head の base に対する差分なので、base が現 main からズレていると実害（巻き戻し）を隠す**（2026-06-10: #404 が squash 済み記事を巻き戻した。同型の #405 は 3点 diff で気づいてマージ前に close）
 - **マージは常に `gh pr merge <n> --squash --delete-branch`**。このリポジトリは merge commit 禁止で、`--merge` は `GraphQL: Merge commits are not allowed` で失敗する
+- **記事の PR を複数開いているときは、1本マージするたびに残りが `docs/article-graph.md` で stale・競合になりうる**。次の PR をマージする前に `origin/main` を取り込み、`npm run build:article-graph` で再生成して同じ PR に含め、CI を通す
+- **detached HEAD の worktree では、マージが成功しても `gh pr merge --delete-branch` がローカル側の処理でエラー（`could not determine current branch`）になることがある**。再実行せず、先に `gh pr view <n> --json state` を確認する。`-R s977043/my-blog` を付けるとローカルブランチの処理を飛ばすので、このエラーを避けられる
 - 詳細事例: `docs/agent-learnings/archive/2026.md` の 2026-04-20「Stale PR は `git diff main..branch` で事前にリグレッション検出する」・2026-06-10「並列セッションが squash 済み記事を別 base で再マージ」エントリ
 
 ## セッション終了時のチェックリスト
