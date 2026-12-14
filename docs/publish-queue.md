@@ -76,6 +76,7 @@ Zenn の公開は2段階である。`main` へ `published: true` をマージし
 
 ## Done
 
+- 2026-12-13 zenn surface-ultra-hybrid-qa https://zenn.dev/minewo/articles/surface-ultra-hybrid-qa （queue 外。Zennfes Autumn 2026 構想部門の応募記事〔締切 12/16、応募は著者〕。**HTTP 200・og:title・Zenn API 出現を確認済み**〔id 708251、published_at 2026-12-13 07:18 JST〕。前回公開〔2026-12-11 08:26〕から約 47h 空けて反映。sync PR は 24h 経過前に Draft で作り、マージ可能な時刻をタイトルに記載した。公開チェーン: 初稿 #1115 → flip #1123 main 段 → 校正 #1132 → sync #1136 release/zenn → 公開後改善 #1139）
 - 2026-12-11 zenn sakura-ai-engine-agent-review-comparison https://zenn.dev/minewo/articles/sakura-ai-engine-agent-review-comparison （queue 外。Zennfes Autumn 2026 の応募候補〔締切 12/16、応募は著者〕。**HTTP 200・og:title・Zenn API 出現を確認済み**〔published_at 2026-12-11 08:26 JST〕。前回公開〔2026-11-24 14:44 の Book〕から 401.7h 空けたため rate-limit に触れず、マージ直後に反映。公開チェーン: レビュー #1104 → タイトルと冒頭 #1110 → C対B の再集計と公開前レビュー #1116 → flip #1122 main 段 → sync #1124 release/zenn）
 - 2026-11-24 zenn book plangate-agent-governance https://zenn.dev/minewo/books/plangate-agent-governance （queue 外。**HTTP 200・Zenn API 出現を確認済み**〔published_at 2026-11-24 14:44 JST〕。前回公開〔2026-11-23 07:23〕から 31.3h 空けて反映。公開チェーン: v8.24.0 更新 #1052 → flip #1063 main 段 → sync #1064 release/zenn）
 - 2026-11-23 zenn dat-observation-gaps https://zenn.dev/minewo/articles/dat-observation-gaps （queue 外。**HTTP 200・og:title・Zenn API 出現を確認済み**〔published_at 2026-11-23 07:24 JST〕。前回公開〔2026-11-18〕から 120.9h 空けたため rate-limit に触れず、マージ直後に反映。公開チェーン: レビュー #1043 → 図の追加 #1047 → flip #1057 main 段 → sync #1058 release/zenn）
