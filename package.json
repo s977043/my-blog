@@ -112,6 +112,6 @@
   "devDependencies": {
     "@qiita/qiita-cli": "^1.13.0",
     "js-yaml": "^5.6.0",
-    "playwright-core": "1.65.2"
+    "playwright-core": "1.66.0"
   }
 }
