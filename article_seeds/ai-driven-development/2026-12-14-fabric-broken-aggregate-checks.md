@@ -55,9 +55,10 @@ AI エージェントの比較実験は件数が少なく、欠測・重複・�
 - channel: zenn
 - slug: fabric-broken-aggregate-checks
 - article_type: experience / evidence
-- axis: 「壊れた集計を見抜く」（推奨。元の Fabric セッションの提案で、著者は未確定。初稿はこの軸で書く）
+- axis: 「壊れた集計を見抜く」。中心主張は著者が 2026-12-14 に確定（「この内容で、より深堀りして」）
 - reader_problem: AI エージェントやチーム構成を比較する小さな実験の記録を、分析基盤で集計しようとしている開発者。集計は出るが、欠測を 0 にした・重複を片方捨てた・失敗試行を分母に入れた・感度分析に本判断を紐付けた、といった壊れ方は数字を見ても分からず、どこまで信じてよいか判断できない
-- central_claim: 実験記録を分析基盤へ移すときは、集計を出すことより、正本との全キー照合と、意図的に壊した入力を検出できることを、移した先でも同じように示すことが価値になる。Fabric 上ではそれを実測で示せたが、Fabric でなければできない新しい分析はまだ示せていない
+- central_claim: 集計できただけでは結果を信じない。分析基盤に移したら、その結果が正しいことを移した先で確かめる。Fabric では Lakehouse・Delta 表・Notebook・SQL でそれを実測で示せたが、Fabric でなければできない新しい分析はまだ示せていない
+- dual_goal: OSS（DAT の許可リスト・合成 fixture・照合コードを読者が自分のデータに使える）とコンテスト（Fabric を取り込み・蓄積・分析・提供の中核に置き、手順・構成図・コード・前提条件で再現性を示す）を両方満たす
 - out_of_scope: EXP-001 の結論（Keep T0）の一般化や新規発見としての主張、T0 と T1 の優劣、Fabric の性能・費用・他製品との比較、Fabric の網羅的な使い方、テナント・ワークスペースなどの識別子、会社リポジトリの観測、試用の終了後の挙動
 - claim_boundary: required
 - claim_boundary_reason: 未マージの PR の記録を引用し、18 件の Pilot 1 回から一般化しないため
@@ -67,14 +68,14 @@ AI エージェントの比較実験は件数が少なく、欠測・重複・�
 
 ### Evidence Boundary
 
-引用元はすべて s977043/dynamic-agent-topology の `research/fabric-analytics-351/`。4 本とも未マージなので、確認した commit を固定する（2026-12-14 時点の各 PR の head）。
+引用元はすべて s977043/dynamic-agent-topology の `research/fabric-analytics-351/`。2026-12-15 に確認した状態で固定する。
 
-| PR | ブランチ | 引用する commit |
+| PR | 状態 | 引用する commit |
 | --- | --- | --- |
-| #354 PR-A 計画・契約 | `docs/fabric-analytics-351-plan` | `af8db3733838752c098c2eb19d34b86845b5ed7e` |
-| #367 PR-B ローカル抽出 | `feat/fabric-analytics-351-local-pipeline` | `be5a10248ea6b11fa026d6c971b4d7ebc7d0e8a0` |
-| #368 PR-C Fabric 取り込み | `feat/fabric-analytics-351-fabric-run` | `3ff11fc15a4213fd8f5c7d0ff171e837dc6a7af3` |
-| #369 PR-D 異常系・再現 | `feat/fabric-analytics-351-fabric-followup` | `612845a3d4b3147904170db5a662edc8443a4f28` を確認（作業中で head が動く。公開前に再確認する） |
+| #354 PR-A 計画・契約 | マージ済み | `c2f1aec86db4f6a2491f19894636e216bbb3ce77`（main） |
+| #367 PR-B ローカル抽出 | マージ済み | `2e2dde4c963c3519b15c92860a3683efdcd080cd`（main） |
+| #368 PR-C Fabric 取り込み | マージ済み | `a11fda6da487ef6d73cb07d729d2f6124ded0c68`（main） |
+| #369 PR-D 異常系・再現 | 未マージ | `2315adb7b54d641a717f1e2e1379d38f7b58d6b3`（head。作業中で動くため公開前に再確認する） |
 
 - Observed:
   - Fabric の実行は実施者（著者）が Notebook に貼り付けて行った。1 回目はクリップボード経由で `\` が `¥` に化けて失敗した（`evidence/pr-c-fabric.md`「実行の経過」）
@@ -101,3 +102,8 @@ AI エージェントの比較実験は件数が少なく、欠測・重複・�
 6. 見せ方も検査する: 16 件版の図と、失敗試行の分母
 7. クラウドを離れても再現できるか: エクスポートからの再現
 8. 言えること・言えないこと（Fabric を使った理由を含む）
+
+### 2026-12-15
+
+- 著者の確定を受け、central_claim を言い直した。コンテスト要項（https://zenn.dev/contests/microsoft-fabric-2026 、2026-12-14 取得）の審査基準（課題解決と Fabric 活用の合理性、再現性・発展性、独創性）に合わせ、初稿を手順・構成図・コード・自分のデータへの適用の形に書き直した
+- 仮想ペルソナ 5 人の感想と編集部レビュー（必須 1・推奨 7）を受け、用語の表、失敗試行を分母に入れたときの成功率の例、Fabric を使った理由、Notebook のログ画像、clone の手順、未実施の発展を追記した。#354・#367・#368 がマージ済みになったため、Evidence Boundary の commit を更新した
