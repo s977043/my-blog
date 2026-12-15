@@ -114,3 +114,26 @@ note 個人向けの概念記事の候補。AIで書く量は減ったのに、�
 - River Review の概要（記録の出所として）
 - CodeQL が3か所中1か所しか拾わなかったこと
 - チームトポロジーの「認知負荷」（EM 視点の補足として）
+
+## 2026-12-13 公開後の反応と次の検証候補
+
+- 公開記事: https://note.com/mine_unilabo/n/nf4a30bdbb91d （11/22公開、12/13カレンダー登録を確認）
+- [CodeRabbit Advent Calendar 2026](https://qiita.com/advent-calendar/2026/coderabbit) の12/13枠に同記事を確認。記事のタグはAI駆動開発、コードレビュー、エンジニアリングマネージャー、自動化バイアス。募集要項の指定 CodeRabbit タグは公開ページ上では未確認。noteでの賞品対象条件の適用・後付け可否は未確認。タグ追加を候補とし、公開操作は著者判断後。
+- [CodeRabbit日本向けX投稿](https://x.com/coderabbitaija/status/2132057956564832540) は著者が転記した紹介文を確認。Jina経由で直接取得できていない。紹介はレビュー本数より入力生成の分け方、過信、ルールの不足と実行漏れの区別に着目。紹介を品質の実証・受賞・流入増加と扱わない。
+- 過去の作業記録を読み直し、当時の3本/2件という記述と整合することを確認した。ただし当時の各review run artifactの独立再実行・2欠陥の公開Issueとの完全な対応は未確認。私的ログのURLや原文は公開記事へ追加しない。
+- 公開されている関連事例: [RR #2261](https://github.com/s977043/river-review/issues/2261)、[#2260](https://github.com/s977043/river-review/issues/2260)、[#2280](https://github.com/s977043/river-review/issues/2280)。当初の3分類に加え、Git生成でも文脈幅で入力分布が異なることを示す例。4分類（通常git / git U0 / 非git / 手書き不整合）はこの対象の候補であり、普遍的な分類ではない。
+- [Parasuraman & Manzeyの要旨](https://pubmed.ncbi.nlm.nih.gov/21077562/) と [Swellerの要旨](https://doi.org/10.1016/0364-0213(88)90023-7) の書誌・適用範囲を再確認。コードレビュー研究そのものではなく、全文レビューは未実施。
+
+### 派生記事のタネ（候補、初稿未作成）
+
+仮題: AIレビューの独立性をどう設計するか：同じ入力を3回見る場合と入力を分ける場合
+
+- Reader Problem: 複数のレビューを導入した開発者が、回数を増やすことと見落としを補完することの違いを判断できない。
+- Observed / Verified: 上記の公開記事、公開Issueの入力に関する反例。過去の3本の体験を新しい比較実験の結果に流用しない。
+- Hypothesis: モデルや役割が同じでも入力生成経路を分ければ補完的な欠陥検出が得られる可能性がある。逆に同一条件の再試行にも遅れて発見できる価値があり得る。どちらも未測定。
+- 6軸（整理候補）: Model、Context、Input、Method、Criteria、Judgment。互いに完全に独立する軸とは限らず、一度に変えない。初回はInputに絞る。
+- 検証計画: [DAT #370](https://github.com/s977043/dynamic-agent-topology/issues/370)、[RR #3013](https://github.com/s977043/river-review/issues/3013)、[#2987](https://github.com/s977043/river-review/issues/2987)、[#2701](https://github.com/s977043/river-review/issues/2701)。固定snapshot/同一モデル/同一役割/同等の予算で通常入力3回と分割入力3回を比較。既知欠陥・clean対照、独立oracle、入力帯域別coverage、重複/見落とし、誤検知、費用・時間・人間の確認負荷、欠測を記録する。
+- 媒体候補: Zennで再現方法と検証結果、noteは必要な場合に判断設計の考察。記事化は一次証拠が揃った時点で既存Lifecycleに従い別のDraft Article Planを作る。
+- Non-goals: 過去の観測を一般化、実験前の効果断定、CodeRabbitの検出性能評価、追加API実行・課金、未承認公開、既存Gateや権限の変更。
+
+次の作業: 既存RR/DAT評価資産を調査し、API-free fixtureで分母・集約・欠測・負例を検証。実モデル実行は条件と権限確認後。結果が改善なし・判定不能でも記録する。
