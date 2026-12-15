@@ -49,9 +49,9 @@ AI エージェントの比較実験は件数が少なく、欠測・重複・�
 
 - Seed を作成し、Draft Article Plan を追加した。記事の軸は元の Fabric セッションの提案を推奨として書いた。著者の確定はまだ。
 
-## Draft Article Plan: zenn/fabric-broken-aggregate-checks
+## Approved Article Plan: zenn/fabric-broken-aggregate-checks
 
-- approved_at:
+- approved_at: 2026-12-15
 - channel: zenn
 - slug: fabric-broken-aggregate-checks
 - article_type: experience / evidence
@@ -61,8 +61,8 @@ AI エージェントの比較実験は件数が少なく、欠測・重複・�
 - dual_goal: OSS（DAT の許可リスト・合成 fixture・照合コードを読者が自分のデータに使える）とコンテスト（Fabric を取り込み・蓄積・分析・提供の中核に置き、手順・構成図・コード・前提条件で再現性を示す）を両方満たす
 - out_of_scope: EXP-001 の結論（Keep T0）の一般化や新規発見としての主張、T0 と T1 の優劣、Fabric の性能・費用・他製品との比較、Fabric の網羅的な使い方、テナント・ワークスペースなどの識別子、会社リポジトリの観測、試用の終了後の挙動
 - claim_boundary: required
-- claim_boundary_reason: 未マージの PR の記録を引用し、18 件の Pilot 1 回から一般化しないため
-- lifecycle: DRAFTED 予定（初稿を同じ PR で作成。著者の軸確定・レビューは残件）
+- claim_boundary_reason: マージ済みの PR の実測記録を引用し、18 件の Pilot 1 回から一般化しないため
+- lifecycle: REVIEWED（著者が 2026-12-15 に PR #1148 のマージと記事公開を指示。公開準備・実反映は別途確認）
 - publication_target: Zenn「Microsoft Fabric」コンテスト（公開目標 2026-12-30、応募締切 2027-01-11）。公開・応募の判断は著者
 - tracking: https://github.com/s977043/dynamic-agent-topology/issues/351
 
@@ -108,3 +108,5 @@ AI エージェントの比較実験は件数が少なく、欠測・重複・�
 - 著者の確定を受け、central_claim を言い直した。コンテスト要項（https://zenn.dev/contests/microsoft-fabric-2026 、2026-12-14 取得）の審査基準（課題解決と Fabric 活用の合理性、再現性・発展性、独創性）に合わせ、初稿を手順・構成図・コード・自分のデータへの適用の形に書き直した
 - 仮想ペルソナ 5 人の感想と編集部レビュー（必須 1・推奨 7）を受け、用語の表、失敗試行を分母に入れたときの成功率の例、Fabric を使った理由、Notebook のログ画像、clone の手順、未実施の発展を追記した。#354・#367・#368 がマージ済みになったため、Evidence Boundary の commit を更新した
 - 親セッションのレビュー（必須 2・推奨 1）を反映した。#369 が c7026d3 でマージされたため引用 commit を更新し、ブランチ前提の手順を削除した。失敗試行を分母に入れた成功率の数値は、data-dictionary の表示規則（counts_as_attempt が UNDECIDED の間は率を出さない）に合わせて削除した
+
+- 2026-12-15: 著者から PR #1148 のマージ・記事公開の明示指示を受領。固定 commit、token 比の定義、正常系を含む 7 ケース、Notebook のセル生成手順と専用 Lakehouse の制約を補正。公開済みとはまだ記録しない。
