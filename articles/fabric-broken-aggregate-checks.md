@@ -3,7 +3,7 @@ title: "集計できた、では信じない。AI エージェントの実験記
 emoji: "🧮"
 type: "tech" # tech: 技術記事 / idea: アイデア
 topics: ["microsoftfabric", "lakehouse", "delta", "pyspark", "aiagent"]
-published: false
+published: true
 ---
 
 AI エージェントの構成を比べた実験の記録を、Microsoft Fabric の Lakehouse に取り込んで集計しました。1 回目の実行は貼り付けたコードの文字化けで失敗しましたが、2 回目で、ローカルと同じ集計の値が出ていました。
