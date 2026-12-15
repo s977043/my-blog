@@ -64,6 +64,9 @@ AIエージェント（Claude Code / Codex / その他）がこのリポジト�
 - 2026-08-20 — `sync-release-zenn.sh` の公開影響プレビューは新規ファイル追加を検知しない。deploy 実差分を直接照合する
 - 2026-08-20 — Zenn `/api/articles` は約23件しか返さない。全件突合は `zenn.dev/<user>` の `articlesCount`
 - 2026-08-27 — Zenn は SVG を配信できない（Cloudinary `/image/fetch/` が 400）。図版は PNG 1600x900 で置く
+- 2026-12-13 — release/zenn への sync 前に、対象外で main だけ `published: true` の記事がないか差分で確かめ、あれば false のまま残す
+- 2026-12-11 — sync 前の `check:zenn-pace` は main だけで true にした記事を数えず「0 件 / OK」になる（2026-06-08 の再発）。前回公開時刻で判断する
+- 2026-12-11 — 24h 経過前に公開 PR を頼まれたら、Draft で作りタイトルにマージ可能な時刻を書く
 ### B. Qiita publish / drift / 重複公開
 **現行正本**: `docs/pr-operations.md` §公開前ガード（`check:qiita-remote-cache` / `publish:qiita` wrapper）
 - 2026-06-03 — `qiita publish` は冒頭で全記事 pull。`.remote/` 手編集でローカル改変が巻き戻る
@@ -73,6 +76,8 @@ AIエージェント（Claude Code / Codex / その他）がこのリポジト�
 - 2026-05-27 — publish-queue.md は実態と乖離しやすい、公開実行直前に id / web 状態を確認
 - 2026-05-18 — 不可逆ブロッカーは申し送り前に外部状態を実在確認する
 - 2026-07-19 — 連続 publish:qiita はガード誤 FAIL。working≠.remote を cmp 確認して SKIP_REMOTE_CACHE_CHECK=1 で続行
+- 2026-12-15 — ユーザー名を変えると、旧 URL の HTTP 200 判定は 302 になり常に「未公開」と出る
+- 2026-12-15 — drift なしでも公開キュー Done の記録漏れは残る。同期確認は Qiita API の一覧と Done を突合する
 
 ### C. note WXR / 画像 / インポート
 **現行正本**: `articles_note/README.md`（state/構成）/ `.claude/skills/note-export-import/SKILL.md`（手順）
@@ -107,6 +112,8 @@ AIエージェント（Claude Code / Codex / その他）がこのリポジト�
 - 2026-09-07 — PR 番号の飛びは並行セッションの作業衝突のサイン。`check:pr-conflict` で同一ファイルを触る open PR を検知する
 - 2026-09-24 — squash マージ済みブランチは `--is-ancestor` でも3点 diff でも未マージに見える。PR の状態で判定する（`npm run clean:merged-branches`）
 - 2026-12-09 — 既存 PR ブランチの作業場所は fetch してから作る。古いリモート追跡ブランチの原稿で改稿してやり直しになった
+- 2026-12-13 — 重ねた PR は、土台が squash マージされるとマージ先が main に変わり衝突する。マージ前に土台の状態を確かめ、マージ先が変わったら承認をもらい直す
+- 2026-12-13 — 衝突中のファイルへの `checkout --ours` は restore guard に止められる。マーカー部分だけをスクリプトで解消し、diff が空になることを確かめる
 ### E. GitHub account / gh CLI / PR 運用
 **現行正本**: `CLAUDE.md` §作業開始時のチェックリスト / `scripts/hooks/pre-push`
 - 2026-05-21 — gh active account の自動切替を毎回 pre-push で検知する
@@ -122,6 +129,7 @@ AIエージェント（Claude Code / Codex / その他）がこのリポジト�
 - 2026-08-27 — Dependabot alerts API の 403 はスコープが揃っていても発生。まず `gh auth refresh`
 - 2026-09-24 — my-blog の gh hook が操作先を見ずに s977043 へ戻していた。#689 で操作先 owner を判定するよう修正
 - 2026-10-05 — クラウドの routine の GitHub 連携はローカルの gh アカウントとは別設定。連携が kominem-unilabo だと結果の PR 化が 403 で失われる
+- 2026-12-13 — active が s977043 でも push・マージが kominem-unilabo で失敗（原因未特定）。同じ Bash 内で `gh auth switch -u s977043` してから再試行する
 
 ### F. review / 記事品質 / convention
 **現行正本**: `.claude/agents/*` / `AGENTS.md` §表現規約
@@ -176,6 +184,8 @@ AIエージェント（Claude Code / Codex / その他）がこのリポジト�
 - 2026-11-02 — 「無い」と伝える前に検索方法を確かめる。他セッションとの期限付きの約束もその場で `docs/due-items.json` へ
 - 2026-11-02 — 依存の更新をマージしたら手元も `npm ci` で揃え、版を確かめてから check をやり直す
 - 2026-11-02 — 公開済み記事に足す理由は、記事本文か一次情報にある主張から引く
+- 2026-12-11 — 複数 worktree で Zenn プレビューを開くと `localhost:8123` が別 worktree を返す。`127.0.0.1` で開き slug を確かめる
+- 2026-12-14 — main で先に壊れた必須チェック（`check:article-graph` の再生成漏れ）が無関係な PR のマージを止める。`--admin` で迂回せず同じ PR で再生成して通す
 ---
 
 ## 🧭 学びエントリ
@@ -756,6 +766,110 @@ done
 **対策/学び**: 取り込み後に note エディタで、画像を選択 → 「代替テキスト」から原稿の alt を入力し、見出し画像を設定してから下書きを保存する。`note-finalize` には `articles_note/<state>/<slug>.md` の相対パスを渡し、対象ブランチを cwd の作業場所でチェックアウトしてから実行する。
 
 **根拠**: PR #1103、note ncca66b762ee8
+
+### 2026-12-13 — 重ねた PR は、土台が先にマージされるとマージ先が main に変わる [Workflow]
+
+**観察**: #1111 のブランチに重ねて #1131 を出した。マージの承認をもらった時点で、#1111 はすでに squash で main にマージされていた。そのため #1131 のマージ先は main に変わり、同じ内容なのに3ファイルで add/add の衝突が出た。
+
+**対策/学び**: 重ねた PR をマージする前に、`gh pr view <土台> --json state` と、自分の PR の `baseRefName` を確かめる。マージ先が変わっていたら、衝突を解消してから、変わったマージ先を示して承認をもらい直す（前の「マージする」は、元のマージ先に対する承認）。squash で履歴が切れただけなら、`git diff <取り込み済みの土台の head> origin/main -- <対象>` が空になるので、自分の側を採っても main の変更は失われない。
+
+**根拠**: PR #1111、#1131
+
+### 2026-12-13 — release/zenn への sync で、対象外の公開待ち記事まで公開しそうになった [Gotcha]
+
+**観察**: 公開済み記事の図を更新する sync を準備していたところ、main では別の記事（`surface-ultra-hybrid-qa`）が main 段の公開で `published: true` になっていた。そのまま sync すると、rate-limit の間隔を空けずに新規公開されるところだった。
+
+**対策/学び**: sync の前に `git diff --stat origin/release/zenn origin/main -- articles books` で、対象以外の記事の差分を確かめる。差分がある記事は、sync PR で release/zenn 側の `published: false` を残す。2026-08-20 の「新規ファイルを検知しない」とは別の経路で、既存ファイルの flip でも起きる。
+
+**根拠**: PR #1123（main 段）、#1130（sync）
+
+### 2026-12-13 — active が s977043 でも、push とマージが kominem-unilabo として失敗した [Gotcha]
+
+**観察**: `gh auth status` の active は s977043 だったが、`git push` が2回、`gh pr merge` が1回、kominem-unilabo として権限エラーになった。1分間の監視と dry-run の push では切り替わりを再現できなかった。2026-06-11 の `gh auth setup-git` 後の反転とは別の事象で、原因は特定できていない（並行セッションによる切り替えを疑っている）。
+
+**対策/学び**: 失敗したら同じコマンドを繰り返さず、`gh auth switch -u s977043` を push やマージと同じ Bash コマンドの中で実行してから再試行する。この方法でマージが通った。
+
+**根拠**: PR #1130 のマージ（2026-12-11）
+
+### 2026-12-13 — 衝突中のファイルに checkout --ours を使うと restore guard に止められる [Tooling]
+
+**観察**: main を取り込んだときの add/add 衝突を `git checkout --ours -- <file>` で解消しようとしたところ、`uncommitted-restore-guard` に止められた。衝突中のファイルは未コミットの変更として扱われる。
+
+**対策/学び**: guard は迂回しない。衝突マーカーの部分だけを残したい側に置き換えるスクリプト（scratchpad に置き、`python3 -I` で実行）で解消し、`git diff <採りたい側のコミット> -- <file>` が空になることを確かめてから `git add` する。
+
+**根拠**: PR #1131 の衝突解消（0d7f23d）
+
+---
+
+### 2026-12-11 — sync 前の zenn-pace は main だけの公開を数えない（2026-06-08 の再発） [Workflow][Tooling]
+
+**観察**: `surface-ultra-hybrid-qa` を main で `published: true` にした後、sync 前に `check:zenn-pace` を実行すると「新規公開 0 件 / OK」だった。前回の新規公開（同日 08:25）から 24 時間たっていなかった。sync ブランチを作ってから実行した公開影響プレビューでは、新規公開 1 件と経過 7.6h の WARN（FAIL 相当）が正しく出た。
+
+**対策/学び**: sync 前の OK は公開可否の根拠にしない。前回公開時刻（`git log origin/release/zenn` の publish コミット）から判断するか、`sync-release-zenn.sh` で sync ブランチを作ってから公開影響プレビューを読む。原因は 2026-06-08 のエントリ（`docs/agent-learnings/archive/2026.md`）と同じ。
+
+**根拠**: PR #1123（main 段）、#1136（公開段）
+
+### 2026-12-11 — 24h 経過前の公開 PR は Draft で作り、マージ可能な時刻をタイトルに書く [Workflow]
+
+**観察**: 前回公開から 7.6h の時点で公開 PR の作成を頼まれた。PR 作成自体は公開を起こさない。
+
+**対策/学び**: sync PR を Draft で作り、タイトルに「※<日時> 以降にマージ」と書く。本文の先頭にも理由とマージ前のチェック欄（時刻・その間の別公開・著者承認）を置く。マージ時に Draft を解除する。準備を先に済ませつつ、誤マージを防げる。
+
+**根拠**: PR #1136
+
+### 2026-12-11 — 複数 worktree の Zenn プレビューは `localhost:8123` が別の worktree を返す [Tooling]
+
+**観察**: 自分の worktree でプレビューを起動したのに、`localhost:8123` は別 worktree のプレビューを表示した。自分のプレビューは `127.0.0.1:8123` で開けた。
+
+**対策/学び**: 並列セッションがある時は `127.0.0.1` で開き、表示中の記事が対象の slug・最新の本文かを確かめてから判断する。
+
+**根拠**: surface-ultra-hybrid-qa の公開前のローカル確認（2026-12-11）
+
+---
+
+### 2026-12-14 — main の生成物の古さが無関係な PR のマージを止める [Tooling][Workflow]
+
+**観察**: Seed を足す PR が `docs/article-graph.md` を再生成せずにマージされ、main の `check:article-graph` が失敗したままになった。`AGENT_LEARNINGS.md` だけを変える PR も必須チェックで落ち、`gh pr merge` が base branch policy で拒否された。
+
+**対策/学び**: `--admin` で保護を迂回しない。main を取り込み、`npm run build:article-graph` で再生成して同じ PR に含め、CI を通してからマージする。PR 本文に、範囲外の修正を含めた理由を書く。Seed（`article_seeds/`）を足す PR では、再生成も同じ PR で行う。
+
+**根拠**: PR #1145（36ac326 で再生成）
+
+---
+
+### 2026-12-15 — Dependabot の PR は1本ずつ rebase してからマージする [Tooling][Workflow]
+
+**観察**: Dependabot の PR 3本はどれも `package-lock.json` を変えるため、1本をマージすると残りが CONFLICTING になった。
+
+**対策/学び**: 1本マージするごとに、次の PR に `@dependabot rebase` とコメントし、CI が通ったのを確かめてからマージする。手でコンフリクトを解消しない。
+
+**根拠**: #1154 マージ後に #1153 が競合（2026-12-15）
+
+---
+
+### 2026-12-15 — CI の CJK フォント導入のタイムアウトは失敗ジョブだけ再実行する [Tooling]
+
+**観察**: Content checks の「Install CJK fonts for browser smoke」が5分でタイムアウトして失敗した。依存の更新とは関係がなかった。
+
+**対策/学び**: このステップのタイムアウトだけで失敗したときは、`gh run rerun <run-id> --failed` で1回だけ再実行する。再実行でも失敗したら、インフラ側の原因を調べる。
+
+**根拠**: #1153 で1回の再実行で通過（2026-12-15）
+
+### 2026-12-15 — ユーザー名を変えると、旧 URL の HTTP 200 判定は 302 になり常に「未公開」と出る [Platform][Gotcha]
+
+**観察**: Qiita のユーザー名を s977043 から mine_take に変えた後、旧 URL `qiita.com/s977043/items/<id>` は 302 で新しい URL に転送されるようになった。`curl -w "%{http_code}"` で 200 かどうかを見る公開判定（CLAUDE.md のチェックリスト、publish-qiita・post-merge-verify、publish-operating-policy）は、公開済みの記事でも「未公開」と判定するようになっていた。
+
+**対策/学び**: 媒体のユーザー名を変えたら、`git grep "<媒体>/<旧名>"` で判定に使う URL を洗い出して新しい名前に直す。記事本文や過去ログの URL は記録として残す（転送で読める）。
+
+**根拠**: #1159
+
+### 2026-12-15 — drift なしでも公開キュー Done の記録漏れは残る。同期確認は Qiita API の一覧と Done を突合する [Workflow][Gotcha]
+
+**観察**: `check:qiita-drift` は 27 本とも差分なしだったが、公開済み 3 本（10/23・12/06・12/06）が `docs/publish-queue.md` の Done に記録されていなかった。drift の検査はローカルとリモートの本文を比べるだけで、キューの記録は見ない。
+
+**対策/学び**: Qiita の同期確認では drift に加えて、`https://qiita.com/api/v2/users/<user>/items` の一覧（id・created_at）と Done の Qiita 行を突合する。限定共有の記事は一覧に出ず URL も 404 になるので、ローカルの `private: true` と数を合わせて確認する。
+
+**根拠**: #1161
 
 ---
 

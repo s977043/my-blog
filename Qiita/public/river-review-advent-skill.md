@@ -6,8 +6,8 @@ tags:
   - ClaudeCode
   - OSS
   - CodeRabbit
-private: true
-updated_at: '2026-12-07T18:07:55+09:00'
+private: false
+updated_at: '2026-12-15T07:07:19+09:00'
 id: 9e228e518be155b01bd9
 organization_url_name: null
 slide: false

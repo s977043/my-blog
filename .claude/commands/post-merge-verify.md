@@ -30,7 +30,7 @@ PR マージ直後に実施する事後検証ルーチン。AGENT_LEARNINGS で�
      200 + og:title が記事タイトルと一致すれば OK
    - **Qiita**: id が frontmatter にあれば
      ```bash
-     curl -s -o /dev/null -w "%{http_code}\n" "https://qiita.com/s977043/items/<id>"
+     curl -s -o /dev/null -w "%{http_code}\n" "https://qiita.com/mine_take/items/<id>"
      ```
    - **note**: 公開後の URL を引数 / ユーザー入力から取得
      ```bash

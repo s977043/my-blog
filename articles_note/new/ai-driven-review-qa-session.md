@@ -18,9 +18,7 @@ AIに実装を任せるからこそ、確かめる役割を分け、何を正解
 
 ## コードを読むことと、動かして確かめること
 
-坂本匡史さんは記事「AI駆動開発におけるコードレビューの現在地」で、コードを読むことと品質を確かめることを分け、確かめたい品質に合わせて手段を選ぶ、と整理しています。
-
-私もこの考え方に近い立場です。AIに実装を任せるなら、実際に動かして受け入れ条件を確かめる役割も分けたいと考えています。
+コードを読むことと、動かして確かめることは、別の作業です。AIに実装を任せるなら、実際に動かして受け入れ条件を確かめる役割も分けたいと考えています。
 
 ![受け入れ条件、機械の確認、コードレビュー、QAセッション、人の受け入れ判断の順に進む5段の流れ](../assets/ai-driven-review-qa-session-flow.png)
 
@@ -146,8 +144,7 @@ AIに開発を任せる範囲は、これからも広げていきたいです。
 
 ### 考え方
 
-- 坂本匡史「[AI駆動開発におけるコードレビューの現在地【2026年12月版】](https://note.com/moto_solo_works/n/nd71f6cb07ee2)」
-- [ISTQB CTFL Syllabus v4.0.1 §4.4.2 Exploratory Testing（p.44）](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=44)
+- [ISTQB Certified Tester Foundation Level（CTFL）v4.0の公式ページ](https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/)（探索的テストはシラバス§4.4.2）
 
 ### 今回の一次情報
 

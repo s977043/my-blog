@@ -131,7 +131,7 @@ agent が公開関連作業を進める際は、以下を満たすことを明�
    - 公開プロフィール: https://zenn.dev/minewo （公開記事の一覧表示）
    - Zenn 管理画面の deploy log（rate-limit hit メッセージの有無）
    - 出現しない場合は **rate-limit hit を疑う**（参照: `AGENT_LEARNINGS.md` 2026-05-22 エントリ）
-10. **Qiita publish 後（必須）**: Web 反映確認。`https://qiita.com/s977043/items/<id>` で 200 応答することを確認
+10. **Qiita publish 後（必須）**: Web 反映確認。`https://qiita.com/mine_take/items/<id>` で 200 応答することを確認
 
 ## 公開後にやること（全媒体共通）
 
