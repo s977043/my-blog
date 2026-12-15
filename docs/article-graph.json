@@ -773,6 +773,32 @@
       "legacy": false
     },
     {
+      "id": "seed-20261214-fabric-broken-aggregate-checks",
+      "path": "article_seeds/ai-driven-development/2026-12-14-fabric-broken-aggregate-checks.md",
+      "title": "AI エージェントの実験記録を Fabric で集計し、壊れた集計を見抜く",
+      "date": "2026-12-14",
+      "status": "seed",
+      "topics": [
+        "microsoft-fabric",
+        "ai-agent",
+        "evaluation"
+      ],
+      "source": "experience",
+      "source_url": "https://github.com/s977043/dynamic-agent-topology/issues/351",
+      "source_ref": "s977043/dynamic-agent-topology research/fabric-analytics-351（PR #354・#367・#368・#369、2026-12-15確認時点ですべてマージ済み）",
+      "evidence_status": "observed",
+      "promoted_to": [
+        "articles/fabric-broken-aggregate-checks.md"
+      ],
+      "article_type_candidates": [
+        "experience",
+        "evidence"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
       "id": "seed-20261103-omikuji-lockfile-repair",
       "path": "article_seeds/app-development/2026-11-03-omikuji-lockfile-repair.md",
       "title": "pnpmの重複lock修復と検証範囲を分ける",
@@ -1040,6 +1066,11 @@
       "from": "seed-20261211-surface-ultra-hybrid-qa",
       "relation": "promoted_to",
       "to": "articles/surface-ultra-hybrid-qa.md"
+    },
+    {
+      "from": "seed-20261214-fabric-broken-aggregate-checks",
+      "relation": "promoted_to",
+      "to": "articles/fabric-broken-aggregate-checks.md"
     }
   ],
   "warnings": [
