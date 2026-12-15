@@ -76,6 +76,8 @@ AIエージェント（Claude Code / Codex / その他）がこのリポジト�
 - 2026-05-27 — publish-queue.md は実態と乖離しやすい、公開実行直前に id / web 状態を確認
 - 2026-05-18 — 不可逆ブロッカーは申し送り前に外部状態を実在確認する
 - 2026-07-19 — 連続 publish:qiita はガード誤 FAIL。working≠.remote を cmp 確認して SKIP_REMOTE_CACHE_CHECK=1 で続行
+- 2026-12-15 — ユーザー名を変えると、旧 URL の HTTP 200 判定は 302 になり常に「未公開」と出る
+- 2026-12-15 — drift なしでも公開キュー Done の記録漏れは残る。同期確認は Qiita API の一覧と Done を突合する
 
 ### C. note WXR / 画像 / インポート
 **現行正本**: `articles_note/README.md`（state/構成）/ `.claude/skills/note-export-import/SKILL.md`（手順）
@@ -852,6 +854,22 @@ done
 **対策/学び**: このステップのタイムアウトだけで失敗したときは、`gh run rerun <run-id> --failed` で1回だけ再実行する。再実行でも失敗したら、インフラ側の原因を調べる。
 
 **根拠**: #1153 で1回の再実行で通過（2026-12-15）
+
+### 2026-12-15 — ユーザー名を変えると、旧 URL の HTTP 200 判定は 302 になり常に「未公開」と出る [Platform][Gotcha]
+
+**観察**: Qiita のユーザー名を s977043 から mine_take に変えた後、旧 URL `qiita.com/s977043/items/<id>` は 302 で新しい URL に転送されるようになった。`curl -w "%{http_code}"` で 200 かどうかを見る公開判定（CLAUDE.md のチェックリスト、publish-qiita・post-merge-verify、publish-operating-policy）は、公開済みの記事でも「未公開」と判定するようになっていた。
+
+**対策/学び**: 媒体のユーザー名を変えたら、`git grep "<媒体>/<旧名>"` で判定に使う URL を洗い出して新しい名前に直す。記事本文や過去ログの URL は記録として残す（転送で読める）。
+
+**根拠**: #1159
+
+### 2026-12-15 — drift なしでも公開キュー Done の記録漏れは残る。同期確認は Qiita API の一覧と Done を突合する [Workflow][Gotcha]
+
+**観察**: `check:qiita-drift` は 27 本とも差分なしだったが、公開済み 3 本（10/23・12/06・12/06）が `docs/publish-queue.md` の Done に記録されていなかった。drift の検査はローカルとリモートの本文を比べるだけで、キューの記録は見ない。
+
+**対策/学び**: Qiita の同期確認では drift に加えて、`https://qiita.com/api/v2/users/<user>/items` の一覧（id・created_at）と Done の Qiita 行を突合する。限定共有の記事は一覧に出ず URL も 404 になるので、ローカルの `private: true` と数を合わせて確認する。
+
+**根拠**: #1161
 
 ---
 
