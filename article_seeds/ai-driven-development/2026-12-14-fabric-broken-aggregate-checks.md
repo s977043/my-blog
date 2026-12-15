@@ -9,7 +9,7 @@ topics:
   - evaluation
 source: experience
 source_url: https://github.com/s977043/dynamic-agent-topology/issues/351
-source_ref: s977043/dynamic-agent-topology research/fabric-analytics-351（PR #354・#367・#368・#369、いずれも未マージ）
+source_ref: s977043/dynamic-agent-topology research/fabric-analytics-351（PR #354・#367・#368・#369、2026-12-15確認時点ですべてマージ済み）
 evidence_status: observed
 promoted_to: articles/fabric-broken-aggregate-checks.md
 article_type_candidates:
