@@ -97,9 +97,9 @@ Fabric の中では、次の流れで扱います。
 ## 前提条件
 
 - Fabric の試用容量（Spark 4.1.1.5.5.20261008.1、Python 3.13.11 で実行）
-- ワークスペース 1 つ、Lakehouse 1 つ、Notebook 1 つ
+- 検証専用のワークスペース 1 つ、Lakehouse `aea_pilot_lh` 1 つ、Notebook 1 つ（既存の業務用 Lakehouse では実行しない）
 - ローカル: Python 3.12 と DAT の `requirements-ci.txt`（PyYAML・jsonschema）
-- Fabric の試用容量と利用権限は利用者側で用意する。試用期間・利用可能機能・料金は実行時点の公式条件を確認する
+- Fabric の試用容量と利用権限は利用者側で用意する。試用期間・利用可能機能・料金は実行時点の[公式条件（Microsoft Learn）](https://learn.microsoft.com/ja-jp/fabric/get-started/fabric-trial)を確認する
 
 ## 手順 1: 送るものを絞る
 
@@ -118,15 +118,18 @@ Fabric の中では、次の流れで扱います。
 送る直前に、基準の commit から抽出し直した内容とバイト単位で一致するかを確かめます。一致したものだけを、Notebook に貼るセルに変換します。値を 1 つ変えたファイル、項目を足したファイル、表の欠落、別の snapshot、取り込み時刻の形式違反など 12 通りの負例は、どれもローカルで、セルを出力せずに終了しました（終了コード 2）。
 
 ```bash
-python -B research/fabric-analytics-351/scripts/aea_extract.py --out /path/outside/repo
-python research/fabric-analytics-351/fabric/prepare_upload.py /path/outside/repo/<snapshot_id> > cell.py
+OUT_DIR="$(mktemp -d)"
+python -B research/fabric-analytics-351/scripts/aea_extract.py --out "$OUT_DIR"
+# 抽出結果に表示された snapshot_id を設定する
+SNAPSHOT_ID='ここを実際のsnapshot_idに置き換える'
+python research/fabric-analytics-351/fabric/prepare_upload.py "$OUT_DIR/$SNAPSHOT_ID" > "$OUT_DIR/cell.py"
 ```
 
-`<snapshot_id>` は、1 行目の抽出が出力先に作るフォルダの名前です（抽出の出力にも表示されます）。`cell.py` はNotebookに渡すデータセルをローカル生成するだけで、これらのコマンドはクラウドへ送信しません。本人のデータを使う場合は許可リストと送信対象を事前に確認してください。
+`SNAPSHOT_ID` は、抽出が出力先に作るフォルダの名前です（抽出の出力にも表示されます）。リポジトリの準備は後述の「自分のデータで試すには」の clone 手順を先に行ってください。`cell.py` はNotebookに渡すデータセルをローカル生成するだけで、これらのコマンドはクラウドへ送信しません。本人のデータを使う場合は許可リストと送信対象を事前に確認してください。
 
 ## 手順 2: Delta 表に書き、読み戻して比べる
 
-Notebook では、送った 5 表を Delta 表に書きます。同じ snapshot がすでにあれば、比べるだけで書きません。以下は判定処理を抜き出した説明用のコードで、このまま単独実行するものではありません。実行するのは `cell.py` の後に `fabric/v08_run.py` 全文を配置したNotebookです。
+Notebook では、送った 5 表を Delta 表に書きます。同じ snapshot がすでにあれば、比べるだけで書きません。以下は判定処理を抜き出した説明用のコードで、このまま単独実行するものではありません。実行するのは `cell.py` の後に `fabric/v08_run.py` 全文を配置した Notebook です。専用 Lakehouse `aea_pilot_lh` を Notebook の既定の Lakehouse に設定してから実行します。検証コードは一時表の作成・削除や合成表の上書きを行うため、共有の Lakehouse では実行しないでください。
 
 ```python
 def ingest(rows, prefix="pilot_", folder="aea"):
@@ -173,7 +176,7 @@ GROUP BY condition ORDER BY condition
 | --- | --- |
 | 読み戻した行だけでの集計 | 集計 JSON の SHA-256 がローカルと同じ |
 | SQL での集計 | T0 は 9 件・平均 68022.0 token・44540.1 ms、T1 は 9 件・150080.7 token・55777.8 ms。Python と一致 |
-| ペアの比較 | 全 18 件で 9 ペア、T1 の平均 token は T0 の 2.21 倍。16 件で 8 ペア、2.22 倍 |
+| ペアの比較 | 全 18 件で 9 ペア、ペアごとの T1/T0 の token 比の平均は 2.21 倍。16 件では 8 ペア、2.22 倍 |
 
 9 ペアしかないので、この倍率に区間や検定は付けていません。既存の記録と同じ値が出ることを確かめるための数字です。
 
@@ -191,11 +194,11 @@ GROUP BY condition ORDER BY condition
 | 再投入時、比較前にファイルを上書き | 集計値が同じでも保存した証跡が変わる | 同一snapshot・時刻だけ違うsnapshotでは版・行・ファイルが不変 |
 | 取り込み時刻だけの差を変更と判断 | 同じ実験データの再投入が不必要に失敗 | `ingested_at` のみ比較対象から除外し、保存済み時刻を維持 |
 
-これらは [PR #368 の実行記録](https://github.com/s977043/dynamic-agent-topology/blob/main/research/fabric-analytics-351/evidence/pr-c-fabric.md) に、失敗した版から再実行まで残しています。**正本との一致は、検査そのものが正しいという証明にはなりません。** そこで次の手順では、検査が誤った入力を拒否できるかを調べました。
+これらは [PR #368 の実行記録](https://github.com/s977043/dynamic-agent-topology/blob/c7026d342af32548ef5d04ebdf4311473e5190e9/research/fabric-analytics-351/evidence/pr-c-fabric.md) に、失敗した版から再実行まで残しています。**正本との一致は、検査そのものが正しいという証明にはなりません。** そこで次の手順では、検査が誤った入力を拒否できるかを調べました。
 
 ## 手順 5: わざと壊したデータを、別の Delta 表に通す
 
-壊れた入力を検出できることを示すために、わざと壊した合成データ（fixture）を 7 ケース用意しました。実測データとは混ぜず、実行ごとに作る専用の Delta 表に書いて読み戻し、判定を確かめます。
+壊れた入力を検出できることを示すために、正常系を含む合成データ（fixture）を 7 ケース用意しました。実測データとは混ぜず、実行ごとに作る専用の Delta 表に書いて読み戻し、判定を確かめます。
 
 | ケース | 入力 | 期待する判定 |
 | --- | --- | --- |
@@ -237,7 +240,7 @@ GROUP BY condition ORDER BY condition
 
 ## 手順 7: クラウドを離れても再現する
 
-試用容量が終わったあとも結果を確かめられるように、Notebook をダウンロードし、そのファイルから集計を再現しました。
+試用容量が終わったあとも結果を確かめられるように、Notebook を実行結果付きでダウンロードし、そのファイルから集計を再現しました。
 
 ```bash
 python research/fabric-analytics-351/fabric/verify_export.py "Notebook.ipynb"
@@ -248,7 +251,7 @@ python research/fabric-analytics-351/fabric/verify_export.py "Notebook.ipynb"
 3. 取り出したものだけを空のフォルダに置き、環境変数なし・外部パッケージなし（`python -I -S -B`）で集計する
 4. 結果を正本 2 本の出力と全キーで比べ、5 表の行をローカルで抽出し直したものと比べる
 
-集計の SHA-256 は、ローカルとも Fabric とも同じ値でした。集計（3）は Notebook から取り出したものだけで動きます。照合（1・4）にはリポジトリが要ります。
+集計の SHA-256 は、ローカルとも Fabric とも同じ値（`68e827d33075af29b073ef1ff9ca83b1e2721c4234a4ad8e711dec584790ed74`）でした。集計（3）は Notebook から取り出したものだけで動きます。照合（1・4）にはリポジトリが要ります。
 
 ダウンロードした Notebook にはワークスペースの識別子が入っているので、リポジトリには入れていません。
 
@@ -279,6 +282,7 @@ DAT のリポジトリの `research/fabric-analytics-351/` に、ここで使っ
 ```bash
 git clone https://github.com/s977043/dynamic-agent-topology.git
 cd dynamic-agent-topology
+git checkout --detach c7026d342af32548ef5d04ebdf4311473e5190e9
 python -m pip install -r requirements-ci.txt
 PYTHONDONTWRITEBYTECODE=1 python research/fabric-analytics-351/tests/test_plan_contracts.py
 PYTHONDONTWRITEBYTECODE=1 python research/fabric-analytics-351/tests/test_local_pipeline.py
@@ -286,7 +290,13 @@ PYTHONDONTWRITEBYTECODE=1 python research/fabric-analytics-351/tests/test_fabric
 PYTHONDONTWRITEBYTECODE=1 python research/fabric-analytics-351/tests/test_fabric_followup.py
 ```
 
-ここまでのコマンドはローカルテストです。Fabric上の実行を追試する場合は、`fabric/v08_run.py` と `fabric/prepare_followup.py` / `fabric/followup_run.py` の順序・Lakehouseの設定を [DATの手順](https://github.com/s977043/dynamic-agent-topology/tree/main/research/fabric-analytics-351) と照合してください。実測データの送信・ワークスペースの利用には別途確認が必要です。なお、`verify_export.py` はダウンロードしたNotebookがある場合にのみ実行できます。
+ここまでのコマンドはローカルテストです。Fabric 上で追試する場合は、専用 Lakehouse を既定に設定し、手順 1 の `cell.py`、`fabric/v08_run.py` 全文の順に実行します。続いてローカルで次のコマンドを実行し、生成されたコード全体を変更せずに次の Notebook セルに貼り付けます。
+
+```bash
+python research/fabric-analytics-351/fabric/prepare_followup.py > "$OUT_DIR/followup.py"
+```
+
+実行結果を含む Notebook をダウンロードして手順 7 を実行します。詳細は [DAT の記録（固定 commit）](https://github.com/s977043/dynamic-agent-topology/tree/c7026d342af32548ef5d04ebdf4311473e5190e9/research/fabric-analytics-351) を参照してください。実測データの送信・ワークスペースの利用には別途確認が必要です。なお、`verify_export.py` はダウンロードしたNotebookがある場合にのみ実行できます。
 
 自分の実験に当てはめるなら、順番は次のとおりです。
 
@@ -304,7 +314,7 @@ A/B テストの結果、ベンチマークのスコア、評価用の LLM 出�
 
 - EXP-001 の主要な集計は、Fabric 上でも正本と同じ値になる
 - 再投入しても、Delta 表の版・行・集計は変わらない
-- 意図的に壊した 7 ケースは、Fabric 上でも期待どおりに判定される
+- 正常系を含む合成 7 ケースは、Fabric 上でも期待どおりに判定される
 - ダウンロードした Notebook から、クラウドに接続せずに集計を再現できる
 
 言えないこと:
