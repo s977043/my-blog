@@ -57,25 +57,7 @@ DAT には、記録から集計する**正本**のスクリプトが 2 本あり
 
 ## 構成: Fabric を「移した先で確かめる」場所にする
 
-```mermaid
-flowchart LR
-  subgraph Local["ローカル（DAT リポジトリ）"]
-    R["実験記録<br/>18 Run"] --> A["許可リストで抽出<br/>5 表"]
-    A --> P["送信前検査<br/>抽出し直した内容と一致するか"]
-    F["合成 fixture<br/>7 ケース + 期待値"]
-    C["正本スクリプト 2 本"]
-  end
-  subgraph Fabric["Microsoft Fabric（試用容量）"]
-    N["Notebook（PySpark）"] --> L["Lakehouse<br/>Delta 表 5 つ"]
-    L --> N
-    L --> S["SQL 集計"]
-    N --> G["図・照合ログ"]
-  end
-  P -->|"Notebook のセル"| N
-  F -->|"Notebook のセル"| N
-  G -->|"Notebook をダウンロード"| V["クラウド外での再現<br/>正本と全項目で照合"]
-  C --> V
-```
+![DAT の実験記録を Fabric に取り込み、照合と異常系検査を経て、Notebook から再現する構成図](/images/fabric-broken-aggregate-checks/architecture.png)
 
 Fabric の中では、次の流れで扱います。
 
