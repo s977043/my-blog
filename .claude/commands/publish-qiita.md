@@ -24,7 +24,7 @@ grep "^id:\|^ignorePublish:" Qiita/public/<slug>.md
 # id を frontmatter から自動抽出して web 状態を確認（null/空なら未公開扱い）
 id=$(sed -n "s/^id: *//p" Qiita/public/<slug>.md | tr -d "'\"")
 if [ -n "$id" ] && [ "$id" != "null" ]; then
-  curl -s -o /dev/null -w "%{http_code}\n" "https://qiita.com/s977043/items/$id"
+  curl -s -o /dev/null -w "%{http_code}\n" "https://qiita.com/mine_take/items/$id"
 else
   echo "unpublished"
 fi
@@ -83,7 +83,7 @@ npm run publish:qiita -- <slug>
 ```bash
 # 公開 URL の 200 確認（id は publish 後の frontmatter から自動取得）
 id=$(sed -n "s/^id: *//p" Qiita/public/<slug>.md | tr -d "'\"")
-curl -s -o /dev/null -w "%{http_code}\n" "https://qiita.com/s977043/items/$id"
+curl -s -o /dev/null -w "%{http_code}\n" "https://qiita.com/mine_take/items/$id"
 
 # drift ゼロ確認
 npm run check:qiita-drift

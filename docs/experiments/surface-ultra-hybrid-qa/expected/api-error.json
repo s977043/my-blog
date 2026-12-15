@@ -1,0 +1,29 @@
+{
+  "observations": [
+    {
+      "fact": "POST /settings returned HTTP 500",
+      "evidence_refs": [
+        "network-01"
+      ]
+    },
+    {
+      "fact": "Success banner assertion timed out",
+      "evidence_refs": [
+        "assertion-01"
+      ]
+    }
+  ],
+  "hypotheses": [
+    "Server-side error during save processing",
+    "Test data or environment-specific precondition",
+    "UI error handling did not expose the failed save"
+  ],
+  "next_checks": [
+    "Correlate the response with server-side error logs",
+    "Check the fixture data and target environment",
+    "Test UI behavior with a controlled HTTP 500 response"
+  ],
+  "unknowns": [
+    "Root cause not established"
+  ]
+}

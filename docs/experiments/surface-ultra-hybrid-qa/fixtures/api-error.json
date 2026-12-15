@@ -1,0 +1,27 @@
+{
+  "synthetic": true,
+  "case_id": "synthetic-settings-save-500",
+  "run_id": "synthetic-run-001",
+  "source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "environment": "synthetic-chromium",
+  "runner": {
+    "command": "npx playwright test synthetic-settings.spec.ts",
+    "status": "FAIL",
+    "exit_code": 1
+  },
+  "artifacts": [
+    {
+      "id": "network-01",
+      "type": "http-response",
+      "method": "POST",
+      "path": "/settings",
+      "status": 500
+    },
+    {
+      "id": "assertion-01",
+      "type": "assertion",
+      "expected": "success banner visible",
+      "result": "timeout"
+    }
+  ]
+}
