@@ -76,6 +76,8 @@ Zenn の公開は2段階である。`main` へ `published: true` をマージし
 
 ## Done
 
+- 2026-12-15 zenn fabric-broken-aggregate-checks https://zenn.dev/minewo/articles/fabric-broken-aggregate-checks （queue 外。Microsoft Fabric コンテスト向け技術検証記事。**HTTP 200・og:title・Zenn API 出現を確認済み**〔id 711968、published_at 2026-12-15 10:55 JST〕。前回公開〔2026-12-13 07:18 JST〕から約51.6h 空けて反映。公開チェーン: 原稿改善 #1148 → flip #1163 main 段 → sync #1164 release/zenn。コンテスト応募は未実施。本文は note シリーズとは独立した記事。）
+
 - 2026-12-13 zenn surface-ultra-hybrid-qa https://zenn.dev/minewo/articles/surface-ultra-hybrid-qa （queue 外。Zennfes Autumn 2026 構想部門の応募記事〔締切 12/16、応募は著者〕。**HTTP 200・og:title・Zenn API 出現を確認済み**〔id 708251、published_at 2026-12-13 07:18 JST〕。前回公開〔2026-12-11 08:26〕から約 47h 空けて反映。sync PR は 24h 経過前に Draft で作り、マージ可能な時刻をタイトルに記載した。公開チェーン: 初稿 #1115 → flip #1123 main 段 → 校正 #1132 → sync #1136 release/zenn → 公開後改善 #1139）
 - 2026-12-11 zenn sakura-ai-engine-agent-review-comparison https://zenn.dev/minewo/articles/sakura-ai-engine-agent-review-comparison （queue 外。Zennfes Autumn 2026 の応募候補〔締切 12/16、応募は著者〕。**HTTP 200・og:title・Zenn API 出現を確認済み**〔published_at 2026-12-11 08:26 JST〕。前回公開〔2026-11-24 14:44 の Book〕から 401.7h 空けたため rate-limit に触れず、マージ直後に反映。公開チェーン: レビュー #1104 → タイトルと冒頭 #1110 → C対B の再集計と公開前レビュー #1116 → flip #1122 main 段 → sync #1124 release/zenn）
 - 2026-12-06 qiita plangate-advent-start https://qiita.com/mine_take/items/00819aef2e6a29756dc9 （queue 外。2026-12-15 の Qiita 同期確認で Done 未記録と判明し追記。**HTTP 200 を確認済み**〔id 00819aef2e6a29756dc9、created_at は Qiita API より〕）
