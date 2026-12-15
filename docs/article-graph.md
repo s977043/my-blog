@@ -6,8 +6,8 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 
 ## Summary
 
-- Seeds: 38
-- Explicit provenance contract: 30
+- Seeds: 39
+- Explicit provenance contract: 31
 - Legacy seeds: 8
 - Promotion edges: 23
 - Seeds with open author input gate: 6
@@ -47,6 +47,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 | `seed-20261211-ai-review-qa-session` | 2026-12-11 | seed | mixed | observed | 0 | analysis | AIがレビューした後、誰が動かして確かめるのか | `article_seeds/ai-driven-development/2026-12-11-ai-review-qa-session.md` | 1 |
 | `seed-20261211-qa-agent-verify-the-verifier` | 2026-12-11 | seed | experience | observed | 0 | experience, analysis | AIが出したPASSを、どこまで信じていいのか | `article_seeds/ai-driven-development/2026-12-11-qa-agent-verify-the-verifier.md` | 1 |
 | `seed-20261211-surface-ultra-hybrid-qa` | 2026-12-11 | draft | mixed | verified | 0 | analysis, insight | もしSurface Laptop Ultraを手に入れたら、E2E失敗分析をローカルLLMから始めたい | `article_seeds/ai-driven-development/2026-12-11-surface-ultra-hybrid-qa.md` | 1 |
+| `seed-20261213-ai-review-ground-truth-design` | 2026-12-13 | seed | mixed | verified | 0 | evidence, tutorial, analysis | AIコードレビューの正解データをどう設計するか：検出率100%でも追加効果を測れなかった理由 | `article_seeds/ai-driven-development/2026-12-13-ai-review-ground-truth-design.md` | 0 |
 | `seed-20261214-fabric-broken-aggregate-checks` | 2026-12-14 | seed | experience | observed | 0 | experience, evidence | AI エージェントの実験記録を Fabric で集計し、壊れた集計を見抜く | `article_seeds/ai-driven-development/2026-12-14-fabric-broken-aggregate-checks.md` | 1 |
 | `seed-20261103-omikuji-lockfile-repair` | 2026-11-03 | seed | external | verified | 0 | analysis | pnpmの重複lock修復と検証範囲を分ける | `article_seeds/app-development/2026-11-03-omikuji-lockfile-repair.md` | 1 |
 | `seed-20260911-media-operating-system-boundaries` | 2026-09-11 | seed | experience | observed | 0 | experience, analysis | Webメディアを4つのリポジトリに分けた。分けたかったのはコードではなく「変更理由」だった | `article_seeds/media-operating-system/2026-09-11-four-repository-media-operating-system.md` | 1 |

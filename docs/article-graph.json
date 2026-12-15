@@ -773,6 +773,34 @@
       "legacy": false
     },
     {
+      "id": "seed-20261213-ai-review-ground-truth-design",
+      "path": "article_seeds/ai-driven-development/2026-12-13-ai-review-ground-truth-design.md",
+      "title": "AIコードレビューの正解データをどう設計するか：検出率100%でも追加効果を測れなかった理由",
+      "date": "2026-12-13",
+      "status": "seed",
+      "topics": [
+        "ai-driven-development",
+        "code-review",
+        "evaluation",
+        "ground-truth",
+        "dat",
+        "verification-first"
+      ],
+      "source": "mixed",
+      "source_url": "https://zenn.dev/minewo/articles/sakura-ai-engine-agent-review-comparison",
+      "source_ref": "https://github.com/s977043/dynamic-agent-topology/tree/ddc89fc4e47195941f8628f2dcfdedf866dd4c9f/research/sakura-review-pilot",
+      "evidence_status": "verified",
+      "promoted_to": [],
+      "article_type_candidates": [
+        "evidence",
+        "tutorial",
+        "analysis"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
       "id": "seed-20261214-fabric-broken-aggregate-checks",
       "path": "article_seeds/ai-driven-development/2026-12-14-fabric-broken-aggregate-checks.md",
       "title": "AI エージェントの実験記録を Fabric で集計し、壊れた集計を見抜く",
