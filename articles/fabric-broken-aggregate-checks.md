@@ -14,7 +14,7 @@ AI エージェントの構成を比べた実験の記録を、Microsoft Fabric 
 
 > **集計できただけでは、結果を信じない。分析基盤に移したら、その結果が正しいことを、移した先で確かめる。**
 
-Fabric の Lakehouse・Delta 表・Notebook・SQL を使って、それをどう確かめたかを書きます。題材は個人 OSS の [Dynamic Agent Topology（DAT）](https://github.com/s977043/dynamic-agent-topology) です。コードと検査は DAT のリポジトリに公開しているので、同じ手順で再現できます。
+Fabric の Lakehouse・Delta 表・Notebook・SQL を使って、それをどう確かめたかを書きます。題材は個人 OSS の [Dynamic Agent Topology（DAT）](https://github.com/s977043/dynamic-agent-topology) です。コードと検査は DAT のリポジトリに公開しています。ローカル検査は追試できますが、Fabric 上での実行には別途ワークスペース・Lakehouse・Notebook が必要です。
 
 :::message
 コードと実行記録は DAT の `research/fabric-analytics-351/` にあります。計画・ローカル抽出・Fabric への取り込み・異常系の検査とエクスポートからの再現（[#354](https://github.com/s977043/dynamic-agent-topology/pull/354)・[#367](https://github.com/s977043/dynamic-agent-topology/pull/367)・[#368](https://github.com/s977043/dynamic-agent-topology/pull/368)・[#369](https://github.com/s977043/dynamic-agent-topology/pull/369)）は、いずれもマージ済みです。数値は各 PR の記録から転記しました。
@@ -51,7 +51,9 @@ DAT には、記録から集計する**正本**のスクリプトが 2 本あり
 | 1 ペアを除いた感度分析に、全件で下した判断を紐付ける | 判断の根拠を取り違える |
 | 同じデータを再投入して、上書きや重複が起きる | 件数や平均が変わる |
 
-どれも、集計の結果は普通の数字のままです。たとえば EXP-001 では、完了した 18 Run はすべて成功しています。ここに、記録に残っている失敗した試行を分母として足すと、成功率は下がって見えます。どちらの値も、それらしい数字です。
+どれも、集計の結果は普通の数字のままです。たとえば EXP-001 では、完了した 18 Run はすべて成功しています。一方、別に記録された失敗試行は 3 件で、すべての試行が記録されている保証はありません。これらを機械的に分母へ足した成功率は、観測範囲も分母の定義も異なるため計算しませんでした。
+
+重要なのは、正しい値との一致だけでは足りないことです。**壊れた入力を与えたときに拒否・保留できるか**も、別に確かめる必要があります。
 
 ## 構成: Fabric を「移した先で確かめる」場所にする
 
@@ -87,7 +89,7 @@ Fabric の中では、次の流れで扱います。
 
 18 件の集計だけなら、ローカルで足ります。それでも Fabric を使ったのは、「移した先で確かめる」ために必要なものがそろっていたからです。
 
-- Delta 表は書き込みのたびに版が増えるので、再投入で上書きされていないことを版で確かめられる
+- Delta 表の履歴と行を照合し、今回の再投入で意図しない書き込みが起きていないかを調べられる（履歴だけでは内容の同一性を保証できない）
 - 実験ごとの専用の Delta 表を作って消せるので、わざと壊した合成データを実測の表から切り離せる
 - 同じ表を PySpark と SQL の 2 つの経路で集計できる
 - 実験が増えたときの蓄積先として、同じ Lakehouse を使い続けられる
@@ -97,6 +99,7 @@ Fabric の中では、次の流れで扱います。
 - Fabric の試用容量（Spark 4.1.1.5.5.20261008.1、Python 3.13.11 で実行）
 - ワークスペース 1 つ、Lakehouse 1 つ、Notebook 1 つ
 - ローカル: Python 3.12 と DAT の `requirements-ci.txt`（PyYAML・jsonschema）
+- Fabric の試用容量と利用権限は利用者側で用意する。試用期間・利用可能機能・料金は実行時点の公式条件を確認する
 
 ## 手順 1: 送るものを絞る
 
@@ -119,11 +122,11 @@ python -B research/fabric-analytics-351/scripts/aea_extract.py --out /path/outsi
 python research/fabric-analytics-351/fabric/prepare_upload.py /path/outside/repo/<snapshot_id> > cell.py
 ```
 
-`<snapshot_id>` は、1 行目の抽出が出力先に作るフォルダの名前です（抽出の出力にも表示されます）。
+`<snapshot_id>` は、1 行目の抽出が出力先に作るフォルダの名前です（抽出の出力にも表示されます）。`cell.py` はNotebookに渡すデータセルをローカル生成するだけで、これらのコマンドはクラウドへ送信しません。本人のデータを使う場合は許可リストと送信対象を事前に確認してください。
 
 ## 手順 2: Delta 表に書き、読み戻して比べる
 
-Notebook では、送った 5 表を Delta 表に書きます。同じ snapshot がすでにあれば、比べるだけで書きません。
+Notebook では、送った 5 表を Delta 表に書きます。同じ snapshot がすでにあれば、比べるだけで書きません。以下は判定処理を抜き出した説明用のコードで、このまま単独実行するものではありません。実行するのは `cell.py` の後に `fabric/v08_run.py` 全文を配置したNotebookです。
 
 ```python
 def ingest(rows, prefix="pilot_", folder="aea"):
@@ -138,9 +141,9 @@ def ingest(rows, prefix="pilot_", folder="aea"):
 
 読み戻した行は、送った行と全件で比べます。このとき `1` と `1.0`、`true`、null、キーがないことを区別します。列の名前・型・null の可否も、宣言した定義と一致することを確かめました。
 
-## 手順 3: 再投入しても動かないことを、Delta の版で確かめる
+## 手順 3: 再投入しても変わらないことを、Delta の版と行で確かめる
 
-蓄積で怖いのは、再投入で上書きや重複が起きることです。Delta 表は書き込みのたびに版が増えるので、`DESCRIBE HISTORY` の最大の版を見れば、書き込みが起きたかどうかが分かります。
+蓄積で怖いのは、再投入で上書きや重複が起きることです。Delta 表の `DESCRIBE HISTORY` から版を取得し、再投入の前後で比較します。履歴が不変でも行の内容まで保証できるわけではないため、実際には**5 表の行・取り込み時刻・ファイルハッシュ・集計結果も併せて**照合しました。
 
 ```python
 versions = {t: spark.sql("DESCRIBE HISTORY " + prefix + t).agg(F.max("version")).first()[0] for t in DDL}
@@ -180,13 +183,15 @@ GROUP BY condition ORDER BY condition
 
 ### 最初の検査には穴があった
 
-この検査は、最初から今の形だったわけではありません。独立レビュー（別のモデル）に見てもらい、穴が見つかるたびに直しました。
+独立レビューで指摘されるまで、集計の値が一致していることを成功と考えていました。しかし初期実装では、次の問題がありました。
 
-- 行の比較が `1` と `1.0` を区別していなかった
-- 同じ snapshot を再投入すると、比べる前に Lakehouse のファイルを上書きしていた
-- 取り込み時刻だけが違う再投入を、変更として拒否していた
+| 初期実装の問題 | なぜ危険か | 修正後に確かめたこと |
+| --- | --- | --- |
+| `1` と `1.0` を同じ行として比較 | 型の変化を見落とす | 値・型・null・キーの有無を区別してDelta往復を照合 |
+| 再投入時、比較前にファイルを上書き | 集計値が同じでも保存した証跡が変わる | 同一snapshot・時刻だけ違うsnapshotでは版・行・ファイルが不変 |
+| 取り込み時刻だけの差を変更と判断 | 同じ実験データの再投入が不必要に失敗 | `ingested_at` のみ比較対象から除外し、保存済み時刻を維持 |
 
-どれも、集計の値は正しいまま通っていました。**値が合っていることと、検査が壊れた入力を拒否できることは別のこと**です。ここで、正本との一致を見るだけでは足りないと考えるようになりました。
+これらは [PR #368 の実行記録](https://github.com/s977043/dynamic-agent-topology/blob/main/research/fabric-analytics-351/evidence/pr-c-fabric.md) に、失敗した版から再実行まで残しています。**正本との一致は、検査そのものが正しいという証明にはなりません。** そこで次の手順では、検査が誤った入力を拒否できるかを調べました。
 
 ## 手順 5: わざと壊したデータを、別の Delta 表に通す
 
@@ -218,6 +223,8 @@ GROUP BY condition ORDER BY condition
 
 ローカルの検査（Spark を使わない部分）は、こうした改変を 49 項目で確かめています。
 
+ただし、**49項目の合格は、未知の欠陥まで検出できる証明ではありません**。また、合成fixtureは今回のケースに対する期待結果であり、あらゆる実験データの正しさを保証しません。正本スクリプトに共通している誤りは一致検査で検出できない可能性もあります。
+
 ## 手順 6: 見せ方も検査する
 
 集計が正しくても、図の見せ方で誤解させることはできます。
@@ -245,6 +252,18 @@ python research/fabric-analytics-351/fabric/verify_export.py "Notebook.ipynb"
 
 ダウンロードした Notebook にはワークスペースの識別子が入っているので、リポジトリには入れていません。
 
+## どの異常を、どこで止めるのか
+
+| 失敗の種類 | 最初に検出する場所 | 今回確認した境界 |
+| --- | --- | --- |
+| 未許可フィールド・改変されたsnapshot | 送信前検査 | セルを出力せず終了コード2で拒否 |
+| 型変化・再投入時の上書き | Delta読み戻し・履歴と行の照合 | 5表の型・行・版・ハッシュを検査 |
+| 片側欠落・重複・未知の環境 | 合成fixtureの比較判定 | 対象のケースは比較不可と判定 |
+| 分母の混同・判断の適用範囲の誤表示 | 図の期待値と記録の照合 | 失敗試行は分母外、16件版に18件版の判断を誤紐付けしない |
+| エクスポート後のデータ・コード改変 | Notebook再現検査 | 固定したコード・データ・正本との一致を照合 |
+
+これは**今回テストした故障モードと検出箇所の対応**です。FabricやDelta自体が正しさを自動判定するわけではなく、検査コード・固定した期待値・一次記録を組み合わせています。
+
 ## 自分のデータで試すには
 
 DAT のリポジトリの `research/fabric-analytics-351/` に、ここで使ったものを置いています（MIT ライセンス）。
@@ -261,9 +280,13 @@ DAT のリポジトリの `research/fabric-analytics-351/` に、ここで使っ
 git clone https://github.com/s977043/dynamic-agent-topology.git
 cd dynamic-agent-topology
 python -m pip install -r requirements-ci.txt
+PYTHONDONTWRITEBYTECODE=1 python research/fabric-analytics-351/tests/test_plan_contracts.py
 PYTHONDONTWRITEBYTECODE=1 python research/fabric-analytics-351/tests/test_local_pipeline.py
+PYTHONDONTWRITEBYTECODE=1 python research/fabric-analytics-351/tests/test_fabric_upload.py
 PYTHONDONTWRITEBYTECODE=1 python research/fabric-analytics-351/tests/test_fabric_followup.py
 ```
+
+ここまでのコマンドはローカルテストです。Fabric上の実行を追試する場合は、`fabric/v08_run.py` と `fabric/prepare_followup.py` / `fabric/followup_run.py` の順序・Lakehouseの設定を [DATの手順](https://github.com/s977043/dynamic-agent-topology/tree/main/research/fabric-analytics-351) と照合してください。実測データの送信・ワークスペースの利用には別途確認が必要です。なお、`verify_export.py` はダウンロードしたNotebookがある場合にのみ実行できます。
 
 自分の実験に当てはめるなら、順番は次のとおりです。
 
@@ -287,6 +310,8 @@ A/B テストの結果、ベンチマークのスコア、評価用の LLM 出�
 言えないこと:
 
 - **Fabric でなければできない分析**。18 件の記録はローカルでも集計できます。今回示したのは、正本との照合と異常系の検査を、Fabric に移しても同じように回せることです
+- **任意の入力の正しさ**。今回の7ケース・49項目にない故障、正本と検査コードに共通する誤り、大量データでの動作は未検証です
+- **複数の実測snapshotを同じ表へ継続追加した際の振る舞い**。今回確認したのは同一snapshotの再投入と、別表に置いた合成データです
 - **EXP-001 の結論を超える新しい発見**。T0 を続けるという判断は既存の記録のもので、今回の分析で新しく分かったことではありません
 - 試用期間が終わったあとに、新しくエクスポートできること
 
