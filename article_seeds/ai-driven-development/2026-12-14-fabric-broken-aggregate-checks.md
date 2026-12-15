@@ -68,14 +68,14 @@ AI エージェントの比較実験は件数が少なく、欠測・重複・�
 
 ### Evidence Boundary
 
-引用元はすべて s977043/dynamic-agent-topology の `research/fabric-analytics-351/`。2026-12-15 に確認した状態で固定する。
+引用元はすべて s977043/dynamic-agent-topology の `research/fabric-analytics-351/`。2026-12-15 に確認した状態で固定する。4 本ともマージ済み。
 
 | PR | 状態 | 引用する commit |
 | --- | --- | --- |
 | #354 PR-A 計画・契約 | マージ済み | `c2f1aec86db4f6a2491f19894636e216bbb3ce77`（main） |
 | #367 PR-B ローカル抽出 | マージ済み | `2e2dde4c963c3519b15c92860a3683efdcd080cd`（main） |
 | #368 PR-C Fabric 取り込み | マージ済み | `a11fda6da487ef6d73cb07d729d2f6124ded0c68`（main） |
-| #369 PR-D 異常系・再現 | 未マージ | `2315adb7b54d641a717f1e2e1379d38f7b58d6b3`（head。作業中で動くため公開前に再確認する） |
+| #369 PR-D 異常系・再現 | マージ済み | `c7026d342af32548ef5d04ebdf4311473e5190e9`（main） |
 
 - Observed:
   - Fabric の実行は実施者（著者）が Notebook に貼り付けて行った。1 回目はクリップボード経由で `\` が `¥` に化けて失敗した（`evidence/pr-c-fabric.md`「実行の経過」）
@@ -107,3 +107,4 @@ AI エージェントの比較実験は件数が少なく、欠測・重複・�
 
 - 著者の確定を受け、central_claim を言い直した。コンテスト要項（https://zenn.dev/contests/microsoft-fabric-2026 、2026-12-14 取得）の審査基準（課題解決と Fabric 活用の合理性、再現性・発展性、独創性）に合わせ、初稿を手順・構成図・コード・自分のデータへの適用の形に書き直した
 - 仮想ペルソナ 5 人の感想と編集部レビュー（必須 1・推奨 7）を受け、用語の表、失敗試行を分母に入れたときの成功率の例、Fabric を使った理由、Notebook のログ画像、clone の手順、未実施の発展を追記した。#354・#367・#368 がマージ済みになったため、Evidence Boundary の commit を更新した
+- 親セッションのレビュー（必須 2・推奨 1）を反映した。#369 が c7026d3 でマージされたため引用 commit を更新し、ブランチ前提の手順を削除した。失敗試行を分母に入れた成功率の数値は、data-dictionary の表示規則（counts_as_attempt が UNDECIDED の間は率を出さない）に合わせて削除した

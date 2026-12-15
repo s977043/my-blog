@@ -17,7 +17,7 @@ AI エージェントの構成を比べた実験の記録を、Microsoft Fabric 
 Fabric の Lakehouse・Delta 表・Notebook・SQL を使って、それをどう確かめたかを書きます。題材は個人 OSS の [Dynamic Agent Topology（DAT）](https://github.com/s977043/dynamic-agent-topology) です。コードと検査は DAT のリポジトリに公開しているので、同じ手順で再現できます。
 
 :::message
-コードと実行記録は DAT の `research/fabric-analytics-351/` にあります。計画・ローカル抽出・Fabric への取り込み（[#354](https://github.com/s977043/dynamic-agent-topology/pull/354)・[#367](https://github.com/s977043/dynamic-agent-topology/pull/367)・[#368](https://github.com/s977043/dynamic-agent-topology/pull/368)）はマージ済みです。異常系の検査とエクスポートからの再現（[#369](https://github.com/s977043/dynamic-agent-topology/pull/369)）は、執筆時点で未マージです。数値は各 PR の記録から転記しました。
+コードと実行記録は DAT の `research/fabric-analytics-351/` にあります。計画・ローカル抽出・Fabric への取り込み・異常系の検査とエクスポートからの再現（[#354](https://github.com/s977043/dynamic-agent-topology/pull/354)・[#367](https://github.com/s977043/dynamic-agent-topology/pull/367)・[#368](https://github.com/s977043/dynamic-agent-topology/pull/368)・[#369](https://github.com/s977043/dynamic-agent-topology/pull/369)）は、いずれもマージ済みです。数値は各 PR の記録から転記しました。
 :::
 
 ## 課題: 小さな実験の集計は、壊れても気づけない
@@ -51,7 +51,7 @@ DAT には、記録から集計する**正本**のスクリプトが 2 本あり
 | 1 ペアを除いた感度分析に、全件で下した判断を紐付ける | 判断の根拠を取り違える |
 | 同じデータを再投入して、上書きや重複が起きる | 件数や平均が変わる |
 
-どれも、集計の結果は普通の数字のままです。たとえば EXP-001 では、完了した 18 Run はすべて成功しています。記録に残っている失敗した試行 3 件を分母に入れると、成功率は 100%（18/18）から 85.7%（18/21）に下がります。どちらも、それらしい数字に見えます。
+どれも、集計の結果は普通の数字のままです。たとえば EXP-001 では、完了した 18 Run はすべて成功しています。ここに、記録に残っている失敗した試行を分母として足すと、成功率は下がって見えます。どちらの値も、それらしい数字です。
 
 ## 構成: Fabric を「移した先で確かめる」場所にする
 
@@ -223,6 +223,7 @@ GROUP BY condition ORDER BY condition
 集計が正しくても、図の見せ方で誤解させることはできます。
 
 ![全 18 件版と 16 件版の T1 / T0 の token 比](/images/fabric-broken-aggregate-checks/scopes.png)
+
 16 件版の図には、除いたペアとその理由、「判断は 18 件版で下された」ことを書きました。16 件版の結果に判断を紐付けたデータは、図を描く前に拒否します。
 
 失敗した試行は、分母の外に別に並べます。記録に残っているのは 3 件（記録の実物があるもの 2 件、言及だけのもの 1 件）です。記録に残っていない試行の数は分からないので `unknown` と書き、率は出していません。
@@ -246,7 +247,7 @@ python research/fabric-analytics-351/fabric/verify_export.py "Notebook.ipynb"
 
 ## 自分のデータで試すには
 
-DAT のリポジトリの `research/fabric-analytics-351/` に、ここで使ったものを置いています（MIT ライセンス）。異常系の検査（`followup_run.py`・`verify_export.py`・`test_fabric_followup.py`）は、#369 がマージされるまでは、そのブランチにあります。
+DAT のリポジトリの `research/fabric-analytics-351/` に、ここで使ったものを置いています（MIT ライセンス）。
 
 | 使いたいこと | ファイル |
 | --- | --- |
@@ -259,7 +260,6 @@ DAT のリポジトリの `research/fabric-analytics-351/` に、ここで使っ
 ```bash
 git clone https://github.com/s977043/dynamic-agent-topology.git
 cd dynamic-agent-topology
-git switch feat/fabric-analytics-351-fabric-followup   # #369 のマージ後は不要
 python -m pip install -r requirements-ci.txt
 PYTHONDONTWRITEBYTECODE=1 python research/fabric-analytics-351/tests/test_local_pipeline.py
 PYTHONDONTWRITEBYTECODE=1 python research/fabric-analytics-351/tests/test_fabric_followup.py
