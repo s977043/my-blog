@@ -12,7 +12,7 @@ source_url: https://note.com/moto_solo_works/n/nd71f6cb07ee2
 source_ref: s977043/dynamic-agent-topology#336
 evidence_status: observed
 promoted_to:
-  - articles_note/new/ai-driven-review-qa-session.md
+  - articles_note/published/nfb23210337f3.md
 article_type_candidates:
   - analysis
 ---

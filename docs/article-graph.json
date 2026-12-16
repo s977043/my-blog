@@ -711,7 +711,7 @@
       "source_ref": "s977043/dynamic-agent-topology#336",
       "evidence_status": "observed",
       "promoted_to": [
-        "articles_note/new/ai-driven-review-qa-session.md"
+        "articles_note/published/nfb23210337f3.md"
       ],
       "article_type_candidates": [
         "analysis"
@@ -1083,7 +1083,7 @@
     {
       "from": "seed-20261211-ai-review-qa-session",
       "relation": "promoted_to",
-      "to": "articles_note/new/ai-driven-review-qa-session.md"
+      "to": "articles_note/published/nfb23210337f3.md"
     },
     {
       "from": "seed-20261211-qa-agent-verify-the-verifier",
