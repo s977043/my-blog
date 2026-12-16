@@ -46,7 +46,7 @@ argument-hint: <article-slug> (articles/ 配下のファイル名 .md 抜き)
    ```
    不一致なら **commit を作らず停止**（並列セッション干渉、`memory/project_parallel_session_metrics.md` Round 5 参照。memory/ はリポジトリ外の個人領域）。
 
-   新規記事の初稿のレビューで、対応 Plan に「初稿後の著者回答」が無いとき（または回答後に主張に関わる改稿があったとき）は、委譲の前に著者へ3問を確認する。対象・聞けない文脈での扱い・記録先は `docs/content-channel-strategy.md` の「初稿後の著者確認（3問）」に従う。回答を得るまで委譲しない。
+   委譲前に `node scripts/check-article-author-intent.js "articles/$1.md"` を実行し、`docs/content-channel-strategy.md`「ホスト共通の実行契約」に従う。確認待ち・判定不能では主題レビューの委譲を止め、著者の確認後に再判定する。
 
 3. `article-reviewer` エージェントを起動し、以下を委譲:
    - `articles/$1.md` を読む

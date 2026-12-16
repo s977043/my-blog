@@ -228,18 +228,26 @@ function listSeedFiles(root) {
  * コードブロックと HTML コメントの中は見本なので、見出しとしても記録としても数えない。
  * コメントは行番号を保つため改行だけ残して消す。
  */
+// Respect the opening fence kind and length. A shorter/different fence inside a
+// sample is data, not the end of the sample (also used by author-answer parsing).
+function visibleOutsideFences(text) {
+  let fence = null;
+  return text.split(/\r?\n/).map((line) => {
+    const match = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
+    if (fence) {
+      if (match && match[1][0] === fence[0] && match[1].length >= fence.length && !match[2].trim()) fence = null;
+      return "";
+    }
+    if (match) {
+      fence = match[1];
+      return "";
+    }
+    return line;
+  });
+}
+
 function extractAuthorInputs(text) {
-  let inFence = false;
-  const outsideFences = text
-    .split(/\r?\n/)
-    .map((line) => {
-      if (/^\s*(```|~~~)/.test(line)) {
-        inFence = !inFence;
-        return "";
-      }
-      return inFence ? "" : line;
-    })
-    .join("\n");
+  const outsideFences = visibleOutsideFences(text).join("\n");
 
   const inputs = [];
   AUTHOR_INPUT_RE.lastIndex = 0;
@@ -254,14 +262,8 @@ function extractAuthorInputs(text) {
 function extractPlans(text) {
   const plans = [];
   let current = null;
-  let inFence = false;
   const visible = text.replace(/<!--[\s\S]*?(?:-->|$)/g, (m) => m.replace(/[^\n]/g, ""));
-  visible.split(/\r?\n/).forEach((line, i) => {
-    if (/^\s*(```|~~~)/.test(line)) {
-      inFence = !inFence;
-      return;
-    }
-    if (inFence) return;
+  visibleOutsideFences(visible).forEach((line, i) => {
     const h = line.match(/^##\s+(Draft|Approved)\s+Article Plan:\s*(\S+)\s*$/);
     if (h) {
       current = { kind: h[1], key: h[2], line: i + 1, body: [] };
@@ -790,4 +792,6 @@ function main() {
   console.log(`${LABEL} OK`);
 }
 
-main();
+// Runtime editorial callers reuse the same scope and Plan parser. CLI behavior is unchanged.
+module.exports = { collectTargets, indexPlans, missingFields, isFilled };
+if (require.main === module) main();

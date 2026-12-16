@@ -43,7 +43,7 @@ description: 会社公式（PRONI）note 記事（articles_note/new/PRONI-*.md�
 
 ### 着手前: 初稿後の著者確認（3問）
 
-- 初稿の仕上げで、対応 Plan に「初稿後の著者回答」が無ければ、段 1 より前に著者へ3問を案付きで確認する。対象・記録先・比較基準の優先順は `docs/content-channel-strategy.md` の「初稿後の著者確認（3問）」に従う
+- 段 1 より前に `node scripts/check-article-author-intent.js <article-path>` を実行し、`docs/content-channel-strategy.md`「ホスト共通の実行契約」に従う。確認待ち・判定不能なら改稿前で止まる
 - 回答を Seed に記録するときは、上の「公開リポジトリに残さないもの」に従い、commit 前に社内情報を伏せる
 - 回答は段 4 の図の要否と段 7 の全体再レビューで比較基準にする
 

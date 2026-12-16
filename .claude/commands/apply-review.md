@@ -41,6 +41,8 @@ git branch --show-current
 
 ### 4. `review-applier` を起動
 
+委譲・編集前に `node scripts/check-article-author-intent.js "articles/$1.md"` を実行し、正本「ホスト共通の実行契約」に従う。確認待ち・判定不能なら反映を止める。今回の編集前の本文を一時ファイルに保存する。Seedは編集しない。
+
 - 入力: `reviews/zenn/$1.md`, `articles/$1.md`
 - `.claude/skills/article-review-apply/SKILL.md` を遵守
 - `docs/article-guides/zenn-structure-best-practices.md` と `article-reviewer` の現行契約を前提にする
@@ -55,6 +57,8 @@ git branch --show-current
 - 保留 / 却下の一覧を報告して終了
 
 #### 1件以上
+
+本文を編集した場合は正本「直した後の通読確認」を実施し、編集前の本文と照合する。結果が希釈・未検証なら commit / PR を止め、著者に確認する。
 
 push / PR前に実際のGitHub active loginを確認する。
 

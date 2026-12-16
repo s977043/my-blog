@@ -63,6 +63,8 @@ git log --oneline --since='48 hours ago' -- "articles_note/$1.md"
 
 ### 5. `note-review-applier` を起動
 
+委譲・編集前に `node scripts/check-article-author-intent.js "articles_note/$1.md"` を実行し、正本「ホスト共通の実行契約」に従う。確認待ち・判定不能なら反映を止める。今回の編集前の本文を一時ファイルに保存する。Seedは編集しない。
+
 note専用 `.claude/agents/note-review-applier.md` を使う。Zenn版 `review-applier` は使わない。
 
 入力:
@@ -88,6 +90,8 @@ note専用 `.claude/agents/note-review-applier.md` を使う。Zenn版 `review-a
 - 保留 / 却下の一覧を報告する
 
 #### 1件以上
+
+本文を編集した場合は正本「直した後の通読確認」を実施し、編集前の本文と照合する。結果が希釈・未検証なら commit / PR を止め、著者に確認する。
 
 push / PR前に実際のGitHub active loginを確認する。
 
