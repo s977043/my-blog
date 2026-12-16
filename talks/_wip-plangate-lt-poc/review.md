@@ -56,23 +56,30 @@
 - density_violations: none
 - slide_family_violations: none
 - exceptions_reviewed: not-applicable
-- notes: 機械検査のみ
+- notes: 機械検査と、3・4 ページの目視。「承認ゲートを強調色にした図」は 4 ページで満たした。「1 段ずつ出す」は未実装
 
 ## Render Verification
 
 - status: UNVERIFIED
-- artifact: talks/_wip-plangate-lt-poc/build/render-HPOsk4/deck.pdf（Git 管理外）
+- artifact: talks/_wip-plangate-lt-poc/build/render-hcLc28/deck.pdf（Git 管理外）
 - checked_at: 2026-12-16
-- method: Marp CLI 4.5.1 で生成した PDF を、`pdfinfo` / `pdftotext` で測り、`pdftoppm`（50dpi）で画像化して 3 ページを目視した
+- method: Marp CLI 4.5.1 で生成した PDF（`--trusted-local-assets`）を、`pdfinfo` で測り、`pdftoppm`（80dpi）で画像化して目視した
 - tool_results:
-  - `render:talk`: 生成成功。7 ページ、960 x 540 pt（16:9）、85,647 bytes
-  - `pdftotext`: 7 ページすべてで、見出し・本文・箇条書きの文字が欠落なく出ている
+  - `render:talk`: 生成成功。7 ページ、960 x 540 pt（16:9）、145,601 bytes（図の追加前は 3・4 ページが文字のみ）
   - `check:talk`: PASS。WARN は「minFigureFontPt=16 は描画物での検証が必要」の 1 件
-- visual_review_scope: 1・4・5 ページを 50dpi で目視。2・3・6・7 ページは文字抽出のみで、目視していない。実機のブラウザ・フォント・投影環境は未確認
+  - 図の SVG（`figures/*.svg`）の構造チェックと幾何チェック（`self_check.py` / `verify_geometry.py`）: 指摘 0 件
+- figures:
+  - `figures/gate-flow.svg`（4 ページ）: 5 段の流れ。承認の箱とゲートだけを強調色にした
+  - `figures/approved-set.svg`（3 ページ）: 人が承認した 3 点 → ゲート → 本番コード
+  - 図中の文字は、スライド（1280 x 720）上で 24px。PDF（960 x 540 pt）では 18pt で、minFigureFontPt=16 を満たす計算。PDF 上での実測は未実施
+  - PNG は Chrome headless で書き出した（図のスキルの `export_png.py` は Python の Playwright がなく使えなかった）。背景は透過
+- visual_review_scope: 3・4 ページを 80dpi で目視し、表示の崩れはない。1・2・5・6・7 ページは前回までの目視（50〜80dpi）。実機のブラウザ・フォント・投影環境と、原寸での確認は未実施
 - issues:
-  - 4 ページの 5 段の流れは、強調が太字だけの 1 行の文字で、design.md の「承認ゲートを強調色にした図」と「1 段ずつ出す」を満たしていない。Progressive Disclosure も未実装
-  - 既定テーマのままで、強調色がない。talks 共通のテーマは未整備（#1090 の計画 5 で検討）
-  - 本文の文字は 50dpi の画像では小さく見える。後方の席での可読性は、原寸での確認が必要
+  - Progressive Disclosure（5 段を 1 段ずつ出す）は未実装。4 ページは完成図を最初から出している
+  - 既定テーマのままで、図以外に強調色がない。talks 共通のテーマは未整備（#1090 の計画 5 で検討）
+  - 3 ページの枠のラベルと箱の間隔が狭い
+  - 図中の文字は skill の presentation ramp（名前 16px）より大きい 24px にした。talks の可読性の契約（16pt 以上）を優先した
+  - 2・7 ページは 1 行の文字だけで、画面の大半が空白のまま
 
 ## Rehearsal Verification
 

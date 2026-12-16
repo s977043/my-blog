@@ -1,0 +1,28 @@
+<svg viewBox="0 0 1120 248" width="1120" height="248" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="approved-set-title approved-set-desc">
+  <title id="approved-set-title">承認した 3 点が揃うまで本番コードに進めない</title>
+  <desc id="approved-set-desc">人が承認した計画、タスク、受入テストの 3 点が揃うと、ゲートを通って本番コードに進める。</desc>
+  <defs>
+    <marker id="approved-set-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+  </defs>
+
+  <line x1="688" y1="136" x2="832" y2="136" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#approved-set-arrow)"/>
+
+  <rect x="40" y="56" width="648" height="136" rx="6" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="64" y="84" font-family="'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="24" fill="#4f5d75">人が承認した 3 点</text>
+
+  <g font-family="'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="24" font-weight="600" text-anchor="middle" fill="#2d3142">
+    <rect x="64" y="100" width="184" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+    <text x="156" y="144">計画</text>
+
+    <rect x="272" y="100" width="184" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+    <text x="364" y="144">タスク</text>
+
+    <rect x="480" y="100" width="184" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+    <text x="572" y="144">受入テスト</text>
+
+    <rect x="832" y="100" width="224" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+    <text x="944" y="144">本番コード</text>
+  </g>
+
+  <line x1="760" y1="88" x2="760" y2="184" stroke="#bf4520" stroke-width="6" stroke-linecap="round"/>
+</svg>

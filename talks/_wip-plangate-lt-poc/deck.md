@@ -34,7 +34,7 @@ evidence: brief.md Audience Problem
 
 # 計画・タスク・受入テストが揃うまで
 
-AI に本番コードを書かせない
+![w:1120 人が承認した計画・タスク・受入テストの 3 点が揃うと、ゲートを通って本番コードに進める](figures/approved-set.png)
 
 <!--
 message: PlanGate は、人が承認した計画・タスク・受入テストが揃うまで本番コードを書かせない
@@ -49,7 +49,7 @@ evidence: PlanGate README 冒頭の説明
 
 # 5 つの段で進める
 
-計画 → **承認** → 実装 → 検証 → 引き継ぎ
+![w:1120 計画、承認、実装、検証、引き継ぎの 5 段が並び、承認と実装の間にゲートがある](figures/gate-flow.png)
 
 <!--
 message: 型は 5 段で、承認は実装の手前にある
