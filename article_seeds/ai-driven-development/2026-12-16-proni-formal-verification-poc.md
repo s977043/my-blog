@@ -55,7 +55,7 @@ article_type_candidates:
 - channel: note（会社公式・PRONI）
 - slug: PRONI-formal-verification-poc
 - article_type: experience
-- 仮タイトル: その直し方で、本当に直るか。直す前に小さなモデルで確かめた
+- 仮タイトル: その直し方で、本当に直るか。直す前に、形式検証の小さなモデルで確かめた
 - reader_problem: 同時実行・ロック・セッションのように実行の順番で壊れる不具合を直すエンジニアが、直し方の案を手で試しても、たまたま起きなかったのか本当に直ったのかを区別できない。
 - central_claim: 実行の順番で壊れる不具合では、直す前に小さなモデルで案を比べると、手で試すだけでは見落としやすい「その直し方では足りない」に気づける（1 タブでは反例なしだった案 A が、2 タブでは足りなかった）。
 - claim_boundary: required
