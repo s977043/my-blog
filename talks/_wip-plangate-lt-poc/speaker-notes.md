@@ -43,7 +43,7 @@
 ### Slide 5
 
 - target_time: 1:30
-- say: 計画のないコード編集、承認のない実装、承認後の計画の改変を、hook と CLI で検査できます。
+- say: 計画のないコード編集、承認のない実装、承認後の計画の改変を、hook と CLI で検査できます。ただし hook を配線した場合、導入レベルでは Level 3 以降です。
 - transition: 全部を最初から使う必要はありません。
 - describe_visual: 3 行の箇条書きが出ている。
 - do_not_say: hook の ID や実装の詳細
@@ -51,7 +51,7 @@
 ### Slide 6
 
 - target_time: 1:30
-- say: 導入は 5 段階です。最初は Level 1、計画の承認だけから始めます。
+- say: 導入は 5 段階です。最初は Level 1、計画の承認だけから始めます。ツールによる検査は Level 3 からです。
 - transition: 最後に一文でまとめます。
 - describe_visual: 「Level 1」が強調されている。
 - do_not_say: Level 2 以降の詳細
@@ -85,5 +85,5 @@
 
 ## Q&A Candidates
 
-- Q: 承認はどうやって記録されますか
-  - A: 未確認。README で確認してから答える
+- Q: Level 1 だけでも、承認なしの実装は止まりますか
+  - A: 止まらない。Level 1 は計画の承認だけで、hook による検査は Level 3（+ hooks / validate）から（README「段階的導入レベル」）

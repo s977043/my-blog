@@ -24,8 +24,8 @@
 ## Takeaways
 
 1. PlanGate は、承認済みの計画・タスク・受入テストが揃うまで AI に本番コードを書かせない
-2. 承認の有無と、承認後の計画の改変は、hook と CLI で検査できる
-3. 導入は Level 1（計画の承認だけ）から始められる
+2. 承認の有無と、承認後の計画の改変は、hook を配線すると hook と CLI で検査できる（Level 3 以降）
+3. 導入は Level 1（計画の承認だけ）から始められる。ツールによる検査は Level 3 から
 
 ## Evidence
 
@@ -35,6 +35,7 @@
 | 型は「計画 → 承認 → 実装 → 検証 → 引き継ぎ」 | official_fact | PlanGate README「PlanGate の本質的価値」の表 | verified |
 | plan.md のない本番コード編集、C-3 承認のない実装、承認後の plan.md 改変を検査できる | official_fact | PlanGate README「不変条件を hook / CLI で検査できます」の一覧 | verified |
 | 導入は Level 1（plan 承認だけ）から Level 5 までの 5 段階。初回は Level 1 を推奨 | official_fact | PlanGate README「段階的導入レベル」 | verified |
+| 不変条件の検査は Level 3（+ hooks / validate）から。Level 1 は plan 承認だけ | official_fact | PlanGate README「段階的導入レベル」の表 | verified |
 | 「承認」を人の注意に頼ると、改変に気づけない | author_interpretation | 著者の確認待ち | unverified |
 
 ## Constraints

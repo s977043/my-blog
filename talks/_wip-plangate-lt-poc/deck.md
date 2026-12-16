@@ -62,15 +62,17 @@ evidence: PlanGate README「PlanGate の本質的価値」の表
 
 ---
 
-# 承認は、ツールで検査する
+# 承認は、ツールで検査できる
 
 - plan.md なしの本番コード編集
 - 承認なしの実装
 - 承認後の plan.md の改変
 
+hook を配線した場合（Level 3 以降）
+
 <!--
-message: 承認の有無と承認後の改変を hook と CLI で検査できる
-attention: 「ツールで検査する」
+message: 承認の有無と承認後の改変は、hook を配線すると hook と CLI で検査できる
+attention: 「ツールで検査できる」
 layout: evidence
 columns: 1
 time: 1:30
@@ -81,10 +83,10 @@ evidence: PlanGate README「不変条件を hook / CLI で検査できます」�
 
 # まず Level 1 から
 
-計画の承認だけ
+計画の承認だけ。ツールの検査は Level 3 から
 
 <!--
-message: 導入は計画の承認だけの Level 1 から始められる
+message: 導入は計画の承認だけの Level 1 から始められる。hook による検査は Level 3 から
 attention: 「Level 1」
 layout: application
 columns: 1

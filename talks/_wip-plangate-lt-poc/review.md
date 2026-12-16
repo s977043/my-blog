@@ -10,7 +10,7 @@
 
 - status: UNVERIFIED
 - reviewed_at: 2026-12-16
-- summary: #1090 の PoC 用ドラフト。独立レビューは未実施。論旨・聴衆は著者未確認で、レンダリングとリハーサルは未検証。
+- summary: #1090 の PoC 用ドラフト。River Review のローカルレビューで「Level 1 でもツールの検査が効くと読める」過剰表現を指摘され、5・6 ページと Takeaways を Level 3 の条件つきに直した。独立レビューは未実施。論旨・聴衆は著者未確認で、レンダリングとリハーサルは未検証。
 - source_verification: PASS
 - render_verification: UNVERIFIED
 - rehearsal_verification: UNVERIFIED
@@ -83,4 +83,5 @@
 
 ## Unverified Claims
 
+- source_verification の PASS は、README との照合を作成者と River Review のローカルレビュー 1 回で行った結果。独立した照合は未実施
 - 「承認を人の注意に頼ると改変に気づけない」は著者の解釈で、根拠は未確認
