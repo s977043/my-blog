@@ -55,7 +55,7 @@ article_type_candidates:
 - channel: note（会社公式・PRONI）
 - slug: PRONI-dependency-smoke-compare
 - article_type: experience
-- 仮タイトル: 依存の大きな更新を、更新前との比較で確かめる。テストが通っても実行時に壊れた箇所をスモーク E2E で見つけた
+- 仮タイトル: 依存のメジャー更新で何が壊れたか。更新前と比べるスモーク E2E
 - reader_problem: フロントエンドの依存をメジャー更新したい開発チームの EM・TL・開発者。既知の警告や表示崩れが残っているため E2E が常に赤く、更新で何が壊れたのかを判断できない
 - central_claim: 依存の更新は、更新前の結果を比較元にして「新しく出た問題だけ」を見ると判断できる。実際に、型チェックと lint を通った不具合を更新前との比較で見つけた。比較が効いているかは、わざと壊して確かめる
 - claim_boundary: required
