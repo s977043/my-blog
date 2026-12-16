@@ -459,7 +459,7 @@ const finalVerify = await agent(
   `${SYSTEM_GUARD}
 ${snapshotGuardText(expectedSnapshot)}
 最終編集責任者として ${ARTICLE} を Readし、タイトル・冒頭・各章・結論がArticle Contractへ収束しているか判定してください。編集は禁止。
-特に冒頭（本文への入り方）で想定読者に読者への約束が早く見えるか、結論が中心主張に戻って終わり、ループ中に足した論点や結果の羅列で締めていないかを確認する（正本: docs/content-channel-strategy.md「冒頭とまとめの再確認」）。
+特に記事を頭から通読し、山場（中心主張が最も伝わる箇所）が伝わるか、ループ開始時に固定した Article Contract と比べて中心主張や読者への約束が薄れていないか、冒頭（本文への入り方）で想定読者に読者への約束が早く見えるか、結論が中心主張に戻って終わりループ中に足した論点や結果の羅列で締めていないかを確認する。薄れていれば passed=false（正本: docs/content-channel-strategy.md「直した後の通読確認」）。
 ${CONTRACT}
 must/high相当の重要課題が残る場合は passed=false。StructuredOutputで返してください。`,
   { schema: FINAL_SCHEMA, label: 'final-thesis-verify', phase: 'FinalVerify' }

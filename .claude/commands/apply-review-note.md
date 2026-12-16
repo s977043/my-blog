@@ -112,7 +112,7 @@ test "$(gh api user --jq .login)" = "s977043" || { echo "GitHub active account �
 
 - PR URL（作成した場合）
 - 採用 / 保留 / 却下件数
-- 冒頭とまとめの再確認結果（`docs/content-channel-strategy.md` の「初稿後の著者確認（3問）」の「冒頭とまとめの再確認」。直す案があれば保留として著者に確認する）
+- 直した後の通読確認の結果: 山場の位置と、伝えたいこと・価値が薄れていないか（`docs/content-channel-strategy.md` の「初稿後の著者確認（3問）」の「直した後の通読確認」。直す案があれば保留として著者に確認する）
 - `published` の場合はnote管理画面への手動反映が必要なこと
 
 ## ガードレール

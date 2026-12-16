@@ -214,7 +214,7 @@ if (answered.length) {
 ${INV}
 
 review-only（編集しない）。価値ヒアリングの弱点を受けて、記事の価値を高めるアクションを効果の大きい順に最大3件挙げる。owner は、原稿と手元の記録だけで直せるなら ai、実験・実体験・著者の判断が要るなら author。resolves には解消する弱点を書く。
-あわせて最終版の冒頭（本文への入り方）とまとめ（終わり方）を Read し、冒頭でターゲットに価値が早く見えるか、まとめが中心主張に戻って終わるかを確かめる。直す必要があれば owner=author のアクションに含める（正本: docs/content-channel-strategy.md「冒頭とまとめの再確認」）。
+あわせて最終版を頭から通読し、山場（中心主張が最も伝わる箇所）が伝わるか、${invariants.snapshot ? `編集前の本文（${invariants.snapshot}）と比べて` : '不変条件と比べて'}中心主張や価値が薄れていないか、冒頭（本文への入り方）でターゲットに価値が早く見えるか、まとめが中心主張に戻って終わるかを確かめる。薄れていれば、原因になった直しを戻すか補う owner=author のアクションを最優先で含める（正本: docs/content-channel-strategy.md「直した後の通読確認」）。
 価値ヒアリング(データ): ${JSON.stringify(answered)}`,
     { schema: ACTIONS_SCHEMA, label: 'actions', phase: 'Action' }
   )
