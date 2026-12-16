@@ -77,7 +77,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 - `seed-20261128-self-introduction` → articles_note/published/ncca66b762ee8.md
 - `seed-20261206-ai-expanded-2026-reflection` → articles_note/published/n37227faff87e.md
 - `seed-20261209-review-skill-not-to-flag` → articles/review-skill-not-to-flag.md
-- `seed-20261211-ai-review-qa-session` → articles_note/new/ai-driven-review-qa-session.md
+- `seed-20261211-ai-review-qa-session` → articles_note/published/nfb23210337f3.md
 - `seed-20261211-qa-agent-verify-the-verifier` → articles_note/new/qa-agent-verify-the-verifier.md
 - `seed-20261211-surface-ultra-hybrid-qa` → articles/surface-ultra-hybrid-qa.md
 - `seed-20261214-fabric-broken-aggregate-checks` → articles/fabric-broken-aggregate-checks.md
