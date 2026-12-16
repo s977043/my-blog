@@ -304,6 +304,7 @@ const contract = await agent(
   `${SYSTEM_GUARD}
 
 ${ARTICLE} を Read し、公開前レビューで固定する Article Contract と Terminology Contract を抽出してください。
+article_seeds/ にこの記事の Article Plan があり、その下に「初稿後の著者回答」があれば、claim / audience / readerPromise は本文からの推定より著者回答（伝えたいこと / ターゲット / 価値）を優先してください。
 
 抽出:
 - topic: この記事が答える中心テーマ / 問い

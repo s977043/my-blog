@@ -46,6 +46,8 @@ argument-hint: <article-slug> (articles/ 配下のファイル名 .md 抜き)
    ```
    不一致なら **commit を作らず停止**（並列セッション干渉、`memory/project_parallel_session_metrics.md` Round 5 参照。memory/ はリポジトリ外の個人領域）。
 
+   初稿のレビューで、対応 Plan に「初稿後の著者回答」が無いときは、委譲の前に著者へ3問を確認する。手順と記録先は `docs/content-channel-strategy.md` の「初稿後の著者確認（3問）」に従う。回答を得るまで次へ進まない。
+
 3. `article-reviewer` エージェントを起動し、以下を委譲:
    - `articles/$1.md` を読む
    - **構成の正本として `docs/article-guides/zenn-structure-best-practices.md` を必ず読む**
@@ -56,7 +58,7 @@ argument-hint: <article-slug> (articles/ 配下のファイル名 .md 抜き)
    - 3ペルソナでレビュー
    - `reviews/zenn/$1.md` を生成（既存があれば上書き）
    - フォーマットは `.claude/agents/article-reviewer.md` 準拠
-   - 初稿レビューでは `Draft Article Plan` を基準に主張のずれと不足情報を確認する
+   - 初稿レビューでは `Draft Article Plan` を基準に主張のずれと不足情報を確認する。「初稿後の著者回答」があればそれを優先する
    - `:::message` / `:::details` / table は読みやすさと再現性に効く場合だけ提案し、装飾目的で機械適用しない
    - 構成ガイドは固定テンプレートとして強制せず、記事タイプ・検索意図・読者を優先する
 

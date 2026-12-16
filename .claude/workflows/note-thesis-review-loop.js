@@ -321,6 +321,7 @@ const contract = await agent(
   `${SYSTEM_GUARD}
 ${snapshotGuardText(expectedSnapshot)}
 ${ARTICLE} を Read し、topic / claim / audience / readerPromise / emphases を本文全体から抽出してください。
+article_seeds/ にこの記事の Article Plan があり、その下に「初稿後の著者回答」があれば、claim / audience / readerPromise は本文からの推定より著者回答（伝えたいこと / ターゲット / 価値）を優先してください。
 記事に存在しない意図を補わず、StructuredOutputで返してください。`,
   { schema: CONTRACT_SCHEMA, label: 'extract-article-contract', phase: 'Extract' }
 )

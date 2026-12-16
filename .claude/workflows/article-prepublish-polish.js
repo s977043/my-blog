@@ -70,7 +70,7 @@ phase('Extract')
 const invariants = await agent(
   `${GUARD}
 
-記事を Read し、中心主張と強調点を抽出する。article_seeds/ にこの記事の Article Plan があれば central_claim と out_of_scope を優先する（無ければ outOfScope は空配列）。
+記事を Read し、中心主張と強調点を抽出する。article_seeds/ にこの記事の Article Plan があれば central_claim と out_of_scope を優先する（無ければ outOfScope は空配列）。Plan の下に「初稿後の著者回答」があれば、中心主張は central_claim よりその「伝えたいこと」を優先する。
 Zenn の published: true、または Qiita の id が null でない場合（ignorePublish の値は問わない）は alreadyPublished=true。
 note（articles_note/new/）は、docs/publish-queue.md に公開の記録があるか、articles_note/published/ に同じ題の記事があれば alreadyPublished=true。
 最後に、編集前の本文を mktemp で作った一時ファイルへ cp し、その絶対パスを snapshot に返す（コピーできなければ空文字）。`,

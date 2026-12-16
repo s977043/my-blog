@@ -65,6 +65,8 @@ mkdir -p reviews/note/$STATE
 
 ### 4. `note-article-reviewer` に委譲
 
+`new/` の初稿のレビューで、対応 Plan に「初稿後の著者回答」が無いときは、委譲の前に著者へ3問を確認する。手順と記録先は `docs/content-channel-strategy.md` の「初稿後の著者確認（3問）」に従う。回答を得るまで委譲しない。
+
 - `articles_note/$1.md` を読み、記事タイプを判定する
 - `articles_note/guides/note-structure-best-practices.md` を必ず読む
 - `articles_note/checklists/note-article-quality-checklist.md` を参照する
@@ -74,7 +76,7 @@ mkdir -p reviews/note/$STATE
 - 内容・事実レビューのあと、新しい論点を追加せず「重複 / 用語密度 / 見出し / Loop / 終盤」を削るPassを行う
 - 3ペルソナ（noteディレクター / note編集者 / 想定読者）でレビューする
 - `reviews/note/$1.md` を生成する
-- 初稿レビューでは `Draft Article Plan` を基準に主張のずれと不足情報を確認する
+- 初稿レビューでは `Draft Article Plan` を基準に主張のずれと不足情報を確認する。「初稿後の著者回答」があればそれを優先する
 - JTFスタイル違反は同種を統合する
 - 固定テンプレートとして構成を強制しない
 - 問題がなければ指摘0件を許容する
