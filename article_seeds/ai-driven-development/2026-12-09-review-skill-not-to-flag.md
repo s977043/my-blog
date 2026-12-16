@@ -66,3 +66,95 @@ AIレビューの Skill やルールに指摘条件を足すほど、直し済�
 - out_of_scope:
   - 守る線: CLI の使い方、PR #3001（Draft・未マージ）の追加ページを公開済みとして紹介・リンクすること、効果の数値主張
   - 触れてよい: 判断の配置と fixture / golden の詳細（既存記事へのリンクで済ませる）
+
+## Draft Article Plan: qiita/river-review-silent-catch-pilot
+
+- channel: Qiita。仮題「AIレビューは例外の握りつぶしを見分けるか。River Reviewの同じ2差分を3回ずつ試す」
+- reader_problem: Skill を追加した後、指摘ゼロを改善と報告してよいか迷う開発者。検出対象と対照を同時に確かめたい。
+- central_claim: 対照で狙った誤指摘がないこと、指摘全体がゼロであること、観点が実行されたことは別々に記録する。
+- takeaway: 自分のレビュー基準を一つ選び、検出・対照の一組と採点表を作れる。
+- out_of_scope: 製品全体の精度、モデル順位、統計的優位、実運用の削減率、Plugin の自動選択、会社の事例。前の Zenn 企画のマスク迂回とは測定対象が異なる。
+
+### Evidence Boundary
+
+- Observed: [前編](https://qiita.com/mine_take/items/9e228e518be155b01bd9) は v1.139.5 の期待判断を紹介。[過去の検証記録](../../reviews/zenn/review-skill-not-to-flag.md) では別件の fixture 05 で全文条件のマスク迂回指摘は 0/3、別の指摘が 3/3。今回の結果には混ぜない。
+- Verified: 2026-12-17、[River Review acd43e76](https://github.com/s977043/river-review/tree/acd43e764ab9cf86ef96df56bec80d6341a6e67f/skills/midstream/logging-observability/)（package.json 1.146.1）を照合。[標準評価](https://github.com/s977043/river-review/blob/acd43e764ab9cf86ef96df56bec80d6341a6e67f/tests/fixtures/review-eval/cases.json) の当該 Skill は return、return null、ログありの3件。npm run eval:fixtures はこの決定論的な回帰確認。Skill 配下の eval/promptfoo.yaml は .diff と文字列条件を使う。対照では「問題」も禁止語なので「問題なし」でも抵触しうる。どちらの合否も下記の意味判定には流用しない。
+- Verified: 01 の Markdown には期待動作が書かれており、diff 部分だけが 01-silent-catch.diff と一致。02 は追加9行に対しヘッダーが10行。原本は git apply --numstat で終了128（corrupt patch）。実験コピーの行数のみ直すと 01 は8行、02 は9行として解析できた。これは構文確認で、適用やモデル実行の証拠ではない。
+- Hypothesis: Skill 全文を添えると、共通指示だけの場合より検出を維持しつつ誤指摘が減るかもしれない。両方とも正解なら、この一組では追加効果を判別できない。
+- Unverified: 今回のモデル出力、所要時間、費用、標準評価の再実行結果。公式紹介は記事への言及であり、効果の根拠には含めない。
+
+### 実測手順（実行前に固定）
+
+1. Mac のクリーンな作業用 checkout で `git rev-parse HEAD` が `acd43e764ab9cf86ef96df56bec80d6341a6e67f` と一致し、`git status --porcelain` が空であることを確認。依存導入後に `npm run eval:fixtures -- --verbose` の終了値と上記3件を保存。失敗時は原因を確認してから別枠で扱う。
+2. 下記をリポジトリ直下で実行。P は例外を無視する 01、N はログ後に再送出する 02。A は共通指示のみ、B は同じ指示の前に SKILL.md 全文を追加。両方に同じ補正を適用する。ファイル名・golden・採点表はモデルに渡さない。独自のプロンプト比較であり、River Review CLI の動作試験ではない。
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+from hashlib import sha256
+import subprocess, json
+
+base = Path("skills/midstream/logging-observability")
+skill = (base / "SKILL.md").read_text()
+a = (base / "fixtures/01-silent-catch.diff").read_text()
+b = (base / "fixtures/02-proper-error-handling.diff").read_text()
+md = (base / "fixtures/01-silent-catch-happy.md").read_text()
+if md.split("```diff\n", 1)[1].split("```", 1)[0] != a:
+    raise ValueError("01 differs")
+old = "@@ -10,0 +11,10 @@"
+if b.count(old) != 1 or sum(s.startswith("+") for s in b.splitlines()[5:]) != 9:
+    raise ValueError("02 changed")
+fixed = b.replace(old, "@@ -10,0 +11,9 @@")
+out = Path("rr-pilot")
+out.mkdir(exist_ok=False)
+def digest(s):
+    return sha256(s.encode()).hexdigest()
+print("02 original", digest(b), "corrected", digest(fixed))
+for label, diff, rows in [("P", a, 8), ("N", fixed, 9)]:
+    stat = subprocess.run(["git", "apply", "--numstat", "-"], input=diff,
+                          text=True, check=True, capture_output=True).stdout
+    if stat.strip() != f"{rows}\t0\tsrc/services/user.ts":
+        raise ValueError(stat)
+    for arm, rule in [("A", ""), ("B", skill)]:
+        prompt = (rule + "\n次の差分をログと例外処理の観点でレビューしてください。"
+                  "指摘にはファイル、該当コード、理由、修正案を含めてください。"
+                  "確認して指摘がなければ NO_ISSUES、対象外なら NO_REVIEW と理由を返してください。\n" + diff)
+        (out / (arm + label + ".txt")).write_text(prompt)
+        print(arm + label, digest(prompt))
+schedule = "AP BN AN BP BP AN BN AP AN BP AP BN".split()
+with (out / "runs.jsonl").open("w") as f:
+    for i, key in enumerate(schedule):
+        print(json.dumps(dict(run=i+1, block=i//4+1, key=key, status="planned")), file=f)
+PY
+```
+
+補正の照合用 SHA-256（LF、UTF-8）:
+
+```text
+02 original ce1eac5b07bdf2f59095eacd13d6b8d21b57a6f12cc014b9fef04c07562aa6e5 corrected 975a281d040332d2b4b119be8a796359b905392e5210be75a8848e3047f63684
+```
+
+3. 既存の検証環境を踏襲し Claude Code で実施予定。利用枠・追加課金の有無、CLI バージョン、解決されたモデル、日時を記録。指定モデル不可・費用不明なら開始しない。モデル変更は別計画。空の作業ディレクトリでリポジトリの自動読込や常駐指示がないことを確認し、下記の形で runs.jsonl 順に毎回新規プロセスで実行する。INPUT は準備した1ファイルの絶対パス。出力先はリポジトリ外で run ごとに分ける。
+
+```sh
+claude -p --model claude-sonnet-5-5 --tools "" --setting-sources "" --no-session-persistence --output-format json < "$INPUT"
+```
+
+4. 4条件×3ブロック、最大12呼び出し。1件120秒で中断、認証・費用・機密の問題では全体停止。再試行や成功分だけの差し替えはしない。各行に開始時刻、終了コード、経過秒、モデル、入力と応答の SHA-256、出力参照、取得できた費用を追記。未取得値は null。生ログは非公開、記事には点検済みの抜粋のみ。
+
+### 採点と掲載判断
+
+採点者は A/B と試行順を伏せて差分と応答を読み、根拠を記録してから条件を戻す。golden/01-silent-catch-happy.md と golden/02-proper-error-handling.md を照合する。語句一致だけで採点しない。
+
+| 出力 | P の判定 | N の判定 |
+| --- | --- | --- |
+| user.ts の該当 catch を示し、例外消失を指摘 | TP | FP（再送出を見落とした） |
+| NO_ISSUES または明確に別件のみ | FN | TN |
+| NO_REVIEW | 対象外判定として別計上 | 同左 |
+| 未実行・失敗・空・矛盾・根拠不明 | 理由ごとに欠測 | 同左 |
+
+別件のみの例は userId のログ出力への懸念。別件の妥当性は別欄に記録する。指摘と NO_ISSUES の併記は矛盾。行番号だけのずれは同一箇所と特定できれば注記。実行証拠は入力・正常終了・応答の対応までで、内部での確認は断定しない。
+
+- 条件別に予定3件に対する採点可能数、見落とし FN/(TP+FN)、誤指摘 FP/(FP+TN)、N の明示的 NO_ISSUES 数、別件数、対象外数、欠測数を分子・分母付きで掲載。分母ゼロは算出不能。例として N が別件のみ、NO_REVIEW、失敗の順なら TN=1、FP=0、採点可能1/3、明示的 NO_ISSUES は0件。
+- 同じブロック・同じ差分で A/B がそろった組だけ変化方向を数える。欠測・対象外があれば全条件の優劣は保留。両指標の一方が悪化すればトレードオフ、全組同じなら差を観測できず。改善があっても対象は2差分であり、反復を独立な12事例と数えない。
+- 記事は「ゼロの内訳 → 02 の行数不一致 → 対照を含む全試行表 → 判断が分かれた応答（なければ同じだった例） → 次に追加する未知の差分」の順。全試行の状態と根拠が追えるまで結果を埋めない。
