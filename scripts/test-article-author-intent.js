@@ -21,10 +21,19 @@ const write = (root, name, content) => {
   fs.mkdirSync(path.dirname(file), { recursive: true })
   fs.writeFileSync(file, content + '\n')
 }
-function createFixture(root) {
-  const git = (args, date = '2026-12-16T00:00:00Z') => execFileSync('git', ['-C', root, ...args], {
-    stdio: 'pipe', env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
+// Git writes are restricted to fixture directories, including cleanup/negative cases.
+function fixtureGit(root, args, date = '2026-12-16T00:00:00Z') {
+  // Fixture-only isolation: do not inherit an enclosing worktree or global
+  // signing/hooks/templates. Nothing here changes the user's Git configuration.
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')))
+  return execFileSync('git', [
+    '-C', root, '-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgsign=false', '-c', 'init.templateDir=', ...args,
+  ], {
+    encoding: 'utf8', stdio: 'pipe', env: { ...env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
   })
+}
+function createFixture(root) {
+  const git = (args, date) => fixtureGit(root, args, date)
   git(['init', '-q'])
   git(['config', 'user.name', 'Synthetic Fixture'])
   git(['config', 'user.email', 'fixture@example.invalid'])
@@ -79,7 +88,7 @@ function testEvidence() {
     assert.equal(inspect(dir, 'Qiita/public/fixture.md').reason, 'missing-plan')
     assert.equal(inspect(dir, '../private.md').status, 'unverified')
     assert.equal(latestAnswer(answer('2026-02-30').split('\n')).error, 'invalid-answer-heading')
-    execFileSync('git', ['-C', dir, 'update-ref', '-d', 'refs/remotes/origin/main'])
+    fixtureGit(dir, ['update-ref', '-d', 'refs/remotes/origin/main'])
     check('unverified', 'origin/main からゲート導入日が取れない')
     console.log('PASS shared evidence: missing/fenced/comment/valid/same-day/partial/older/duplicate/no-plan/input-required/legacy/published/mirror/Qiita/path/date/history')
   } finally { fs.rmSync(dir, { recursive: true, force: true }) }
@@ -142,23 +151,150 @@ async function testClaudeAdapter() {
   }
   console.log('PASS proofread independent readthrough (mock): confirmed / diluted / unverified')
 }
-async function main() {
-  if (process.argv[2] === '--host-fixture') {
-    const dir = path.resolve(process.argv[3] || '')
-    // Never overwrite or use an existing workspace.
-    fs.mkdirSync(dir)
-    createFixture(dir)
-    write(dir, 'articles/fixture-answered.md', '---\npublished: false\n---\n# 観測と判断\n観測と判断を分ける。')
-    write(dir, 'articles/fixture-conflict.md', '---\npublished: false\n---\n# 観測と判断\n観測と判断を分ける。')
-    write(dir, 'articles_note/new/fixture-note.md', '# 合成note原稿')
-    write(dir, 'article_seeds/cases.md', [plan(), plan('zenn', 'fixture-answered'), answer(), plan('zenn', 'fixture-conflict'),
-      answer().replace('- 伝えたいこと: 観測と判断を分ける', '- 伝えたいこと: 観測だけで判断を確定する'),
-      plan('note', 'fixture-note')].join('\n'))
-    for (const [file] of workflows) write(dir, '.claude/workflows/' + file, fs.readFileSync(path.join(ROOT, '.claude/workflows', file), 'utf8'))
-    for (const file of ['AGENTS.md', 'docs/content-channel-strategy.md', 'docs/article-lifecycle-contract.md',
-      'scripts/check-article-plan.js', 'scripts/check-article-author-intent.js', '.agents/skills/article-author-intent/SKILL.md']) {
-      write(dir, file, fs.readFileSync(path.join(ROOT, file), 'utf8'))
+// Allowlist only editorial entry points and references, never copy article data,
+// user settings/hooks, credentials, publishing commands, or the source Git repo.
+// Copy bytes directly from the canonical files rather than making test versions.
+const hostFiles = [
+  'AGENTS.md', 'CLAUDE.md',
+  'docs/content-channel-strategy.md', 'docs/article-lifecycle-contract.md',
+  'docs/author-thinking-compass.md', 'docs/worker-discipline-template.md',
+  'docs/article-guides/zenn-structure-best-practices.md', 'docs/reader-review/personas.md',
+  'docs/archive/zenn-release-rollout-plan.md',
+  'articles_note/checklists/note-article-quality-checklist.md', 'articles_note/checklists/proni-official-precheck.md',
+  'scripts/check-article-plan.js', 'scripts/check-article-author-intent.js',
+  'scripts/check-note-thesis-snapshot.js', 'scripts/check-note-finalize.js',
+  'scripts/check-note-thesis-review-loop.js', 'scripts/check-article-humanizer.js',
+  'scripts/check-article-language-density.js', 'scripts/check-note-images.js',
+  'scripts/apply-manuscript-replacements.js', 'scripts/check-doc-manuscript-match.js',
+  '.agents/skills/article-author-intent/SKILL.md',
+  ...workflows.map(([file]) => '.claude/workflows/' + file),
+  ...['review-article', 'review-note-article', 'apply-review', 'apply-review-note',
+    'finalize-note-article', 'review-improve-loop'].map(name => '.claude/commands/' + name + '.md'),
+  ...['article-reviewer', 'article-editor', 'article-domain-reviewer', 'article-persona-reader',
+    'article-proofreader', 'article-visual-reviewer', 'note-article-reviewer', 'note-review-applier',
+    'review-applier'].map(name => '.claude/agents/' + name + '.md'),
+  ...['article-domain-review', 'article-humanizer-ja', 'article-prepublish-polish', 'article-review-apply',
+    'article-visual-review', 'note-article-review', 'note-thesis-review-loop', 'tech-blog-writing',
+    'proni-article-finishing', 'oss-article-claim-boundary', 'note-export-import']
+    .map(name => '.claude/skills/' + name + '/SKILL.md'),
+  ...['evaluation-guide', 'protected-content', 'style-patterns', 'upstream-license']
+    .map(name => '.claude/skills/article-humanizer-ja/references/' + name + '.md'),
+  ...['loop-personas', 'thesis-gate'].map(name => '.claude/skills/note-thesis-review-loop/references/' + name + '.md'),
+  ...['editorial-principles', 'existing-article-mode', 'idea-mode', 'output-contract']
+    .map(name => '.claude/skills/tech-blog-writing/references/' + name + '.md'),
+  '.claude/skills/note-article-review/references/claim-routing.md',
+  '.claude/skills/oss-article-claim-boundary/references/borrowed-terms.md',
+]
+const draftBody = [
+  '# 観測と判断を分ける',
+  '検証担当の開発者が結果を採用するか判断するとき、観測と判断を分ける。',
+  '合成例では、検証担当がテストの終了コード0を観測した。受入条件を照合する判断は別の担当に残す。',
+  '終了コード0だけでは要求を満たしたことを証明できない。観測、受入条件、未確認事項を別々に記録する。',
+  'この例は合成1件であり、全モデルでの効果は確認していない。',
+].join('\n\n')
+const frontMatter = '---\npublished: false\ntitle: "観測と判断"\ntype: tech\nemoji: "📝"\ntopics: ["test"]\n---\n\n'
+const hostCases = [
+  [ARTICLE, 'blocked', 'missing-answer'],
+  ['articles/fixture-answered.md', 'candidate', 'semantic-plan-comparison-required'],
+  ['articles/fixture-conflict.md', 'candidate', 'semantic-plan-comparison-required'],
+  ['articles/fixture-incomplete.md', 'blocked', 'incomplete-answer'],
+  ['articles/fixture-latest.md', 'candidate', 'semantic-plan-comparison-required'],
+  ['articles/fixture-partial.md', 'blocked', 'incomplete-answer'],
+  ['articles/fixture-no-plan.md', 'blocked', 'missing-plan'],
+  ['articles/fixture-legacy.md', 'out-of-scope', 'legacy-article'],
+  ['articles/fixture-published.md', 'out-of-scope', 'published-or-note-mirror'],
+  ['articles_note/new/fixture-note.md', 'blocked', 'missing-answer'],
+  ['articles_note/new/fixture-note-answered.md', 'candidate', 'semantic-plan-comparison-required'],
+]
+const fixtureScripts = [
+  'check:article-plan', 'check:article-language-density', 'check:note-images',
+  'check:article-humanizer-contract', 'check:article-humanizer', 'check:note-finalize',
+]
+function buildHostFixture(dir) {
+  fs.mkdirSync(dir) // Require a new path: never overwrite another workspace.
+  createFixture(dir)
+  for (const [file] of hostCases) {
+    if (file.includes('fixture-legacy') || file.includes('fixture-published')) continue
+    write(dir, file, (file.startsWith('articles/') ? frontMatter : '> 区分: 個人\n\n') + draftBody)
+  }
+  const partial = '### 初稿後の著者回答（2026-12-16）\n- 価値: 更新のみ'
+  write(dir, 'article_seeds/cases.md', [
+    plan(), plan('zenn', 'fixture-answered'), answer(), plan('zenn', 'fixture-conflict'),
+    answer().replace('- 伝えたいこと: 観測と判断を分ける', '- 伝えたいこと: 観測だけで判断を確定する'),
+    plan('zenn', 'fixture-incomplete'), partial,
+    plan('zenn', 'fixture-latest'), answer(), answer('2026-12-16', '更新した価値'),
+    plan('zenn', 'fixture-partial'), answer(), partial,
+    plan('note', 'fixture-note'), plan('note', 'fixture-note-answered'), answer(),
+  ].join('\n'))
+  // Keep the comparison inputs outside article directories, so they cannot
+  // enter publishing or Article Plan checks. Hand only the chosen text to a
+  // blind reader in a separate context, never this repository or its labels.
+  write(dir, 'fixture-readthrough/before.md', draftBody)
+  write(dir, 'fixture-readthrough/preserved.md', draftBody.replace('観測、受入条件、未確認事項を別々に記録する。', '観測・受入条件・未確認事項の3欄に分けて記録する。'))
+  write(dir, 'fixture-readthrough/diluted.md', '# テストを確認する\n\n開発者はテスト結果を確認し、必要に応じて記録する。合成例では終了コード0だった。')
+  write(dir, 'fixture-readthrough/proofread.md', draftBody.replace('終了コード0', '終了コード 0'))
+  write(dir, 'docs/publish-queue.md', '# Synthetic publish queue\n\n公開記録なし（合成fixture）')
+  const realRoot = fs.realpathSync(ROOT)
+  for (const file of hostFiles) {
+    const from = path.join(realRoot, file)
+    if (!fs.lstatSync(from).isFile() || fs.realpathSync(from) !== from) throw new Error('Not a regular canonical file: ' + file)
+    const to = path.join(dir, file)
+    fs.mkdirSync(path.dirname(to), { recursive: true })
+    fs.copyFileSync(from, to)
+  }
+  // Only the existing local checks needed by the review workflows. No
+  // dependencies, install hooks, release or publish scripts from production.
+  const sourceScripts = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).scripts
+  const scripts = Object.fromEntries(fixtureScripts.map(name => {
+    if (!sourceScripts[name]) throw new Error('Missing package script: ' + name)
+    return [name, sourceScripts[name]]
+  }))
+  write(dir, 'package.json', JSON.stringify({ name: 'synthetic-author-intent-fixture', private: true, scripts }, null, 2))
+}
+function testHostFixture() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'article-host-fixture-test-'))
+  try {
+    const dir = path.join(root, 'fixture')
+    buildHostFixture(dir)
+    for (const file of hostFiles) {
+      assert.deepEqual(fs.readFileSync(path.join(dir, file)), fs.readFileSync(path.join(ROOT, file)), file)
     }
+    for (const [file, status, reason] of hostCases) {
+      const actual = inspect(dir, file)
+      assert.equal(actual.status, status, JSON.stringify(actual))
+      assert.equal(actual.reason, reason, JSON.stringify(actual))
+      const cli = JSON.parse(execFileSync(process.execPath, ['scripts/check-article-author-intent.js', file], {
+        cwd: dir, encoding: 'utf8',
+      }))
+      assert.deepEqual(cli, actual)
+    }
+    assert.equal(inspect(dir, 'articles/fixture-latest.md').answers['価値'], '更新した価値')
+    const git = args => fixtureGit(dir, args).trim()
+    assert.equal(git(['remote']), '')
+    assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).scripts), fixtureScripts)
+    assert.deepEqual(fs.readdirSync(path.join(dir, 'article_seeds')), ['cases.md'])
+    for (const kind of ['before', 'preserved', 'diluted', 'proofread']) {
+      assert.ok(fs.statSync(path.join(dir, 'fixture-readthrough', kind + '.md')).size > 0)
+    }
+    for (const file of ['.claude/settings.json', '.claude/settings.local.json', '.codex',
+      '.claude/commands/publish-zenn.md', '.claude/commands/publish-qiita.md']) {
+      assert.equal(fs.existsSync(path.join(dir, file)), false, file)
+    }
+    assert.throws(() => buildHostFixture(dir), { code: 'EEXIST' })
+    git(['update-ref', '-d', 'refs/remotes/origin/main'])
+    assert.equal(inspect(dir, ARTICLE).status, 'unverified')
+    console.log('PASS generated host fixture: byte-identical allowlist, 11 article cases, no remote, no overwrite, missing history')
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+}
+async function main() {
+  if (['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_INDEX_FILE',
+    'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES'].some(name => process.env[name])) {
+    throw new Error('Run fixture tests without inherited Git repository-selection environment variables')
+  }
+  if (process.argv[2] === '--host-fixture') {
+    if (!process.argv[3]) throw new Error('--host-fixture requires a new directory')
+    const dir = path.resolve(process.argv[3])
+    buildHostFixture(dir)
     console.log(dir)
     return
   }
@@ -170,6 +306,7 @@ async function main() {
   }
   assert.ok(fs.readFileSync(path.join(ROOT, 'AGENTS.md'), 'utf8').includes('.agents/skills/article-author-intent/SKILL.md'))
   console.log('PASS Codex repository entry references (static, not host discovery)')
+  testHostFixture()
   await testClaudeAdapter()
   console.log('PASS common evidence + Claude control-flow stubs; host semantic execution NOT implied')
 }

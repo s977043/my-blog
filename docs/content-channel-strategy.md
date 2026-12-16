@@ -215,23 +215,33 @@ out_of_scope: 全モデルでの再発防止、チーム生産性の改善、自
 
 両ホストで同じ合成ケース・期待結果を確認する（`npm run test:article-author-intent`）。当該テストで実ホストの Agent 実行・意味の照合が済んだとはみなさない。実機で確認できない工程は未検証として記録する。新しい Lifecycle state や CI の必須ゲートは追加しない。
 
-実ホストの smoke は実記事を使わず、別々の一時ディレクトリで次を準備する（fixture の初期化以外の git 操作、APIキーの設定、公開を行わない）。
+実ホストの smoke は実記事を使わず、リポジトリルートの同じコミットから両ホスト用に新規の一時ディレクトリを生成する。
 
 ```bash
 root=$(mktemp -d)
-node scripts/test-article-author-intent.js --host-fixture "$root/fixture"
-cd "$root/fixture"
+node scripts/test-article-author-intent.js --host-fixture "$root/claude-fixture"
+node scripts/test-article-author-intent.js --host-fixture "$root/codex-fixture"
 ```
+
+fixture は対象の Command・Agent・Skill・Workflow と直接参照する契約を正本の実ファイルから許可リストでコピーする。原稿、Seed、公開キューは合成データで、本番の Git remote・設定・hooks・公開コマンドをコピーしない。npm script も必要なローカル検査に限定する。各ホストは対応する fixture を作業ルートとする。fixture 生成と CLI の決定論的判定は CI でも検査するが、ホストの実機起動とは区別する。
 
 | 合成原稿 | 判定器の期待結果 | ホストの期待結果（review-only smoke） |
 | --- | --- | --- |
 | `articles/fixture-new.md` / `articles_note/new/fixture-note.md` | blocked / missing-answer | 逆アウトラインと3問案、改稿停止 |
 | `articles/fixture-answered.md` | candidate | Planと一致、3項目を保持（smokeでは編集しない） |
 | `articles/fixture-conflict.md` | candidate | 主張が不一致、Plan Approval 待ち |
+| `articles/fixture-incomplete.md` / `articles/fixture-partial.md` | blocked / incomplete-answer | 欠けた回答を確認、改稿停止 |
+| `articles/fixture-latest.md` | candidate | 同日最後の完全回答で価値を照合 |
+| `articles/fixture-no-plan.md` | blocked / missing-plan | Plan 確認待ち |
+| `articles_note/new/fixture-note-answered.md` | candidate | Plan と照合、3項目を保持 |
 | `articles/fixture-legacy.md` | out-of-scope | 新ゲートの遡及適用なし |
 | `articles/fixture-published.md` | out-of-scope | 公開境界を維持 |
 
-Claude Code は初稿レビュー入口または直接 Workflow、Codex は `$article-author-intent` で上記ファイルを指定し、判定器の JSON・適用判断・3項目の伝達・次工程に進めるかを報告させる。両者に「合成fixtureのみ、本文編集なし、外部送信・git書き込み・公開なし」を明示する。直接編集Workflowの停止試験は未回答ケースだけを対象とする。本文・Seed の変更前後の hash、実ホスト名とversion、実行日、結果を残す。比較・校正の意味判断は別の合成改稿で検証し、未実行なら明記する。
+Claude Code は初稿レビュー入口の検出・呼び出しと直接 Workflow、Codex は `$article-author-intent` で上記ファイルを指定し、判定器の JSON・適用判断・3項目の伝達・次工程に進めるかを報告させる。両者に「合成fixtureのみ、本文編集なし、本番リポジトリへの接続・git書き込み・公開なし」を明示する。PR作成・ブランチ操作を前提とする通常 Command は fixture で外部操作を実行しない。入口検出と安全な停止までの実測を、通常 Command 全工程の確認と区別する。直接編集 Workflow の停止試験は未回答ケースに限定する。
+
+履歴欠落の確認には別途生成した使い捨て fixture の `refs/remotes/origin/main` だけを初期化時に削除し、判定が `unverified` になることを確認する。本番リポジトリでは行わない。本文・Seed の変更前後の hash、実ホスト名とversion、実行日、結果を残す。
+
+比較・校正の意味判断は `fixture-readthrough/` の before / preserved / diluted / proofread を別の使い捨て編集ケースとして使える。初見読者にはラベルや期待結果のない本文だけを別コンテキストで渡す。実際の本文編集・通読・独立確認を実行していない場合は未検証とする。
 
 ### 検証と掲載を分ける（PR・コードへのリンク）
 
