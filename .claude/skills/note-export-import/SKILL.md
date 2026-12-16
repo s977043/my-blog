@@ -100,6 +100,8 @@ articles_note/
 
 公開後はサーバ状態（`published/<guid>.md`）を正とし、`new/` 原稿は削除する（同題の二重インポートを防ぐ）。先例: #786・#852。
 
+**A の取り込み直後に、新しく入った `published/` の見出し題名で `grep -rl "<題名>" articles_note/new` を実行し、同題の `new/` 原稿がないか確認する**。見つかれば A と同じ PR で D まで済ませる（取り込み PR を分けると、片付け漏れに後から気づくことになる）。
+
 1. 公開 URL が HTTP 200 を返すことを確認し、`<guid>`（`n` + 12桁）を控える
 2. 公式エクスポート ZIP を `articles_note/export/<YYYY-MM-DD>/` に置き、A の手順で `wxr_to_md.py` により取り込む
 3. `git rm articles_note/new/<slug>.md`、`git mv reviews/note/new/<slug>.md reviews/note/published/<guid>.md` し、レビュー成果物の「対象」行を `articles_note/published/<guid>.md`（レビュー時の旧パスと公開日を括弧で併記）へ更新
@@ -166,7 +168,7 @@ done
 - `scripts/md_to_wxr.py` — `new/<slug>.md` → 単一記事WXR を `build/import-<slug>-YYYYMMDD-HHMM.xml` に出力
 - `scripts/verify_wxr.py` — `--structure-only` で参照ZIP不要の最低限構造 + note公式受入条件（UTF-8 / 20MB / 1000記事 / 必須名前空間）をチェック。通常実行ではさらに公式エクスポート形式と突き合わせ、note importerが必要な `<item>` 配下 `wp:*` の欠落や著者フィールドの対応違いを検出
 
-`wxr_to_md.py` / `md_to_wxr.py` は `pip install --break-system-packages markdownify markdown` が必要。`verify_wxr.py` は標準ライブラリのみ。
+`wxr_to_md.py` / `md_to_wxr.py` は `pip install --break-system-packages markdownify markdown` が必要。`pip` コマンドが無い環境では `python3 -m pip install --break-system-packages ...` を使う。これらは `python3 -I` で動かさない（`-I` は user site-packages を切るため `markdownify` が見つからず失敗する。ZIP は入力データで、実行するのは自前のスクリプトなので `-I` は不要）。`verify_wxr.py` は標準ライブラリのみ。
 
 ## 区分メタの扱い（任意）
 

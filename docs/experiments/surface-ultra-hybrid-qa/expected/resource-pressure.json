@@ -1,0 +1,33 @@
+{
+  "observations": [
+    {
+      "fact": "POST /settings returned HTTP 200",
+      "evidence_refs": [
+        "network-01"
+      ]
+    },
+    {
+      "fact": "Success banner assertion timed out",
+      "evidence_refs": [
+        "assertion-01"
+      ]
+    },
+    {
+      "fact": "Memory pressure was critical with four concurrent sessions",
+      "evidence_refs": [
+        "resource-01"
+      ]
+    }
+  ],
+  "hypotheses": [
+    "Resource contention may have delayed UI processing",
+    "UI state update may have failed despite a successful HTTP response"
+  ],
+  "next_checks": [
+    "Repeat with the same revision and fixture while reducing concurrency; compare resource samples and assertion timing",
+    "Inspect the UI trace for state updates after the response"
+  ],
+  "unknowns": [
+    "Root cause not established"
+  ]
+}

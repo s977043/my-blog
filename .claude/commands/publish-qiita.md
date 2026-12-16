@@ -24,7 +24,7 @@ grep "^id:\|^ignorePublish:" Qiita/public/<slug>.md
 # id を frontmatter から自動抽出して web 状態を確認（null/空なら未公開扱い）
 id=$(sed -n "s/^id: *//p" Qiita/public/<slug>.md | tr -d "'\"")
 if [ -n "$id" ] && [ "$id" != "null" ]; then
-  curl -s -o /dev/null -w "%{http_code}\n" "https://qiita.com/s977043/items/$id"
+  curl -s -o /dev/null -w "%{http_code}\n" "https://qiita.com/mine_take/items/$id"
 else
   echo "unpublished"
 fi
@@ -41,7 +41,11 @@ npm run check:qiita-drift
 
 ローカル `Qiita/public/*.md` と Qiita リモート本文の乖離を検知する。Qiita API は無認証 60req/h のレート制限があるため、**レート制限時・取得失敗時は当該記事 skip で続行してよい**（誤検知しない設計）。drift が検出された場合は原因（未 publish の過去コミット等）を確認してから進む。
 
-### 0-3. hygiene 準備
+### 0-3. 全文校正
+
+hygiene 準備で本文ファイルが変わる前に照合する。`reviews/qiita/<slug>.prepublish.md` の最新の shasum が `shasum Qiita/public/<slug>.md` と一致しなければ、今の本文は未校正とみなす。`article-prepublish-polish` の `mode: "proofread"` を勧め、省くかをユーザーに確認する。
+
+### 0-4. hygiene 準備
 
 `Qiita/public/<slug>.md` に公開ハイジーンを適用する:
 
@@ -79,7 +83,7 @@ npm run publish:qiita -- <slug>
 ```bash
 # 公開 URL の 200 確認（id は publish 後の frontmatter から自動取得）
 id=$(sed -n "s/^id: *//p" Qiita/public/<slug>.md | tr -d "'\"")
-curl -s -o /dev/null -w "%{http_code}\n" "https://qiita.com/s977043/items/$id"
+curl -s -o /dev/null -w "%{http_code}\n" "https://qiita.com/mine_take/items/$id"
 
 # drift ゼロ確認
 npm run check:qiita-drift
@@ -116,7 +120,7 @@ npm run publish:qiita -- <slug> --force
 
 ### title 未クオートで publish 全滅
 
-frontmatter `title` の `: ` をシングルクオートで囲んで再実行（0-3 の 4 を参照）。
+frontmatter `title` の `: ` をシングルクオートで囲んで再実行（0-4 の 4 を参照）。
 
 ### 二重公開してしまった（slug↔id 乖離）
 
