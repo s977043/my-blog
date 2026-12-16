@@ -61,11 +61,11 @@
 ## Render Verification
 
 - status: UNVERIFIED
-- artifact: talks/_wip-plangate-lt-poc/build/render-hcLc28/deck.pdf（Git 管理外）
+- artifact: talks/_wip-plangate-lt-poc/build/render-I5b3sz/deck.pdf（Git 管理外）
 - checked_at: 2026-12-16
 - method: Marp CLI 4.5.1 で生成した PDF（`--trusted-local-assets`）を、`pdfinfo` で測り、`pdftoppm`（80dpi）で画像化して目視した
 - tool_results:
-  - `render:talk`: 生成成功。7 ページ、960 x 540 pt（16:9）、145,601 bytes（図の追加前は 3・4 ページが文字のみ）
+  - `render:talk`: 生成成功。7 ページ、960 x 540 pt（16:9）、169,978 bytes（図の追加前は 3・4 ページが文字のみ）
   - `check:talk`: PASS。WARN は「minFigureFontPt=16 は描画物での検証が必要」の 1 件
   - 図の SVG（`figures/*.svg`）の構造チェックと幾何チェック（`self_check.py` / `verify_geometry.py`）: 指摘 0 件
 - figures:
@@ -73,7 +73,7 @@
   - `figures/approved-set.svg`（3 ページ）: 人が承認した 3 点 → ゲート → 本番コード
   - 図中の文字は、スライド（1280 x 720）上で 24px。PDF（960 x 540 pt）では 18pt で、minFigureFontPt=16 を満たす計算。PDF 上での実測は未実施
   - PNG は Chrome headless で書き出した（図のスキルの `export_png.py` は Python の Playwright がなく使えなかった）。背景は透過
-- visual_review_scope: 3・4 ページを 80dpi で目視し、表示の崩れはない。1・2・5・6・7 ページは前回までの目視（50〜80dpi）。実機のブラウザ・フォント・投影環境と、原寸での確認は未実施
+- visual_review_scope: 3・4 ページを 80dpi で目視し、表示の崩れはない（3 ページは見出しの変更後に再確認）。1・2・5・6・7 ページは前回までの目視（50〜80dpi）。実機のブラウザ・フォント・投影環境と、原寸での確認は未実施
 - issues:
   - Progressive Disclosure（5 段を 1 段ずつ出す）は未実装。4 ページは完成図を最初から出している
   - 既定テーマのままで、図以外に強調色がない。talks 共通のテーマは未整備（#1090 の計画 5 で検討）

@@ -32,13 +32,13 @@ evidence: brief.md Audience Problem
 
 ---
 
-# 計画・タスク・受入テストが揃うまで
+# 3 点が揃うまで、本番コードを書かせない
 
 ![w:1120 人が承認した計画・タスク・受入テストの 3 点が揃うと、ゲートを通って本番コードに進める](figures/approved-set.png)
 
 <!--
 message: PlanGate は、人が承認した計画・タスク・受入テストが揃うまで本番コードを書かせない
-attention: 「揃うまで」
+attention: 「書かせない」
 layout: evidence
 columns: 1
 time: 1:30
