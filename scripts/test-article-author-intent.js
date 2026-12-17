@@ -107,7 +107,23 @@ function testEvidence() {
     check('blocked', 'missing-plan')
     write(dir, seed, plan() + '\n' + answer() + '\n<!-- AUTHOR_INPUT_REQUIRED: 事実を確認 -->')
     check('blocked', 'plan-incomplete-or-author-input-required')
+    write(dir, seed, plan().replace('- central_claim: 観測と判断を分ける\n', '') + '\n' + answer())
+    check('blocked', 'plan-incomplete-or-author-input-required')
+    write(dir, seed, plan() + '\n' + answer('2026-12-16', '未確認'))
+    check('blocked', 'incomplete-answer')
+    write(dir, seed, plan() + '\n' + answer() + '\n- 価値: 重複')
+    check('blocked', 'incomplete-answer')
+    write(dir, seed, plan() + '\n### 初稿後の著者回答（2026-12-16）\n### 別の節\n- 価値: a\n- 伝えたいこと: b\n- ターゲット: c')
+    check('blocked', 'incomplete-answer')
     write(dir, seed, plan() + '\n' + answer())
+    write(dir, 'Qiita/public/fixture-posted.md', '---\nid: 0123abcd\nignorePublish: false\n---\n# 投稿済み')
+    assert.equal(inspect(dir, 'Qiita/public/fixture-posted.md').reason, 'published-or-note-mirror')
+    write(dir, 'articles/README.md', '# README')
+    assert.equal(inspect(dir, 'articles/README.md').reason, 'invalid-article-path')
+    fs.symlinkSync(path.join(dir, ARTICLE), path.join(dir, 'articles/fixture-link.md'))
+    assert.equal(inspect(dir, 'articles/fixture-link.md').reason, 'not-a-regular-repository-file')
+    // On a case-insensitive file system the other casing opens the same draft; it must not read as legacy.
+    assert.equal(inspect(dir, 'articles/Fixture-new.md').status, 'unverified')
     assert.equal(inspect(dir, 'articles/fixture-legacy.md').status, 'out-of-scope')
     assert.equal(inspect(dir, 'articles/fixture-published.md').status, 'out-of-scope')
     assert.equal(inspect(dir, 'articles_note/published/fixture.md').status, 'out-of-scope')
@@ -141,6 +157,8 @@ async function testClaudeAdapter() {
     for (const [status, decision, allow] of [
       ['blocked', 'wait', false], ['unverified', 'wait', false], ['candidate', 'wait', false],
       ['blocked', 'confirmed', false], ['candidate', 'confirmed', true], ['out-of-scope', 'out-of-scope', true],
+      ['blocked', 'out-of-scope', false], ['unverified', 'out-of-scope', false], ['candidate', 'out-of-scope', false],
+      ['out-of-scope', 'wait', false], ['out-of-scope', 'confirmed', false],
     ]) {
       const reached = []
       const sentinel = new Error('allowed next phase')

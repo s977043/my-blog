@@ -47,7 +47,7 @@ function inspect(root, article) {
   let body
   try {
     const file = path.join(root, article)
-    if (!fs.lstatSync(file).isFile() || fs.realpathSync(file) !== path.join(fs.realpathSync(root), article)) {
+    if (!fs.lstatSync(file).isFile() || fs.realpathSync.native(file) !== path.join(fs.realpathSync.native(root), article)) {
       return result('unverified', 'not-a-regular-repository-file')
     }
     body = fs.readFileSync(file, 'utf8')
