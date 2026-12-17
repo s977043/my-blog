@@ -88,6 +88,7 @@ function testEvidence() {
     assert.equal(inspect(dir, 'Qiita/public/fixture.md').reason, 'missing-plan')
     assert.equal(inspect(dir, '../private.md').status, 'unverified')
     assert.equal(latestAnswer(answer('2026-02-30').split('\n')).error, 'invalid-answer-heading')
+    assert.equal(latestAnswer((answer('9999-12-31') + '\n' + answer('2026-12-16')).split('\n')).error, 'invalid-answer-heading')
     fixtureGit(dir, ['update-ref', '-d', 'refs/remotes/origin/main'])
     check('unverified', 'origin/main からゲート導入日が取れない')
     console.log('PASS shared evidence: missing/fenced/comment/valid/same-day/partial/older/duplicate/no-plan/input-required/legacy/published/mirror/Qiita/path/date/history')
@@ -315,6 +316,18 @@ async function main() {
   const entry = agentsMd.split('\n').find(line => line.includes('check-article-author-intent.js'))
   for (const token of ['直した後の通読確認', '別の確認担当', '独立未検証']) assert.ok(entry.includes(token), 'AGENTS.md entry: ' + token)
   console.log('PASS post-edit readthrough requires an independent checker in the shared entry points (static)')
+  // Host smoke H11c (2026-12-17): a host could not run the checker and still made a notation-only edit.
+  assert.ok(strategy.includes('表記だけの直しでも本文は編集しない'), 'blocked/unverified forbids notation edits')
+  // Workflows cannot import a shared module, so the author-intent rule and stop predicate are copied into each one.
+  const intentBlock = file => {
+    const src = fs.readFileSync(path.join(ROOT, '.claude/workflows', file), 'utf8')
+    const start = src.indexOf('const AUTHOR_ANSWER_RULE')
+    assert.ok(start >= 0, file + ': AUTHOR_ANSWER_RULE')
+    return src.slice(start, src.indexOf('\n\n', src.indexOf('const canContinueWithIntent', start)))
+  }
+  const [first, ...rest] = workflows.map(([file]) => file)
+  for (const file of rest) assert.equal(intentBlock(file), intentBlock(first), file + ' author-intent block differs from ' + first)
+  console.log('PASS author-intent rule and stop predicate are identical across workflows (static)')
   testHostFixture()
   await testClaudeAdapter()
   console.log('PASS common evidence + Claude control-flow stubs; host semantic execution NOT implied')

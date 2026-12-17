@@ -14,7 +14,9 @@ function latestAnswer(lines) {
     if (/^###\s+初稿後の著者回答/.test(line)) {
       const match = line.match(/^### 初稿後の著者回答（(\d{4}-\d{2}-\d{2})）\s*$/)
       const date = match?.[1]
-      if (!date || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date) {
+      // A future date would win over every later real answer, so it is rejected (one day of slack for time zones).
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10)
+      if (!date || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date || date > tomorrow) {
         return { error: 'invalid-answer-heading' }
       }
       current = { date, answers: {}, invalid: false }
