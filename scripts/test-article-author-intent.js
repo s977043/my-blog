@@ -5,7 +5,7 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const { execFileSync } = require('node:child_process')
-const { inspect, latestAnswer } = require('./check-article-author-intent')
+const { inspect, latestAnswer, answerOnlyDiff } = require('./check-article-author-intent')
 const ROOT = path.resolve(__dirname, '..')
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
 const ARTICLE = 'articles/fixture-new.md'
@@ -50,6 +50,32 @@ function createFixture(root) {
   write(root, 'articles_note/published/fixture.md', '# 公開済み')
   write(root, 'article_seeds/cases.md', plan())
   return git
+}
+function testAnswerOnlyDiff() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'article-intent-diff-'))
+  try {
+    const git = createFixture(dir)
+    const seed = 'article_seeds/cases.md'
+    const base = [plan(), '', plan('note', 'PRONI-fixture'), '', plan('zenn', 'other')].join('\n')
+    write(dir, seed, base)
+    git(['add', seed])
+    git(['commit', '-qm', 'seed'])
+    const check = (content, article, status, reason) => {
+      write(dir, seed, content)
+      const out = answerOnlyDiff(dir, article)
+      assert.equal(out.status, status, JSON.stringify(out))
+      assert.equal(out.reason, reason, JSON.stringify(out))
+    }
+    const withAnswer = (target, extra = '') => base.replace(target, target + '\n\n' + answer() + extra)
+    const target = plan()
+    check(base, ARTICLE, 'ok', 'no-seed-change')
+    check(withAnswer(target), ARTICLE, 'ok', 'answer-section-only')
+    check(withAnswer(target).replace('- central_claim: 観測と判断を分ける', '- central_claim: 書き換え'), ARTICLE, 'blocked', 'seed-lines-changed-or-removed')
+    check(withAnswer(target).replace('- Observed: 合成ケース1件', '- Observed: 合成ケース1件\n- Observed: 追加'), ARTICLE, 'blocked', 'seed-change-outside-answer-section')
+    check(base + '\n- 別Planの追記', ARTICLE, 'blocked', 'seed-change-outside-answer-section')
+    check(withAnswer(plan('note', 'PRONI-fixture')), 'articles_note/new/PRONI-fixture.md', 'blocked', 'proni-redaction-check-required')
+    console.log('PASS Seed staging: answer-section additions only, no Plan edits, PRONI held for redaction check')
+  } finally { fs.rmSync(dir, { recursive: true, force: true }) }
 }
 function testEvidence() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'article-intent-test-'))
@@ -329,6 +355,7 @@ async function main() {
   for (const file of rest) assert.equal(intentBlock(file), intentBlock(first), file + ' author-intent block differs from ' + first)
   console.log('PASS author-intent rule and stop predicate are identical across workflows (static)')
   testHostFixture()
+  testAnswerOnlyDiff()
   await testClaudeAdapter()
   console.log('PASS common evidence + Claude control-flow stubs; host semantic execution NOT implied')
 }

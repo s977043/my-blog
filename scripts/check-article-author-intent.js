@@ -2,6 +2,7 @@
 // Read-only evidence inspection; presence of a record is NOT human approval or semantic agreement.
 const fs = require('node:fs')
 const path = require('node:path')
+const { execFileSync } = require('node:child_process')
 const { collectTargets, indexPlans, missingFields, isFilled } = require('./check-article-plan')
 const FIELDS = ['価値', '伝えたいこと', 'ターゲット']
 const PATH = /^(articles|Qiita\/public|articles_note\/(?:new|drafts|published)|articles_izanami)\/([\w-]+)\.md$/
@@ -76,7 +77,50 @@ function inspect(root, article) {
   return result('candidate', 'semantic-plan-comparison-required', { ...evidence, answerDate: answer.date, answers: answer.answers })
 }
 
-if (require.main === module) {
+// Before a review command stages the Seed: unstaged changes may only add lines to the target Plan's
+// answer sections. PRONI answers can carry company information and need the redaction check first.
+function answerOnlyDiff(root, article) {
+  const result = (status, reason, extra = {}) => ({ article, status, reason, ...extra })
+  const match = typeof article === 'string' && article.match(PATH)
+  if (!match || !Object.hasOwn(CHANNEL, match[1])) return result('blocked', 'invalid-article-path')
+  const plans = indexPlans(root).get(CHANNEL[match[1]] + '/' + match[2]) || []
+  if (plans.length !== 1) return result('blocked', plans.length ? 'ambiguous-plan' : 'missing-plan')
+  const plan = plans[0]
+  const seedPath = plan.file
+  const diff = execFileSync('git',
+    ['diff', '--no-color', '--no-ext-diff', '-U0', '--', seedPath], { cwd: root, encoding: 'utf8' })
+  if (!diff) return result('ok', 'no-seed-change', { seedPath })
+  if (/^PRONI-/.test(match[2])) return result('blocked', 'proni-redaction-check-required', { seedPath })
+  const allowed = new Set()
+  const blank = new Set()
+  let inAnswer = false
+  plan.body.forEach((line, i) => {
+    const fileLine = plan.line + 1 + i
+    if (/^###\s+初稿後の著者回答/.test(line)) inAnswer = true
+    else if (/^#{1,3}\s/.test(line)) inAnswer = false
+    if (inAnswer) allowed.add(fileLine)
+    if (!line.trim()) blank.add(fileLine)
+  })
+  const added = fs.readFileSync(path.join(root, seedPath), 'utf8').split('\n')
+  for (const hunk of diff.matchAll(/^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/gm)) {
+    const removed = hunk[1] === undefined ? 1 : Number(hunk[1])
+    if (removed) return result('blocked', 'seed-lines-changed-or-removed', { seedPath })
+    const start = Number(hunk[2])
+    const count = hunk[3] === undefined ? 1 : Number(hunk[3])
+    for (let n = start; n < start + count; n++) {
+      if (!allowed.has(n) && !(blank.has(n) && !added[n - 1].trim())) {
+        return result('blocked', 'seed-change-outside-answer-section', { seedPath, line: n })
+      }
+    }
+  }
+  return result('ok', 'answer-section-only', { seedPath })
+}
+
+if (require.main === module && process.argv[2] === '--answer-diff') {
+  const evidence = answerOnlyDiff(path.resolve(__dirname, '..'), process.argv[3])
+  console.log(JSON.stringify(evidence))
+  if (evidence.status !== 'ok') process.exitCode = 1
+} else if (require.main === module) {
   try {
     const evidence = inspect(path.resolve(__dirname, '..'), process.argv[2])
     console.log(JSON.stringify(evidence))
@@ -86,4 +130,4 @@ if (require.main === module) {
     process.exitCode = 1
   }
 }
-module.exports = { inspect, latestAnswer }
+module.exports = { inspect, latestAnswer, answerOnlyDiff }
