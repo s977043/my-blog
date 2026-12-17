@@ -41,6 +41,12 @@ description: 会社公式（PRONI）note 記事（articles_note/new/PRONI-*.md�
 
 ## 工程
 
+### 着手前: 初稿後の著者確認（3問）
+
+- 段 1 より前に `node scripts/check-article-author-intent.js <article-path>` を実行し、`docs/content-channel-strategy.md`「ホスト共通の実行契約」に従う。確認待ち・判定不能なら改稿前で止まる
+- 回答を Seed に記録するときは、上の「公開リポジトリに残さないもの」に従い、commit 前に社内情報を伏せる
+- 回答は段 4 の図の要否と段 7 の全体再レビューで比較基準にする
+
 ### 1. 原稿と Google ドキュメントの一致確認
 
 - 入力: 原稿、Doc ID
@@ -121,6 +127,7 @@ description: 会社公式（PRONI）note 記事（articles_note/new/PRONI-*.md�
    - テーマに応じた専門視点（例: アジャイル・スクラムの記事なら `growth-core:growth-agile-coach` と `growth-core:growth-scrum-master`）
 2. 統合表にまとめる（下記の書式）。**必須は誤りに近いものだけ**にし、どちらでもよい改善は任意へ回す
 3. 必須を反映（段 6 の3面反映を使う）→ 構成チェック・ペルソナ感想・前回と別の視点の Codex / Antigravity で再確認
+4. 最後に記事を通読し、山場が伝わるか、直す前より伝えたいこと・価値が薄れていないか、冒頭とまとめを著者回答と照らして確認し、結果を著者に伝える（`docs/content-channel-strategy.md` の「直した後の通読確認」）。直すなら段 6 の3面反映を使う。段 6 で文言を直したときも同じ確認をする
 
 #### レビュー統合表の書式
 

@@ -37,6 +37,8 @@ Zenn / Qiita / note / izanami の4プラットフォームで公開する記事�
 
 記事の企画・初稿・主題レビューでは、`docs/author-thinking-compass.md` を**著者意図を理解する補助資料**として参照する。主張を調査の都合で変えないための参照であり、記事ごとのArticle Plan、本人の明示的な判断、一次情報、既存の権限・公開制約を上書きしない。
 
+初稿ができたら、レビューや改稿に進む前に著者へ3問（価値・伝えたいこと・ターゲット）を案を添えて確認する。手順と記録先は [初稿後の著者確認](docs/content-channel-strategy.md#初稿後の著者確認3問) を正とする。Claude Code / Codex とも同節のホスト共通の実行契約を使い、編集前に `node scripts/check-article-author-intent.js <article-path>` を実行する。Codex の入口は `.agents/skills/article-author-intent/SKILL.md`。
+
 新規記事は初稿作成前に対応するSeedへ `Draft Article Plan`（仮のArticle Plan）を残す。ブランチ作成は先に行ってよい。記事・レビュー成果物のPR作成時にWhy・What・一次情報・書かない範囲を確認する。通過条件と「新規記事」の範囲は `docs/article-lifecycle-contract.md` の「4. Article Planの記録・PR作成ゲート」を参照する。
 
 ### 題材と媒体の対応（正本）

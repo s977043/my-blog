@@ -65,6 +65,8 @@ mkdir -p reviews/note/$STATE
 
 ### 4. `note-article-reviewer` に委譲
 
+委譲前に `node scripts/check-article-author-intent.js "articles_note/$1.md"` を実行し、`docs/content-channel-strategy.md`「ホスト共通の実行契約」に従う。確認待ち・判定不能では主題レビューの委譲を止め、著者の確認後に再判定する。
+
 - `articles_note/$1.md` を読み、記事タイプを判定する
 - `articles_note/guides/note-structure-best-practices.md` を必ず読む
 - `articles_note/checklists/note-article-quality-checklist.md` を参照する
@@ -74,7 +76,7 @@ mkdir -p reviews/note/$STATE
 - 内容・事実レビューのあと、新しい論点を追加せず「重複 / 用語密度 / 見出し / Loop / 終盤」を削るPassを行う
 - 3ペルソナ（noteディレクター / note編集者 / 想定読者）でレビューする
 - `reviews/note/$1.md` を生成する
-- 初稿レビューでは `Draft Article Plan` を基準に主張のずれと不足情報を確認する
+- 初稿レビューでは `Draft Article Plan` を基準に主張のずれと不足情報を確認する。「初稿後の著者回答」があれば、正本の比較基準の優先順に従う
 - JTFスタイル違反は同種を統合する
 - 固定テンプレートとして構成を強制しない
 - 問題がなければ指摘0件を許容する
@@ -89,7 +91,7 @@ mkdir -p reviews/note/$STATE
 
 新規記事では、コミット前に同節の作成ゲートを確認する。不足があればコミットもPR作成もせず、不足項目と `SEED_PATH` を報告する。
 
-Bash の呼び出し間でシェル変数は残らないため、`SLUG`・`SEED_PATH` はこのブロックで再計算する。対象Planがベースブランチにない場合は、このコミットへ該当Seedも含める。Planが未追跡・未コミットのままならPRゲートを通過したとみなさない。対象外のときは `# 新規記事のみ` の4行を実行しない。
+Bash の呼び出し間でシェル変数は残らないため、`SLUG`・`SEED_PATH` はこのブロックで再計算する。対象Planがベースブランチにない場合は、このコミットへ該当Seedも含める。Planがベースブランチにあっても、初稿後の著者回答を追記したSeedは含める。Planが未追跡・未コミットのままならPRゲートを通過したとみなさない。対象外のときは `# 新規記事のみ` の5行を実行しない。
 
 ```bash
 SLUG=$(basename $1)
@@ -98,6 +100,7 @@ SEED_PATH=$(git grep --untracked -lE "^## (Draft|Approved) Article Plan: note/$S
 : "${SEED_PATH:?Plan未検出: note/$SLUG}"
 [ "$(printf '%s\n' "$SEED_PATH" | wc -l)" -eq 1 ] || { echo "Plan候補が複数: $SEED_PATH"; exit 1; }
 git grep -qE "^## (Draft|Approved) Article Plan: note/$SLUG$" origin/main -- "$SEED_PATH" || git add "$SEED_PATH"
+git diff --quiet -- "$SEED_PATH" || git add "$SEED_PATH"   # 初稿後の著者回答を追記した場合
 
 git add reviews/note/$1.md
 git commit -m "docs(reviews): add 3-persona note review for $1"
