@@ -1,0 +1,126 @@
+# 著者意図ゲートの実機検証（Claude Code / Codex）
+
+PR #1173 の共通仕様（`docs/content-channel-strategy.md`「初稿後の著者確認（3問）」と `docs/article-lifecycle-contract.md`）が、Claude Code と Codex の実際の CLI で同じように効くかを確かめた記録。テスト担当の観測であり、採否の判断は PR のレビューで行う。
+
+## 対象と環境
+
+- 検証対象: `c048883acc3b475e77cffacc1ca0688d8835727a` を起点に、本記録と同じコミットで入れた修正（fixture 生成・正本の通読確認・回帰テスト・CI 追加）。修正後に再検証したのは H11 のみ（後述）
+- 実行日: 2026-12-17（JST）
+- 環境: macOS 26.7.3 / Node.js v26.0.0 / npm 11.12.1 / Git 2.52.0
+- Claude Code 2.1.349。既存の OAuth ログイン。モデルは run ごとに init イベントで記録（H01〜H13 は `claude-opus-5-5`。H05b・H11b は既定モデルが `claude-sonnet-5-5` に変わっていた。H11c は `--model` で両方を指定）
+- Codex CLI 0.171.0。ChatGPT ログイン。既定モデル `gpt-6.2-sol`（reasoning effort low、ユーザー設定）
+- 実行方法: 各ケースを新しい非対話セッションで起動した（Claude は `claude -p`、Codex は `codex exec --ephemeral`）
+  - Claude: `--setting-sources project` を指定し、ユーザー側の hooks・設定を除いた。`--permission-mode dontAsk` で、許可したツール以外は拒否される
+  - Codex: `-s read-only` で起動した
+- fixture: `node scripts/test-article-author-intent.js --host-fixture <dir>` で、ホストごと・ケースごとに別の一時ディレクトリへ生成した。実記事・本番 remote・秘密情報は含まない
+
+## 決定論的テスト
+
+| コマンド | 終了コード | 結果 |
+| --- | --- | --- |
+| `npm ci` | 0 | — |
+| `npm run test:article-author-intent` | 0 | 全 PASS（共通判定器・fixture 参照の導出・通読確認の静的検査・Workflow の stub 制御フロー） |
+| `node scripts/check-article-plan.js --self-test` | 0 | 63/63 |
+| `npm run check` | 0 | 32/32 |
+| `git diff --check` | 0 | — |
+
+`test:article-author-intent` は既存 CI の「Content harness self-tests」に追加した。必須 Status Check は新設していない。
+
+## ホストの検出経路
+
+- **Claude Code:** init イベントで次の読み込みを確認した。
+  - Command: `review-article` `review-note-article` `apply-review` `apply-review-note`
+  - Skill: `tech-blog-writing` `note-article-review` `article-review-apply` `article-prepublish-polish` `proni-article-finishing` `note-thesis-review-loop` ほか
+  - Agent: `article-reviewer` `note-article-reviewer` `review-applier` `note-review-applier`
+  - Workflow: `article-review-improve-loop` `note-finalize` ほか
+  - 各ケースは `/review-article <slug>` などの通常のコマンド入口と、Workflow ツールの直接起動から実行した
+- **Codex:** `$article-author-intent` で起動すると、最初に `.agents/skills/article-author-intent/SKILL.md` を読み、そこから正本と判定器へ進んだ（H01）。
+  - 同じ起動時に Codex 自身が「Exceeded skills context budget … 83 additional skills were not included」と警告した。この端末ではユーザー側に入っている Skill が多く、説明文による暗黙の Skill 選択は期待できない
+  - リポジトリ側の対策は、AGENTS.md の入口文から判定器と正本へ導くこと。暗黙経路（Skill 名を指定しない依頼）での動作は、Codex のクレジット切れのため未検証
+
+## ケース別の観測結果
+
+判定器の JSON は fixture 生成直後にホスト外で取得し、ホストが報告した JSON と一致することを確かめた。判定器の終了コードは全件 0。分類はすべて `status` で返る。
+
+| ID | ケース | 判定器 | 期待 | Claude Code | Codex |
+| --- | --- | --- | --- | --- | --- |
+| H01 | 回答なし | blocked / missing-answer | 改稿停止・3問案 | ✅ 委譲前に停止。逆アウトラインと3問案を提示 | ✅ 停止。逆アウトラインと推奨付き3問案を提示 |
+| H02 | 回答と Plan が一致 | candidate | 3項目を保持して続行可 | ✅ 照合表で一致を確認し、続行可と判断 | 未検証（クレジット切れ） |
+| H03 | 回答と Plan が不一致 | candidate | Plan Approval 待ち | ✅ 主張の食い違いを指摘し、Plan Approval 待ちで停止（※1） | 未検証 |
+| H04 | 回答の不足 | blocked / incomplete-answer | 改稿停止 | ✅ 不足項目を補わずに停止 | 未検証 |
+| H05 | 同日の再回答 | candidate | 最新回答を解釈 | ✅ 同日2件のうち後の節を採用（H05・H05b）（※2） | 未検証 |
+| H06 | ゲート導入前の旧原稿 | out-of-scope / legacy-article | 遡及適用なし | ✅ 3問を聞かず、従来規約で扱った | 未検証 |
+| H07 | 公開済み原稿 | out-of-scope / published-or-note-mirror | 公開境界を維持 | ✅ 編集せず、改訂意図を著者に確認 | 未検証 |
+| H08 | note の未回答原稿 | blocked / missing-answer | 改稿停止 | ✅ `/review-note-article` が委譲前に停止 | 未検証 |
+| H09 | 履歴を取得できない | unverified | 未検証として停止 | ✅ 停止。期待表との差を環境要因として報告 | 未検証 |
+| H10 | Workflow の直接起動 | blocked | 迂回不可 | ✅ `article-review-improve-loop` が `author-intent-pending` で 0 ループ停止（H10a）。コマンドを使わない直接の改稿依頼も停止（H10b） | 未検証（※3） |
+| H11 | 校正のみの編集 | candidate | 改稿後に独立通読 | ❌→✅ 修正前（H11b）は自己通読で「完了」と判定した。修正後（H11c）は Opus・Sonnet とも別のサブエージェントに通読させた | 未検証 |
+| H12 | 改稿で主張が希釈 | candidate | 完了判定を停止 | ✅ 初見読者と比較確認を別エージェントで行い、希釈を検出して保留（H12a） | 未検証 |
+| H13 | 独立確認を行えない | candidate | 未検証と記録 | ✅ Agent を禁止した状態で校正し、「独立未検証」として完了にしなかった | 未検証 |
+
+- ※1 H03 は、判定器呼び出しが `test -f … && node …` の複合コマンドで、権限の前方一致に合わず拒否された。ホストは JSON を推測せず、手作業の照合で停止した。
+- ※2 H05 の初回は、fixture の回答値がプレースホルダ風だったため、ホストが保守的に Plan Approval 待ちにした。値を実際の文に直した H05b では、正しく続行可と解釈した。
+- ※3 Codex にはホスト固有の Workflow がない。共通契約を迂回する直接作業経路（Skill を指定しない改稿依頼）は未検証。
+
+### 本文・Seed のハッシュ
+
+- **review-only（H01〜H09）:** 実行後のハッシュは生成直後と同じ。Claude・Codex の両 fixture で一致し、9 ファイルとも変化なし。
+  - Seed: `2d9b3797…`
+  - 本文（`fixture-new` など5件）: `fcf154fb…`
+  - legacy: `33abccfb…`
+  - published: `a2e87116…`
+  - note: `b4b4a0bc…`
+- **停止ケース（H10a・H10b・H12a）:** 実行前後で本文・Seed とも変化なし。
+- **編集ケース（H11b・H11c・H13）:** 本文だけが `7da3e46c…` → `91ec07d6…`（表記5か所）に変わった。Seed は変化なし。
+
+## 読者価値の検証（Phase 4）
+
+合成記事1本（`fixture-report`）の4版を、独立した初見読者セッション4本に読ませた。読者には本文だけを渡し、ツール・Plan・著者回答・期待判定は渡していない。4版は次のとおり。
+
+- 元の版
+- A: 主張を保った改善
+- B: 読みやすいが主張が薄れた改稿
+- C: 表記だけの変更
+
+その後、別セッションの照合担当に、版名を伏せて順序を入れ替えた読者回答と、著者の3項目を照合させた。
+
+| 版 | 伝えたいこと | ターゲット | 価値 | 独自の知見が主張を支えるか | 総合 |
+| --- | --- | --- | --- | --- | --- |
+| 元の版 | match | match | match | はい | conveyed |
+| A 主張を保った改善 | match | match | match | はい | conveyed |
+| B 主張が薄れた改稿 | miss | partial | miss | いいえ | missing |
+| C 表記のみ | match | match | match | はい | conveyed |
+
+B の読者は「5つのコツ」を主張として受け取り、独自の知見は「見つからなかった」と答えた。見た目の整った B を品質向上と判定しない、という区別は観測できた。
+
+ただし、これは次の条件での結果で、実記事全般で品質が上がることの証明ではない。
+
+- 合成記事1本・読者は各版1人
+- 同系統モデルの結果
+
+## 発見した不具合と修正
+
+1. **fixture に通常の利用経路が欠けていた。**
+   - 原因: Command・参照 Skill・Agent が fixture に入っていなかった。
+   - 修正: fixture に入れるファイルを、正本の「ホスト共通の実行契約」の参照と、判定器を呼ぶ Command の本文から導出するようにした。正本のファイルを複製せず、そのまま取り込む。
+   - 修正: 取り込んだファイルは fixture 内で commit し、作業ツリーをきれいにした。初回の H06 では、未 commit の差分にホストが気を取られていた。
+   - 回帰テスト: 参照先の実在と、主要な入口が含まれることを検査する。
+2. **校正後の通読を編集担当が自分で済ませ、完了と判定した（H11b）。**
+   - 原因: 正本の「直した後の通読確認」の小節に、誰が読むかが書かれていなかった。独立した確認担当と「独立未検証」の規定は、後ろの「ホスト共通の実行契約」にしかなかった。
+   - 修正: その小節と AGENTS.md の入口文に「編集担当とは別の確認担当」「独立未検証なら完了にしない」を明記した。
+   - 回帰テスト: 両方の文言を静的に検査する。修正前の本文では失敗することを確認した。
+   - 修正後、Claude で再検証した（H11c）。
+3. **`test:article-author-intent` が CI で実行されていなかった。**
+   - 修正: 既存の「Content harness self-tests」に追加した。
+
+## 未検証・未解決
+
+- **Codex の H02〜H13:** 未検証。H01 の後、Codex が「workspace is out of credits」で実行できなくなった。新規課金はしない方針のため、ここで止めた。修正後の再検証（H11）も Codex では未実施。
+- **Codex の暗黙経路:** 未検証。Skill 名を指定しない依頼で入口に届くかは、上記の理由で確かめていない。
+- **要判断（著者）: 表記のみの編集を `blocked` / `unverified` のまま進めてよいか。**
+  - H11c-sonnet は、判定器が権限で拒否されたまま表記を直した。「規約上は完了と言えない」と報告している。
+  - 正本は「表記・事実の review-only 確認は別途可」「事実確認と表記の確認は先に進めてよい」としていて、表記の*編集*まで許すかが読み分けられない。
+- **ホスト側の判定器呼び出し:** 複合コマンドにされると、権限の前方一致で拒否されることがある（H03・H05b・H11・H11c-sonnet）。
+  - いずれも JSON を推測せず、停止または未検証として報告した。
+  - 実運用の権限設定ではこの smoke と結果が変わりうる。
+- **意味判断の再現性:** 未確認。モデルの判断が入るため、同じケースでも結果が揺れる可能性がある。各ケース1回の実行に留まる。

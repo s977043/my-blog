@@ -304,8 +304,17 @@ async function main() {
   for (const token of ['docs/content-channel-strategy.md', 'docs/article-lifecycle-contract.md', 'scripts/check-article-author-intent.js']) {
     assert.ok(skill.includes(token), token)
   }
-  assert.ok(fs.readFileSync(path.join(ROOT, 'AGENTS.md'), 'utf8').includes('.agents/skills/article-author-intent/SKILL.md'))
+  const agentsMd = fs.readFileSync(path.join(ROOT, 'AGENTS.md'), 'utf8')
+  assert.ok(agentsMd.includes('.agents/skills/article-author-intent/SKILL.md'))
   console.log('PASS Codex repository entry references (static, not host discovery)')
+  // Host smoke H11 (2026-12-17): a proofread-only edit was self-reread and declared complete, because the
+  // readthrough subsection did not say who reads. Both hosts reach it through AGENTS.md and that subsection.
+  const strategy = fs.readFileSync(path.join(ROOT, 'docs/content-channel-strategy.md'), 'utf8')
+  const readthrough = strategy.slice(strategy.indexOf('**直した後の通読確認**'), strategy.indexOf('**ホスト共通の実行契約'))
+  for (const token of ['編集担当とは別の確認担当', '独立未検証', '完了としない']) assert.ok(readthrough.includes(token), 'readthrough: ' + token)
+  const entry = agentsMd.split('\n').find(line => line.includes('check-article-author-intent.js'))
+  for (const token of ['直した後の通読確認', '別の確認担当', '独立未検証']) assert.ok(entry.includes(token), 'AGENTS.md entry: ' + token)
+  console.log('PASS post-edit readthrough requires an independent checker in the shared entry points (static)')
   testHostFixture()
   await testClaudeAdapter()
   console.log('PASS common evidence + Claude control-flow stubs; host semantic execution NOT implied')
