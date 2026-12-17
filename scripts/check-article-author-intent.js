@@ -77,8 +77,9 @@ function inspect(root, article) {
   return result('candidate', 'semantic-plan-comparison-required', { ...evidence, answerDate: answer.date, answers: answer.answers })
 }
 
-// Before a review command stages the Seed: unstaged changes may only add lines to the target Plan's
-// answer sections. PRONI answers can carry company information and need the redaction check first.
+// Before a review command stages the Seed: changes since HEAD (staged or not) may only add lines to the
+// target Plan's answer sections. PRONI answers can carry company information and need the redaction check first.
+// A Plan that is not in HEAD yet is new; the command stages its Seed through the new-Plan path instead.
 function answerOnlyDiff(root, article) {
   const result = (status, reason, extra = {}) => ({ article, status, reason, ...extra })
   const match = typeof article === 'string' && article.match(PATH)
@@ -87,8 +88,12 @@ function answerOnlyDiff(root, article) {
   if (plans.length !== 1) return result('blocked', plans.length ? 'ambiguous-plan' : 'missing-plan')
   const plan = plans[0]
   const seedPath = plan.file
-  const diff = execFileSync('git',
-    ['diff', '--no-color', '--no-ext-diff', '-U0', '--', seedPath], { cwd: root, encoding: 'utf8' })
+  const git = args => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+  const heading = fs.readFileSync(path.join(root, seedPath), 'utf8').split('\n')[plan.line - 1]
+  const inHead = git(['ls-tree', '--name-only', 'HEAD', '--', seedPath]).trim() === seedPath
+  const committed = inHead ? git(['show', 'HEAD:' + seedPath]) : ''
+  if (!committed.split('\n').includes(heading)) return result('ok', 'plan-not-in-head', { seedPath })
+  const diff = git(['diff', '--no-color', '--no-ext-diff', '-U0', 'HEAD', '--', seedPath])
   if (!diff) return result('ok', 'no-seed-change', { seedPath })
   if (/^PRONI-/.test(match[2])) return result('blocked', 'proni-redaction-check-required', { seedPath })
   const allowed = new Set()
@@ -117,7 +122,12 @@ function answerOnlyDiff(root, article) {
 }
 
 if (require.main === module && process.argv[2] === '--answer-diff') {
-  const evidence = answerOnlyDiff(path.resolve(__dirname, '..'), process.argv[3])
+  let evidence
+  try {
+    evidence = answerOnlyDiff(path.resolve(__dirname, '..'), process.argv[3])
+  } catch (error) {
+    evidence = { article: process.argv[3], status: 'blocked', reason: error.message }
+  }
   console.log(JSON.stringify(evidence))
   if (evidence.status !== 'ok') process.exitCode = 1
 } else if (require.main === module) {

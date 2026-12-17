@@ -73,6 +73,11 @@ function testAnswerOnlyDiff() {
     check(withAnswer(target).replace('- central_claim: 観測と判断を分ける', '- central_claim: 書き換え'), ARTICLE, 'blocked', 'seed-lines-changed-or-removed')
     check(withAnswer(target).replace('- Observed: 合成ケース1件', '- Observed: 合成ケース1件\n- Observed: 追加'), ARTICLE, 'blocked', 'seed-change-outside-answer-section')
     check(base + '\n- 別Planの追記', ARTICLE, 'blocked', 'seed-change-outside-answer-section')
+    write(dir, seed, withAnswer(target).replace('- central_claim: 観測と判断を分ける', '- central_claim: 先に stage した書き換え'))
+    git(['add', seed])
+    assert.equal(answerOnlyDiff(dir, ARTICLE).reason, 'seed-lines-changed-or-removed', 'staged rewrite')
+    git(['reset', '-q', '--', seed])
+    check(base + '\n\n' + plan('zenn', 'fixture-fresh'), 'articles/fixture-fresh.md', 'ok', 'plan-not-in-head')
     check(withAnswer(plan('note', 'PRONI-fixture')), 'articles_note/new/PRONI-fixture.md', 'blocked', 'proni-redaction-check-required')
     console.log('PASS Seed staging: answer-section additions only, no Plan edits, PRONI held for redaction check')
   } finally { fs.rmSync(dir, { recursive: true, force: true }) }

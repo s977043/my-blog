@@ -91,7 +91,7 @@ mkdir -p reviews/note/$STATE
 
 新規記事では、コミット前に同節の作成ゲートを確認する。不足があればコミットもPR作成もせず、不足項目と `SEED_PATH` を報告する。
 
-Bash の呼び出し間でシェル変数は残らないため、`SLUG`・`SEED_PATH` はこのブロックで再計算する。対象Planがベースブランチにない場合は、このコミットへ該当Seedも含める。Planがベースブランチにあっても、初稿後の著者回答を追記したSeedは含める。ただし含めるのは回答の節への追記だけで、Plan本体の書き換えや別Planの変更があれば止めて報告する。`PRONI-` の記事は、伏せ字の確認（`proni-official-precheck`）を済ませてから著者が stage する。Planが未追跡・未コミットのままならPRゲートを通過したとみなさない。対象外のときは `# 新規記事のみ` の5行を実行しない。
+Bash の呼び出し間でシェル変数は残らないため、`SLUG`・`SEED_PATH` はこのブロックで再計算する。対象Planがベースブランチにない場合は、このコミットへ該当Seedも含める。Planがベースブランチにあっても、初稿後の著者回答を追記したSeedは含める。ただし含めるのは回答の節への追記だけで、Plan本体の書き換えや別Planの変更があれば止めて報告する。`PRONI-` の記事は、伏せ字の確認（`proni-official-precheck`）を済ませてから著者が stage する。Planが未追跡・未コミットのままならPRゲートを通過したとみなさない。対象外のときは、`# 新規記事のみ` の行から次の空行までを実行しない。
 
 ```bash
 SLUG=$(basename $1)
@@ -101,7 +101,7 @@ SEED_PATH=$(git grep --untracked -lE "^## (Draft|Approved) Article Plan: note/$S
 [ "$(printf '%s\n' "$SEED_PATH" | wc -l)" -eq 1 ] || { echo "Plan候補が複数: $SEED_PATH"; exit 1; }
 git grep -qE "^## (Draft|Approved) Article Plan: note/$SLUG$" origin/main -- "$SEED_PATH" || git add "$SEED_PATH"
 # 初稿後の著者回答を追記した場合。回答の節への追記以外の差分や PRONI- の記事なら止める
-git diff --quiet -- "$SEED_PATH" || { node scripts/check-article-author-intent.js --answer-diff "articles_note/$1.md" && git add "$SEED_PATH"; } || exit 1
+git diff --quiet HEAD -- "$SEED_PATH" || { node scripts/check-article-author-intent.js --answer-diff "articles_note/$1.md" && git add "$SEED_PATH"; } || exit 1
 
 git add reviews/note/$1.md
 git commit -m "docs(reviews): add 3-persona note review for $1"
