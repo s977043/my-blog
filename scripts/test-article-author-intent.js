@@ -5,7 +5,7 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const { execFileSync } = require('node:child_process')
-const { inspect, latestAnswer } = require('./check-article-author-intent')
+const { inspect, latestAnswer, answerOnlyDiff } = require('./check-article-author-intent')
 const ROOT = path.resolve(__dirname, '..')
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
 const ARTICLE = 'articles/fixture-new.md'
@@ -51,6 +51,37 @@ function createFixture(root) {
   write(root, 'article_seeds/cases.md', plan())
   return git
 }
+function testAnswerOnlyDiff() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'article-intent-diff-'))
+  try {
+    const git = createFixture(dir)
+    const seed = 'article_seeds/cases.md'
+    const base = [plan(), '', plan('note', 'PRONI-fixture'), '', plan('zenn', 'other')].join('\n')
+    write(dir, seed, base)
+    git(['add', seed])
+    git(['commit', '-qm', 'seed'])
+    const check = (content, article, status, reason) => {
+      write(dir, seed, content)
+      const out = answerOnlyDiff(dir, article)
+      assert.equal(out.status, status, JSON.stringify(out))
+      assert.equal(out.reason, reason, JSON.stringify(out))
+    }
+    const withAnswer = (target, extra = '') => base.replace(target, target + '\n\n' + answer() + extra)
+    const target = plan()
+    check(base, ARTICLE, 'ok', 'no-seed-change')
+    check(withAnswer(target), ARTICLE, 'ok', 'answer-section-only')
+    check(withAnswer(target).replace('- central_claim: 観測と判断を分ける', '- central_claim: 書き換え'), ARTICLE, 'blocked', 'seed-lines-changed-or-removed')
+    check(withAnswer(target).replace('- Observed: 合成ケース1件', '- Observed: 合成ケース1件\n- Observed: 追加'), ARTICLE, 'blocked', 'seed-change-outside-answer-section')
+    check(base + '\n- 別Planの追記', ARTICLE, 'blocked', 'seed-change-outside-answer-section')
+    write(dir, seed, withAnswer(target).replace('- central_claim: 観測と判断を分ける', '- central_claim: 先に stage した書き換え'))
+    git(['add', seed])
+    assert.equal(answerOnlyDiff(dir, ARTICLE).reason, 'seed-lines-changed-or-removed', 'staged rewrite')
+    git(['reset', '-q', '--', seed])
+    check(base + '\n\n' + plan('zenn', 'fixture-fresh'), 'articles/fixture-fresh.md', 'ok', 'plan-not-in-head')
+    check(withAnswer(plan('note', 'PRONI-fixture')), 'articles_note/new/PRONI-fixture.md', 'blocked', 'proni-redaction-check-required')
+    console.log('PASS Seed staging: answer-section additions only, no Plan edits, PRONI held for redaction check')
+  } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+}
 function testEvidence() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'article-intent-test-'))
   try {
@@ -81,13 +112,30 @@ function testEvidence() {
     check('blocked', 'missing-plan')
     write(dir, seed, plan() + '\n' + answer() + '\n<!-- AUTHOR_INPUT_REQUIRED: 事実を確認 -->')
     check('blocked', 'plan-incomplete-or-author-input-required')
+    write(dir, seed, plan().replace('- central_claim: 観測と判断を分ける\n', '') + '\n' + answer())
+    check('blocked', 'plan-incomplete-or-author-input-required')
+    write(dir, seed, plan() + '\n' + answer('2026-12-16', '未確認'))
+    check('blocked', 'incomplete-answer')
+    write(dir, seed, plan() + '\n' + answer() + '\n- 価値: 重複')
+    check('blocked', 'incomplete-answer')
+    write(dir, seed, plan() + '\n### 初稿後の著者回答（2026-12-16）\n### 別の節\n- 価値: a\n- 伝えたいこと: b\n- ターゲット: c')
+    check('blocked', 'incomplete-answer')
     write(dir, seed, plan() + '\n' + answer())
+    write(dir, 'Qiita/public/fixture-posted.md', '---\nid: 0123abcd\nignorePublish: false\n---\n# 投稿済み')
+    assert.equal(inspect(dir, 'Qiita/public/fixture-posted.md').reason, 'published-or-note-mirror')
+    write(dir, 'articles/README.md', '# README')
+    assert.equal(inspect(dir, 'articles/README.md').reason, 'invalid-article-path')
+    fs.symlinkSync(path.join(dir, ARTICLE), path.join(dir, 'articles/fixture-link.md'))
+    assert.equal(inspect(dir, 'articles/fixture-link.md').reason, 'not-a-regular-repository-file')
+    // On a case-insensitive file system the other casing opens the same draft; it must not read as legacy.
+    assert.equal(inspect(dir, 'articles/Fixture-new.md').status, 'unverified')
     assert.equal(inspect(dir, 'articles/fixture-legacy.md').status, 'out-of-scope')
     assert.equal(inspect(dir, 'articles/fixture-published.md').status, 'out-of-scope')
     assert.equal(inspect(dir, 'articles_note/published/fixture.md').status, 'out-of-scope')
     assert.equal(inspect(dir, 'Qiita/public/fixture.md').reason, 'missing-plan')
     assert.equal(inspect(dir, '../private.md').status, 'unverified')
     assert.equal(latestAnswer(answer('2026-02-30').split('\n')).error, 'invalid-answer-heading')
+    assert.equal(latestAnswer((answer('9999-12-31') + '\n' + answer('2026-12-16')).split('\n')).error, 'invalid-answer-heading')
     fixtureGit(dir, ['update-ref', '-d', 'refs/remotes/origin/main'])
     check('unverified', 'origin/main からゲート導入日が取れない')
     console.log('PASS shared evidence: missing/fenced/comment/valid/same-day/partial/older/duplicate/no-plan/input-required/legacy/published/mirror/Qiita/path/date/history')
@@ -114,6 +162,8 @@ async function testClaudeAdapter() {
     for (const [status, decision, allow] of [
       ['blocked', 'wait', false], ['unverified', 'wait', false], ['candidate', 'wait', false],
       ['blocked', 'confirmed', false], ['candidate', 'confirmed', true], ['out-of-scope', 'out-of-scope', true],
+      ['blocked', 'out-of-scope', false], ['unverified', 'out-of-scope', false], ['candidate', 'out-of-scope', false],
+      ['out-of-scope', 'wait', false], ['out-of-scope', 'confirmed', false],
     ]) {
       const reached = []
       const sentinel = new Error('allowed next phase')
@@ -304,9 +354,31 @@ async function main() {
   for (const token of ['docs/content-channel-strategy.md', 'docs/article-lifecycle-contract.md', 'scripts/check-article-author-intent.js']) {
     assert.ok(skill.includes(token), token)
   }
-  assert.ok(fs.readFileSync(path.join(ROOT, 'AGENTS.md'), 'utf8').includes('.agents/skills/article-author-intent/SKILL.md'))
+  const agentsMd = fs.readFileSync(path.join(ROOT, 'AGENTS.md'), 'utf8')
+  assert.ok(agentsMd.includes('.agents/skills/article-author-intent/SKILL.md'))
   console.log('PASS Codex repository entry references (static, not host discovery)')
+  // Host smoke H11 (2026-12-17): a proofread-only edit was self-reread and declared complete, because the
+  // readthrough subsection did not say who reads. Both hosts reach it through AGENTS.md and that subsection.
+  const strategy = fs.readFileSync(path.join(ROOT, 'docs/content-channel-strategy.md'), 'utf8')
+  const readthrough = strategy.slice(strategy.indexOf('**直した後の通読確認**'), strategy.indexOf('**ホスト共通の実行契約'))
+  for (const token of ['編集担当とは別の確認担当', '独立未検証', '完了としない']) assert.ok(readthrough.includes(token), 'readthrough: ' + token)
+  const entry = agentsMd.split('\n').find(line => line.includes('check-article-author-intent.js'))
+  for (const token of ['直した後の通読確認', '別の確認担当', '独立未検証']) assert.ok(entry.includes(token), 'AGENTS.md entry: ' + token)
+  console.log('PASS post-edit readthrough requires an independent checker in the shared entry points (static)')
+  // Host smoke H11c (2026-12-17): a host could not run the checker and still made a notation-only edit.
+  assert.ok(strategy.includes('表記だけの直しでも本文は編集しない'), 'blocked/unverified forbids notation edits')
+  // Workflows cannot import a shared module, so the author-intent rule and stop predicate are copied into each one.
+  const intentBlock = file => {
+    const src = fs.readFileSync(path.join(ROOT, '.claude/workflows', file), 'utf8')
+    const start = src.indexOf('const AUTHOR_ANSWER_RULE')
+    assert.ok(start >= 0, file + ': AUTHOR_ANSWER_RULE')
+    return src.slice(start, src.indexOf('\n\n', src.indexOf('const canContinueWithIntent', start)))
+  }
+  const [first, ...rest] = workflows.map(([file]) => file)
+  for (const file of rest) assert.equal(intentBlock(file), intentBlock(first), file + ' author-intent block differs from ' + first)
+  console.log('PASS author-intent rule and stop predicate are identical across workflows (static)')
   testHostFixture()
+  testAnswerOnlyDiff()
   await testClaudeAdapter()
   console.log('PASS common evidence + Claude control-flow stubs; host semantic execution NOT implied')
 }
