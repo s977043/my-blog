@@ -12,7 +12,7 @@ source_url: https://github.com/s977043/my-blog/issues/1125
 source_ref: s977043/river-review#2952
 evidence_status: observed
 promoted_to:
-  - articles_note/new/qa-agent-verify-the-verifier.md
+  - articles_note/published/n5a56c958a7da.md
 article_type_candidates:
   - experience
   - analysis
