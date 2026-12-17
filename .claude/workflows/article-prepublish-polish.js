@@ -207,6 +207,7 @@ review-only（編集しない）。.claude/skills/article-visual-review/SKILL.md
   log(`Loop${i}/${LOOPS}: 指摘 ${findings.length} 件`)
 }
 
+let meaningChecked = false
 if (!claimBroken && !readthroughBlocked) {
   phase('Proofread')
   const lenses = [
@@ -228,6 +229,7 @@ if (!claimBroken && !readthroughBlocked) {
   const findings = collect(results, labels)
   if (findings.length) await edit('edit-proof', 'Proofread', findings)
   if (rounds.length && !claimBroken && !readthroughBlocked) {
+    meaningChecked = true
     const changed = await checkMeaning('meaning')
     if (changed.length) {
       await edit('edit-meaning', 'Proofread', changed)
@@ -235,6 +237,9 @@ if (!claimBroken && !readthroughBlocked) {
     }
   }
 }
+// 改稿を止めた場合も、本文を戻すかの判断材料として意味の差分は確認する（review-only）
+const meaningChanges = rounds.length && invariants.snapshot && !meaningChecked ? await checkMeaning('meaning-blocked') : []
+if (meaningChanges.length) unverified.push('meaning-changed')
 
 phase('Value')
 const values = claimBroken || readthroughBlocked ? [] : await parallel(PERSONAS.map((p, i) => () => agent(
@@ -274,13 +279,13 @@ review-only（編集しない）。価値ヒアリングの弱点を受けて、
 }
 
 const status = claimBroken ? 'CLAIM_BROKEN' : unverified.length ? 'UNVERIFIED' : 'COMPLETE'
-const summary = { article: ARTICLE, mode: MODE, status, loops: LOOPS, personas: PERSONAS, claimBroken, unverified, readthroughs, blindBefore, values: answered, comparison, actions }
+const summary = { article: ARTICLE, mode: MODE, status, loops: LOOPS, personas: PERSONAS, claimBroken, unverified, readthroughs, meaningChanges, blindBefore, values: answered, comparison, actions }
 
 phase('Record')
 const record = await agent(
   `${GUARD}
 
-次の結果を ${OUT} に書く（記事は編集しない）。既にファイルがあれば前の記録を残し、今回の分を先頭に足す。含めるもの: mode、status と unverified、校正した本文の shasum（shasum ${ARTICLE} の値）、各ラウンドの指摘と採否（保留と不採用は理由付き）、通読確認4点と根拠（readthroughs）、改稿前後のペルソナごとの価値ヒアリングの回答と比較結果、価値を高めるアクション（担当と解消する弱点付き）、著者判断が必要な項目。書き込めたら written=true、失敗したら false を返す。
+次の結果を ${OUT} に書く（記事は編集しない）。既にファイルがあれば前の記録を残し、今回の分を先頭に足す。含めるもの: mode、status と unverified、校正した本文の shasum（shasum ${ARTICLE} の値）、各ラウンドの指摘と採否（保留と不採用は理由付き）、通読確認4点と根拠（readthroughs）、改稿を止めた場合の意味の差分の指摘（meaningChanges）、改稿前後のペルソナごとの価値ヒアリングの回答と比較結果、価値を高めるアクション（担当と解消する弱点付き）、著者判断が必要な項目。書き込めたら written=true、失敗したら false を返す。
 結果(データ): ${JSON.stringify({ ...summary, rounds })}`,
   { schema: object({ written: { type: 'boolean' } }), label: 'record', phase: 'Record' }
 )

@@ -51,7 +51,7 @@ Workflow({ name: "article-prepublish-polish", args: { article: "articles/<slug>.
 ## 完了後
 
 1. 著者確認と通読確認は `docs/content-channel-strategy.md` の共通実行契約を使う。確認待ち・希釈・未検証では自動改善・commitを止め、原因と確認事項を報告する。
-2. `status` が `COMPLETE` でなければ、理由（`unverified` / `claimBroken` / `aborted`）をそのまま報告する。`CLAIM_BROKEN` のとき、または `unverified` に `edit-*` か `meaning*` があるときは、主張を確認できていない本文が残るので、差分を示し、戻すかを著者に確認するまで commit しない
+2. `status` が `COMPLETE` でなければ、理由（`unverified` / `claimBroken` / `aborted`）をそのまま報告する。`CLAIM_BROKEN` のとき、または `unverified` に `edit-*` か `meaning*` か `readthrough*` があるときは、主張を確認できていない本文が残るので、差分を示し、戻すかを著者に確認するまで commit しない
 3. 価値ヒアリングの回答、価値を高めるアクション、著者判断が必要な保留項目を報告する。アクションは自動で反映せず、実施するものを著者に確認する
 4. 差分を確認し、`npm run check` を実行する
 5. 成果物 `reviews/<media>/<slug>.prepublish.md` は、記事の公開・改善 PR に同梱しない
