@@ -40,6 +40,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 | `seed-20261106-dat-observation-gaps` | 2026-11-06 | seed | mixed | observed | 0 | experience, analysis | DATの運用記録を約2週間で109件貯めて分かった、記録の取り方の失敗 | `article_seeds/ai-driven-development/2026-11-06-dat-observation-gaps.md` | 1 |
 | `seed-20261120-ai-review-cognitive-load` | 2026-11-20 | seed | experience | unverified | 0 | insight | AIレビュー疲れの正体を認知負荷で説明する | `article_seeds/ai-driven-development/2026-11-20-ai-review-cognitive-load.md` | 1 |
 | `seed-20261126-proni-pr-review-order` | 2026-11-26 | seed | experience | observed | 0 | experience, insight | 小さいPRでもレビュー待ちは溜まる。後続をブロックするかでレビューの順番を決める | `article_seeds/ai-driven-development/2026-11-26-proni-pr-review-order.md` | 1 |
+| `seed-20261127-proni-dependency-smoke-compare` | 2026-11-27 | seed | experience | observed | 0 | experience | 依存の大きな更新を、更新前との比較で確かめる。新しく出た問題だけを拾うスモーク E2E | `article_seeds/ai-driven-development/2026-11-27-proni-dependency-smoke-compare.md` | 1 |
 | `seed-20261206-ai-expanded-2026-reflection` | 2026-12-06 | seed | experience | observed | 0 | experience, insight | AIに任せるほど、「確かめ方」を作り直した2026年 | `article_seeds/ai-driven-development/2026-12-06-ai-expanded-2026-reflection.md` | 1 |
 | `seed-20261207-three-lessons-ai-team` | 2026-12-07 | seed | experience | observed | 0 | experience, how-to | 最初の現場の3つの学びを、AIのチーム導入でどう使うか | `article_seeds/ai-driven-development/2026-12-07-three-lessons-ai-team.md` | 0 |
 | `seed-20261209-judgment-placement-review-triage` | 2026-12-09 | seed | experience | observed | 0 | tips | AIレビューに全部投げない：レビュー観点を4つに仕分ける | `article_seeds/ai-driven-development/2026-12-09-judgment-placement-review-triage.md` | 0 |
@@ -75,11 +76,12 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 - `seed-20261106-dat-observation-gaps` → articles/dat-observation-gaps.md
 - `seed-20261120-ai-review-cognitive-load` → articles_note/published/nf4a30bdbb91d.md
 - `seed-20261126-proni-pr-review-order` → articles_note/new/PRONI-pr-review-order.md
+- `seed-20261127-proni-dependency-smoke-compare` → articles_note/new/PRONI-dependency-smoke-compare.md
 - `seed-20261128-self-introduction` → articles_note/published/ncca66b762ee8.md
 - `seed-20261206-ai-expanded-2026-reflection` → articles_note/published/n37227faff87e.md
 - `seed-20261209-review-skill-not-to-flag` → articles/review-skill-not-to-flag.md
 - `seed-20261211-ai-review-qa-session` → articles_note/published/nfb23210337f3.md
-- `seed-20261211-qa-agent-verify-the-verifier` → articles_note/new/qa-agent-verify-the-verifier.md
+- `seed-20261211-qa-agent-verify-the-verifier` → articles_note/published/n5a56c958a7da.md
 - `seed-20261211-surface-ultra-hybrid-qa` → articles/surface-ultra-hybrid-qa.md
 - `seed-20261214-fabric-broken-aggregate-checks` → articles/fabric-broken-aggregate-checks.md
 - `seed-20261216-proni-formal-verification-poc` → articles_note/new/PRONI-formal-verification-poc.md

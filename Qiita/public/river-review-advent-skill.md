@@ -175,3 +175,8 @@ River Review の Review Coverage は、必須の実行単位をどこまで完�
 - [River Review の GitHub](https://github.com/s977043/river-review)
 - [Starter Cookbook](https://river-review.the3396.com/guides/starter-cookbook/)
 - [代表スキルのショーケース（固定版）](https://github.com/s977043/river-review/blob/v1.139.5/pages/guides/representative-skills.md)
+
+## 関連記事
+
+- [AIレビューを3回重ねても、見落としは残った。確認の質は何で決まるのか（note）](https://note.com/mine_unilabo/n/nf4a30bdbb91d)。3本のレビューが同じ方法で差分を作り、同じ箇所を見落とした経緯をまとめました。
+- [River Reviewのコア設計：チームのレビュー基準を再現できる形で残すには（Zenn）](https://zenn.dev/minewo/articles/river-review-core-design)

@@ -101,3 +101,8 @@ AIのレビューを重ねて安心している人に向けて、そう考える
 - [変更行の前後を含めない Git 差分で発生した欠陥](https://github.com/s977043/river-review/issues/2280)
 
 冒頭のレビュー3本の記録ではなく、同じ開発で見つかった関連事例です。
+
+## 関連記事
+
+- [例外の握りつぶしを指摘する場合と、指摘しない場合をどうテストするか（Qiita）](https://qiita.com/mine_take/items/9e228e518be155b01bd9)
+- [River Reviewのコア設計：チームのレビュー基準を再現できる形で残すには（Zenn）](https://zenn.dev/minewo/articles/river-review-core-design)

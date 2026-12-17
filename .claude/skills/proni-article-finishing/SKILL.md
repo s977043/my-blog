@@ -20,7 +20,7 @@ description: 会社公式（PRONI）note 記事（articles_note/new/PRONI-*.md�
 ## 入力
 
 - `$1` = 原稿（`articles_note/new/PRONI-<slug>.md`）。`PRONI-` で始まらないなら止める
-- 原稿の PR ブランチ、社内レビュー用 Google ドキュメントの ID、note 下書きの key（段 2 で得る）
+- 原稿の PR ブランチ、社内レビュー用 Google ドキュメントの ID（無ければ段 1 で作る）、note 下書きの key（段 2 で得る）
 
 ## 人間ゲート（エージェントは実行しない／確認してから進む）
 
@@ -41,7 +41,23 @@ description: 会社公式（PRONI）note 記事（articles_note/new/PRONI-*.md�
 
 ## 工程
 
+### 着手前: 初稿後の著者確認（3問）
+
+- 段 1 より前に `node scripts/check-article-author-intent.js <article-path>` を実行し、`docs/content-channel-strategy.md`「ホスト共通の実行契約」に従う。確認待ち・判定不能なら改稿前で止まる
+- 回答を Seed に記録するときは、上の「公開リポジトリに残さないもの」に従い、commit 前に社内情報を伏せる
+- 回答は段 4 の図の要否と段 7 の全体再レビューで比較基準にする
+
 ### 1. 原稿と Google ドキュメントの一致確認
+
+#### Doc が無いときは原稿から作る
+
+1. 原稿を Python の `markdown` パッケージで HTML にし、scratchpad に置く。画像参照は PR ブランチの raw URL に置き換える（Doc はレビュー用なので段 4b と同じ扱い）
+2. Google Drive コネクタの `create_file` に `contentMimeType: text/html` で渡すと、Google ドキュメントに変換される。タイトルは「【社内レビュー】<記事タイトル>（<日付> 初版）」
+3. 応答のファイルサイズが小さく出ても、`read_doc` で本文が入っているか確かめる
+4. 原稿冒頭の `> 区分:` 行は Doc に要らないので段落ごと消し、下の突合へ進む
+5. 作成先は著者のマイドライブにする。共有は人間ゲート
+
+#### 突合
 
 - 入力: 原稿、Doc ID
 - 手順: Google Docs コネクタの `read_doc` で本文を取り、出力 JSON を scratchpad に保存して突合する
@@ -58,6 +74,7 @@ description: 会社公式（PRONI）note 記事（articles_note/new/PRONI-*.md�
 - 手順は `note-export-import` スキルに従う（`md_to_wxr.py` → `verify_wxr.py` → note でインポート）。`articles_note/build/` を整理する場合は、先に `npm run clean:note-build:dry` で対象を確かめる
 - **取り込む前に WXR の本文が最新の原稿と一致しているか確かめる**（マージ前の原稿で作った WXR を取り込んだ先例あり）
 - 出力: note 下書きの key（`https://editor.note.com/notes/<key>/edit/`）
+- レビュアー向けのプレビュー URL は、エディタにも公開設定の画面にも無い。自分の記事一覧で対象の下書きの「…」→「共有用リンクをコピー」で取る（`https://note.com/preview/<key>?prev_access_key=...`）。クリップボードを読めないブラウザでは、押す前に `navigator.clipboard.writeText` を差し替えて値を受け取る
 
 #### 公開時の再登録
 
@@ -121,6 +138,7 @@ description: 会社公式（PRONI）note 記事（articles_note/new/PRONI-*.md�
    - テーマに応じた専門視点（例: アジャイル・スクラムの記事なら `growth-core:growth-agile-coach` と `growth-core:growth-scrum-master`）
 2. 統合表にまとめる（下記の書式）。**必須は誤りに近いものだけ**にし、どちらでもよい改善は任意へ回す
 3. 必須を反映（段 6 の3面反映を使う）→ 構成チェック・ペルソナ感想・前回と別の視点の Codex / Antigravity で再確認
+4. 最後に記事を通読し、山場が伝わるか、直す前より伝えたいこと・価値が薄れていないか、冒頭とまとめを著者回答と照らして確認し、結果を著者に伝える（`docs/content-channel-strategy.md` の「直した後の通読確認」）。直すなら段 6 の3面反映を使う。段 6 で文言を直したときも同じ確認をする
 
 #### レビュー統合表の書式
 

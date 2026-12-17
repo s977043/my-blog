@@ -24,6 +24,8 @@
 
 抽出できない場合は欠落として指摘する。ただし、すべての記事に明示的なCTAや行動を要求しない。
 
+対象記事に対して `node scripts/check-article-author-intent.js <article-path>` を実行し、`docs/content-channel-strategy.md`「ホスト共通の実行契約」に従って B-2 の比較基準を決める。確認待ち・判定不能の場合は主題に関わる改稿・反映を止める。
+
 #### B-2. 6ゲートで確認する
 
 1. **Reader Gate**: 誰の何を解決する記事か
