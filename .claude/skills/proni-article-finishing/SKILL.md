@@ -13,7 +13,7 @@ description: 会社公式（PRONI）note 記事（articles_note/new/PRONI-*.md�
 | --- | --- | --- |
 | WXR 生成・検証・取り込み | `note-export-import` スキル、`articles_note/README.md` | 下書き登録のタイミングと再登録（段 2） |
 | 広報観点の点検 | `proni-official-precheck` スキル、`articles_note/checklists/proni-official-precheck.md` | 委託の雛形（段 5） |
-| 図の作成・確認 | `diagram-design` スキル、`article-visual-review` スキル | A/B 比較と3面反映（段 4・4b） |
+| 図の作成・確認 | `diagram-design` スキル、`article-visual-review` スキル | A/B 比較と3面反映（段 4・4b）、表紙の比較（段 4c） |
 | 読者ペルソナ | `docs/reader-review/personas.md` | 本工程での使い方（下記の例外） |
 | note エディタ操作の落とし穴 | my-blog の memory ディレクトリの `reference_note_editor_playwright.md` | 本工程で使う最小限のコード例（付録） |
 
@@ -108,6 +108,13 @@ description: 会社公式（PRONI）note 記事（articles_note/new/PRONI-*.md�
 3. Google ドキュメント: コネクタの `update_doc` で `insertInlineImage` を使う。URI は PR ブランチの raw URL でよい（Doc はレビュー用）。**note 本番取り込み用の WXR には PR ブランチの raw URL を使わない**（`AGENTS.md` §note 固有の `--base-url` 規約）
 4. 図の参照語を見直す: 図を足すと「先の図で」「上の図」が指す先がずれる。`grep -nE '(先|上|下|次|前)の図' <原稿>` で全件確かめ、直したら段 6 の3面反映で入れる
 5. 照合: 原稿の画像参照の数、draft API の body の `<figure` の数、Doc の `inlineObjects` の数が揃っていること
+
+### 4c. 表紙の比較
+
+1. 案を作る: 表紙ファイル（デザイン室テンプレートのコピー）の既存スライドを `duplicateObject` で複製し、タイトルの改行や大きさを変えた案を足す。既存の表紙スライドは変えない。他の記事と同じ背景を使う案は、読者に同じ記事と見分けられにくいので避ける
+2. 比べる: N1・N2 と懐疑役の3人に、作成者を伏せてサムネイル（`read_slide_page_thumbnail`）を見せ、順位と理由を聞く（雛形 T2 と同じ形）
+3. 採用: 推奨付きで著者に確認 → 採用案を `articles_note/assets/<slug>-cover.png` に置き、note 下書きの見出し画像を差し替える（× で外して入れ直す）。比較に使ったスライドは消さずに残す
+4. 報告: これは公開前の評価担当による比較で、読者の反応による比較ではないと書く。note は1記事に表紙を1枚しか出せないので、表紙の ABC テストはできない。読者の反応で比べたいときは、公開後に表紙を差し替えて前後の数値を比べる
 
 ### 5. 過去指摘の再発確認と広報観点
 
