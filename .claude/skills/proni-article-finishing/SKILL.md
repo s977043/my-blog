@@ -130,7 +130,7 @@ description: 会社公式（PRONI）note 記事（articles_note/new/PRONI-*.md�
 1. 置換リストを scratchpad に JSON で作る: `[{"old": "旧文言", "new": "新文言"}]`。old は原稿中で一意、太字やリンクの境界をまたがない単位にする
 2. 原稿: `node scripts/apply-manuscript-replacements.js <list.json> <原稿> --dry-run` → 問題なければ `--dry-run` を外して適用
 3. note 下書き: 付録 C の方法で1件ずつ置換し、下書き保存まで行う
-4. Google ドキュメント: Google Docs コネクタの `update_doc` で `replaceAllText`（`matchCase: true`）を1件ずつ当て、応答の `occurrencesChanged` が 1 であることを確かめる。0 や 2 以上なら止めて原因を調べる。レビュアーのコメント・提案が付いている Doc は、書き換える前に著者へ確認する
+4. Google ドキュメント: Google Docs コネクタの `update_doc` で `replaceAllText`（`matchCase: true`）を1件ずつ当て、応答の `occurrencesChanged` が 1 であることを確かめる。0 や 2 以上なら止めて原因を調べる。レビュアーのコメント・提案が付いている Doc は、書き換える前に著者へ確認する。URL を差し替えたときは、`replaceAllText` では文字だけが替わり、リンク先（`textStyle.link`）は古い URL のまま残る。同じ呼び出しで `updateTextStyle`（`fields: "link"`、範囲は差し替え後の文字）も当て、`read_doc` で `link.url` が新しい URL か確かめる
 5. 照合（3面すべて）
    - 原稿: `grep -c` で旧文言 0・新文言 1
    - note: draft API の body で旧文言 0・新文言あり（付録 D）
