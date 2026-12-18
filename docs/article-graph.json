@@ -852,6 +852,32 @@
       "legacy": false
     },
     {
+      "id": "seed-20261216-proni-formal-verification-poc",
+      "path": "article_seeds/ai-driven-development/2026-12-16-proni-formal-verification-poc.md",
+      "title": "形式検証を3つの機能で試したら、効いたのは実行順で壊れる不具合だった",
+      "date": "2026-12-16",
+      "status": "seed",
+      "topics": [
+        "ai-driven-development",
+        "formal-verification",
+        "quality-assurance"
+      ],
+      "source": "experience",
+      "source_url": "",
+      "source_ref": "",
+      "evidence_status": "observed",
+      "promoted_to": [
+        "articles_note/new/PRONI-formal-verification-poc.md"
+      ],
+      "article_type_candidates": [
+        "experience",
+        "evidence"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
       "id": "seed-20261103-omikuji-lockfile-repair",
       "path": "article_seeds/app-development/2026-11-03-omikuji-lockfile-repair.md",
       "title": "pnpmの重複lock修復と検証範囲を分ける",
@@ -1129,6 +1155,11 @@
       "from": "seed-20261214-fabric-broken-aggregate-checks",
       "relation": "promoted_to",
       "to": "articles/fabric-broken-aggregate-checks.md"
+    },
+    {
+      "from": "seed-20261216-proni-formal-verification-poc",
+      "relation": "promoted_to",
+      "to": "articles_note/new/PRONI-formal-verification-poc.md"
     }
   ],
   "warnings": [
