@@ -193,7 +193,7 @@ LTの内容を見ながら
 
 ### カジュアル面談申し込みフォーム
 
-<https://hrmos.co/pages/proni/jobs/C24-1000>
+<https://job.persona-ats.com/ja/proni/jobs?filters=VaOe9UPuSyScrRwi7WFUrA>
 
 ### エンジニア向け採用資料
 

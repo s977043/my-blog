@@ -95,4 +95,4 @@ PRを小さくすることは、今でも大切だと考えています。ただ
 
 PRONIの開発組織では、事業成長を技術で牽引していくエンジニアメンバーを積極採用中です。今回の記事や、PRONIの開発環境に少しでもご興味を持っていただけた方は、ぜひ以下のリンクからお気軽にご連絡ください。まずはカジュアルにお話ししましょう！
 
-<https://hrmos.co/pages/proni/jobs?category=1962090450939592707>
+<https://job.persona-ats.com/ja/proni/jobs?filters=VaOe9UPuSyScrRwi7WFUrA>
