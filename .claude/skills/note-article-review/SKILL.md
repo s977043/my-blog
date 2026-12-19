@@ -68,6 +68,8 @@ reviews/note/
 
 ## レビュー生成フェーズ
 
+[伝わり方の確認](../../../docs/review/communication-checklist.md) — 手順4の依頼に参照先を含め、記事タイプに合う問いだけ使う。
+
 ### 1. ブランチ作成
 
 ```bash

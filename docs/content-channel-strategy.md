@@ -32,6 +32,8 @@ izanami also has a separately scoped discovery track for the user's named indivi
 
 ## 記事の編集原則
 
+[伝わり方の確認](review/communication-checklist.md) — Claude Code / Codex 共通。記事・登壇資料の既存レビューで必要な問いを選ぶ。
+
 記事は、読者に残したい主張が正しく伝わることを優先する。事実の正確さは守るが、調べて確認した情報をすべて本文に載せる必要はない。仕様書や実装ドキュメントの網羅性を、記事に求めない。
 
 - 執筆前に「誰に、何を一つ伝えるか」を決める。各章・例・図は、その主張の理解に役立つものだけ残す。
