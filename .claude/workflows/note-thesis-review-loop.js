@@ -17,7 +17,7 @@ export const meta = {
 
 const RAW = (args && (args.article || args.slug)) || ''
 if (!RAW) {
-  throw new Error('args.article が必要です。articles_note/<new|drafts|published>/<slug>.md を指定してください。')
+  throw new Error('args.article が必要です。articles_note/<new|published>/<slug>.md を指定してください。')
 }
 
 const normalized = String(RAW).replace(/\\/g, '/').replace(/^\.\//, '')
@@ -25,10 +25,13 @@ const match =
   normalized.match(/^articles_note\/(new|drafts|published)\/([\w-]+)\.md$/i) ||
   normalized.match(/^(new|drafts|published)\/([\w-]+)(?:\.md)?$/i)
 if (!match) {
-  throw new Error(`不正な記事パス: "${RAW}"。許可形式は articles_note/<new|drafts|published>/<slug>.md です。`)
+  throw new Error(`不正な記事パス: "${RAW}"。許可形式は articles_note/<new|published>/<slug>.md です。`)
 }
 
 const STATE = match[1].toLowerCase()
+if (STATE === 'drafts') {
+  throw new Error('drafts は読み取り専用です。note-article-review でレビューのみ実施してください。')
+}
 const SLUG = match[2]
 const ARTICLE = `articles_note/${STATE}/${SLUG}.md`
 

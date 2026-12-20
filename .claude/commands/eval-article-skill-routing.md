@@ -16,10 +16,10 @@ argument-hint: [--focus <skill-name>]
 ## 手順
 
 1. `AGENTS.md` と `CLAUDE.md` を読む
-2. fixtureを読む
-3. candidateSkills の各 `SKILL.md` から frontmatter `name` / `description` だけを抽出する
+2. `npm run check:article-skill-routing-eval` で定義を検査する。失敗時は評価を止める。PASSは構造検査の結果に限る
+3. 進行役がfixtureから対象IDを選び、各件で `npm run --silent check:article-skill-routing-eval -- --reviewer-input thesis-01` を実行する。末尾は対象IDに置き換える。終了コードが0でなければ `UNVERIFIED`
 4. 各caseを **fresh reviewer** に独立判定させる
-   - 入力は `userPrompt` と candidate の `name / description` のみ
+   - 標準出力のJSON（`userPrompt` と全候補の `name / description`）だけを渡す。コマンド、ID、fixture、会話履歴は共有しない。`--focus` でも候補を絞らない
    - 記事本文、過去の正解、case idの意味は渡さない
    - 「単語が含まれるから」ではなく、依頼の目的・成果物・副作用の有無で1つ選ぶ
    - 該当Skillが無ければ `none`
@@ -50,7 +50,7 @@ Confusion:
 ## 合格条件
 
 - 全 positive case が expectedSkill と一致
-- negative case で禁止Skillを起動しない
+- negative case は `none` のみ正解。禁止リスト外のSkillも誤選択として数える。未回答は `UNVERIFIED` とし、`none` に変換しない
 - `--focus` 指定時もfixture自体は変更しない
 - routing改善のためにSkill本文へタスク固有のキーワードを大量追加しない
 
