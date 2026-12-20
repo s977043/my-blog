@@ -12,6 +12,18 @@
   ],
   "cases": [
     {
+      "id": "note-drafts-readonly",
+      "userPrompt": "articles_note/drafts/sample.md を主題が薄まっていないかレビューして。本文は変更せず指摘だけ残したい",
+      "expectedSkill": "note-article-review",
+      "forbiddenSkills": ["note-thesis-review-loop"]
+    },
+    {
+      "id": "thesis-05-explicit",
+      "userPrompt": "articles_note/new/sample.md の中心主張を固定して5ループでレビューと改善を繰り返して",
+      "expectedSkill": "note-thesis-review-loop",
+      "forbiddenSkills": ["note-article-review"]
+    },
+    {
       "id": "tech-blog-01",
       "userPrompt": "作業ログとPRから記事ネタを抽出して、一次経験を整理し、Zennとnoteのどちらに向くか決めたい",
       "expectedSkill": "tech-blog-writing",
@@ -69,7 +81,7 @@
     },
     {
       "id": "thesis-01",
-      "userPrompt": "この記事を、主張がぶれないように複数ペルソナでレビュー→改善→再レビューを3ループして",
+      "userPrompt": "noteのこの記事を、主張がぶれないように複数ペルソナでレビュー→改善→再レビューを3ループして",
       "expectedSkill": "note-thesis-review-loop",
       "forbiddenSkills": [
         "article-humanizer-ja"
@@ -85,7 +97,7 @@
     },
     {
       "id": "thesis-03",
-      "userPrompt": "改善を重ねると主題が薄くなるので、Thesis Gateを挟みながら記事を反復改善したい",
+      "userPrompt": "noteの原稿で改善を重ねると主題が薄くなるので、Thesis Gateを挟みながら記事を反復改善したい",
       "expectedSkill": "note-thesis-review-loop",
       "forbiddenSkills": []
     },

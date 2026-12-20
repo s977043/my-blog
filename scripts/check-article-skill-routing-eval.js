@@ -8,7 +8,7 @@ const FIXTURE = '.claude/evals/article-skill-routing.json'
 const COMMAND = '.claude/commands/eval-article-skill-routing.md'
 
 function skillNameFromPath(p) {
-  const m = String(p).match(/\.claude\/skills\/([^/]+)\/SKILL\.md$/)
+  const m = typeof p === 'string' && p.match(/^\.claude\/skills\/([a-z0-9_-]+)\/SKILL\.md$/)
   return m ? m[1] : null
 }
 
@@ -17,7 +17,10 @@ function frontMatterValue(markdown, key) {
   if (!match) return null
   const line = match[1].split(/\r?\n/).find((row) => row.startsWith(`${key}:`))
   if (!line) return null
-  return line.slice(key.length + 1).trim().replace(/^["']|["']$/g, '')
+  // Routing metadata currently uses single-line scalar values only.
+  const raw = line.slice(key.length + 1).trim()
+  if (/^[>|#]/.test(raw)) return null
+  return raw.replace(/^(["'])(.*)\1$/, '$2').trim() || null
 }
 
 function validateCandidateFiles(data, files) {
@@ -40,7 +43,8 @@ function validateCandidateFiles(data, files) {
 
 function validate(data, command) {
   const errors = []
-  if (!data || data.version !== 1) errors.push('fixture version must be 1')
+  if (!data) return ['fixture is required']
+  if (data.version !== 1) errors.push('fixture version must be 1')
   if (!Array.isArray(data.candidateSkills) || data.candidateSkills.length < 3) {
     errors.push('candidateSkills must contain at least 3 skills')
   }
@@ -63,11 +67,13 @@ function validate(data, command) {
       errors.push('every case must be an object')
       continue
     }
-    if (!item.id || ids.has(item.id)) errors.push(`case id must be unique and non-empty: ${item.id || '(empty)'}`)
-    ids.add(item.id)
-    if (!item.userPrompt || typeof item.userPrompt !== 'string') errors.push(`${item.id}: userPrompt is required`)
-    if (prompts.has(item.userPrompt)) errors.push(`${item.id}: duplicate userPrompt`)
-    prompts.add(item.userPrompt)
+    const id = typeof item.id === 'string' ? item.id.trim() : ''
+    const prompt = typeof item.userPrompt === 'string' ? item.userPrompt.trim() : ''
+    if (!id || id !== item.id || ids.has(id)) errors.push(`case id must be unique and non-empty: ${item.id || '(empty)'}`)
+    ids.add(id)
+    if (!prompt) errors.push(`${item.id}: userPrompt is required`)
+    if (prompts.has(prompt)) errors.push(`${item.id}: duplicate userPrompt`)
+    prompts.add(prompt)
     const forbiddenSkills = Array.isArray(item.forbiddenSkills) ? item.forbiddenSkills : []
     if (!Array.isArray(item.forbiddenSkills)) errors.push(`${item.id}: forbiddenSkills must be an array`)
     if (!Object.prototype.hasOwnProperty.call(item, 'expectedSkill')) {
@@ -113,6 +119,14 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 }
 
+function reviewerInput(item, files) {
+  const candidates = Object.values(files).map((markdown) => ({
+    name: frontMatterValue(markdown, 'name'),
+    description: frontMatterValue(markdown, 'description'),
+  }))
+  return { userPrompt: item.userPrompt, candidates }
+}
+
 function selfTest() {
   const base = {
     version: 1,
@@ -147,6 +161,26 @@ function selfTest() {
   const valid = [...validate(base, command), ...validateCandidateFiles(base, candidateFiles)]
   if (valid.length) throw new Error(`valid fixture failed: ${valid.join('; ')}`)
 
+  const assert = require('node:assert/strict')
+  assert.deepEqual(reviewerInput(base.cases[0], candidateFiles), {
+    userPrompt: 'a prompt 1',
+    candidates: ['a', 'b', 'c'].map((name) => ({ name, description: 'route ' + name })),
+  })
+  for (const prefix of ['backup/', '../', '/']) {
+    assert.equal(skillNameFromPath(prefix + base.candidateSkills[0]), null)
+  }
+  assert.equal(skillNameFromPath('.claude/skills/../SKILL.md'), null)
+  assert.ok(validate(null, command).length)
+  for (const [patch, expected] of [
+    [{ id: ' padded ' }, 'case id'],
+    [{ id: ' ' }, 'case id'],
+    [{ userPrompt: ' ' }, 'userPrompt is required'],
+    [{ userPrompt: ' a prompt 2 ' }, 'duplicate userPrompt'],
+  ]) {
+    const cases = [{ ...base.cases[0], ...patch }, ...base.cases.slice(1)]
+    assert.ok(validate({ ...base, cases }, command).some((e) => e.includes(expected)))
+  }
+
   const tooFew = JSON.parse(JSON.stringify(base))
   tooFew.cases = tooFew.cases.filter((item) => item.id !== 'a-3')
   if (!validate(tooFew, command).some((e) => e.includes('a: expected at least 3'))) {
@@ -170,6 +204,10 @@ function selfTest() {
     throw new Error('malformed forbiddenSkills was not rejected safely')
   }
 
+  for (const value of ['>-', '|', '"   "', '# comment']) {
+    assert.equal(frontMatterValue(`---\ndescription: ${value}\n---`, 'description'), null)
+  }
+
   const missingDescription = { ...candidateFiles, [base.candidateSkills[0]]: '---\nname: a\n---\n' }
   if (!validateCandidateFiles(base, missingDescription).some((e) => e.includes('frontmatter description is required'))) {
     throw new Error('missing candidate description was not rejected')
@@ -179,24 +217,40 @@ function selfTest() {
 }
 
 function main() {
-  if (process.argv.includes('--self-test')) {
+  if (process.argv.length === 3 && process.argv[2] === '--self-test') {
     selfTest()
     return
   }
   const fixture = readJson(FIXTURE)
   const command = fs.readFileSync(path.join(ROOT, COMMAND), 'utf8')
+  const errors = validate(fixture, command)
+  if (errors.length) return fail(errors)
+
   const candidateFiles = {}
-  for (const file of fixture.candidateSkills || []) {
+  for (const file of fixture.candidateSkills) {
     const absolute = path.join(ROOT, file)
     if (fs.existsSync(absolute)) candidateFiles[file] = fs.readFileSync(absolute, 'utf8')
   }
-  const errors = [...validate(fixture, command), ...validateCandidateFiles(fixture, candidateFiles)]
-  if (errors.length) {
-    console.error('[check:article-skill-routing-eval] FAIL')
-    for (const error of errors) console.error(`- ${error}`)
-    process.exit(1)
+  const fileErrors = validateCandidateFiles(fixture, candidateFiles)
+  if (fileErrors.length) return fail(fileErrors)
+
+  const args = process.argv.slice(2)
+  if (args.length) {
+    const [option, id] = args
+    const item = fixture.cases.find((entry) => entry.id === id)
+    if (args.length !== 2 || option !== '--reviewer-input' || !item) {
+      return fail(['usage: --reviewer-input <existing-case-id>'])
+    }
+    console.log(JSON.stringify(reviewerInput(item, candidateFiles)))
+    return
   }
   console.log('[check:article-skill-routing-eval] PASS')
+}
+
+function fail(errors) {
+  console.error('[check:article-skill-routing-eval] FAIL')
+  for (const error of errors) console.error(`- ${error}`)
+  process.exitCode = 1
 }
 
 if (require.main === module) main()
