@@ -17,7 +17,10 @@ function frontMatterValue(markdown, key) {
   if (!match) return null
   const line = match[1].split(/\r?\n/).find((row) => row.startsWith(`${key}:`))
   if (!line) return null
-  return line.slice(key.length + 1).trim().replace(/^["']|["']$/g, '')
+  // Routing metadata currently uses single-line scalar values only.
+  const raw = line.slice(key.length + 1).trim()
+  if (/^[>|#]/.test(raw)) return null
+  return raw.replace(/^(["'])(.*)\1$/, '$2').trim() || null
 }
 
 function validateCandidateFiles(data, files) {
@@ -66,7 +69,7 @@ function validate(data, command) {
     }
     const id = typeof item.id === 'string' ? item.id.trim() : ''
     const prompt = typeof item.userPrompt === 'string' ? item.userPrompt.trim() : ''
-    if (!id || ids.has(id)) errors.push(`case id must be unique and non-empty: ${item.id || '(empty)'}`)
+    if (!id || id !== item.id || ids.has(id)) errors.push(`case id must be unique and non-empty: ${item.id || '(empty)'}`)
     ids.add(id)
     if (!prompt) errors.push(`${item.id}: userPrompt is required`)
     if (prompts.has(prompt)) errors.push(`${item.id}: duplicate userPrompt`)
@@ -169,6 +172,7 @@ function selfTest() {
   assert.equal(skillNameFromPath('.claude/skills/../SKILL.md'), null)
   assert.ok(validate(null, command).length)
   for (const [patch, expected] of [
+    [{ id: ' padded ' }, 'case id'],
     [{ id: ' ' }, 'case id'],
     [{ userPrompt: ' ' }, 'userPrompt is required'],
     [{ userPrompt: ' a prompt 2 ' }, 'duplicate userPrompt'],
@@ -198,6 +202,10 @@ function selfTest() {
   malformedForbidden.cases[0].forbiddenSkills = 'not-an-array'
   if (!validate(malformedForbidden, command).some((e) => e.includes('forbiddenSkills must be an array'))) {
     throw new Error('malformed forbiddenSkills was not rejected safely')
+  }
+
+  for (const value of ['>-', '|', '"   "', '# comment']) {
+    assert.equal(frontMatterValue(`---\ndescription: ${value}\n---`, 'description'), null)
   }
 
   const missingDescription = { ...candidateFiles, [base.candidateSkills[0]]: '---\nname: a\n---\n' }

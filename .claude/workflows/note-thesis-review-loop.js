@@ -521,6 +521,7 @@ if (!recordAck) log('レビュー記録の保存に失敗した可能性があ�
 return {
   article: ARTICLE,
   reviewOutput: REVIEW_OUT,
+  publicationNotice: STATE === 'published' ? '⚠️ 反映PRにバナーと著者承認が必要。マージ後にnote管理画面で手動反映。' : null,
   loopsRequested: LOOPS,
   loopsCompleted: history.length,
   abortedForDrift,

@@ -81,7 +81,7 @@
     },
     {
       "id": "thesis-01",
-      "userPrompt": "この記事を、主張がぶれないように複数ペルソナでレビュー→改善→再レビューを3ループして",
+      "userPrompt": "noteのこの記事を、主張がぶれないように複数ペルソナでレビュー→改善→再レビューを3ループして",
       "expectedSkill": "note-thesis-review-loop",
       "forbiddenSkills": [
         "article-humanizer-ja"
@@ -97,7 +97,7 @@
     },
     {
       "id": "thesis-03",
-      "userPrompt": "改善を重ねると主題が薄くなるので、Thesis Gateを挟みながら記事を反復改善したい",
+      "userPrompt": "noteの原稿で改善を重ねると主題が薄くなるので、Thesis Gateを挟みながら記事を反復改善したい",
       "expectedSkill": "note-thesis-review-loop",
       "forbiddenSkills": []
     },

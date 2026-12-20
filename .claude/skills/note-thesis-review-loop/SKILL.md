@@ -33,6 +33,8 @@ articles_note/published/<slug>.md
 
 記事の状態を先に確認する。`articles_note/drafts/` は読み取り専用ミラーのため、`note-article-review` でレビューのみ行い、本文の変更や改善ループは実行しない。
 
+`published/` の反映PRには ⚠️ バナーを付け、著者承認を得る。マージ後はnote管理画面で手動反映する。スキルの選択だけでは編集・公開の許可にならない。
+
 編集対象で5ループが明示された場合は `Workflow({ name: "note-thesis-review-loop", args: { article, loops: 5 } })` を使う。Workflowを実行できない場合は未実行と報告し、3回で完了扱いにしない。
 
 ## 基本原則
