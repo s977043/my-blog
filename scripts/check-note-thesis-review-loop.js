@@ -68,6 +68,7 @@ function validate(workflow, snapshot, skill, loopReference, gateReference) {
     }
   }
   requireTokens(errors, 'workflow', workflow, [
+    "if (STATE === 'drafts')",
     "{ title: 'Snapshot' }",
     "phase('Snapshot')",
     'check-note-thesis-snapshot.js capture',
@@ -139,6 +140,7 @@ function selfTest() {
     ...LOOP_PHASE_KINDS.map((kind) => `{ title: 'Loop${number}-${kind}' }`),
   ]).join(' ')
   const workflow = [
+    "if (STATE === 'drafts')",
     "{ title: 'Snapshot' }",
     "phase('Snapshot') phase('Extract') phase(`Loop${config.number}-Improve`) phase('FinalVerify')",
     'check-note-thesis-snapshot.js capture check-note-thesis-snapshot.js verify',

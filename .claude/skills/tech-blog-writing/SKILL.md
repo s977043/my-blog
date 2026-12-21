@@ -70,6 +70,8 @@ description: テックブログの企画前段（ネタ発見、一次経験の�
 
 ## Lifecycle上の責務
 
+[伝わり方の確認](../../../docs/review/communication-checklist.md) — レビューへ引き継ぐ際の参照先。企画段階では実行しない。
+
 本スキルは Article Lifecycle 全体を実行する Orchestrator ではない。主に上流の次の区間を担当する。
 
 ```text

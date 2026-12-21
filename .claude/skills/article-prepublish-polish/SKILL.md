@@ -26,6 +26,8 @@ Workflow({ name: "article-prepublish-polish", args: { article: "articles/<slug>.
 
 ## 流れ
 
+[伝わり方の確認](../../../docs/review/communication-checklist.md) — 通常モードの読者UX確認で参照する。校正のみの場合は対象外。
+
 | 段階 | 担当 | 本文の編集 |
 |---|---|---|
 | 1. 主張と強調点の抽出 | workflow | しない |

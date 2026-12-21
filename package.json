@@ -56,7 +56,7 @@
     "check:note-finalize": "node scripts/check-note-finalize.js",
     "test:note-finalize": "node scripts/check-note-finalize.js --self-test",
     "check:note-thesis-snapshot": "node scripts/check-note-thesis-review-loop.js && node scripts/check-note-thesis-snapshot.js --self-test",
-    "test:note-thesis-snapshot": "node scripts/check-note-thesis-review-loop.js --self-test && node scripts/check-note-thesis-snapshot.js --self-test",
+    "test:note-thesis-snapshot": "node scripts/test-note-thesis-entry.js && node scripts/check-note-thesis-review-loop.js --self-test && node scripts/check-note-thesis-snapshot.js --self-test",
     "check:zenn-image-format": "node scripts/check-zenn-image-format.js",
     "test:zenn-image-format": "node scripts/check-zenn-image-format.js --self-test",
     "check:note-setext": "node scripts/check-note-setext.js",
@@ -92,6 +92,7 @@
     "test:talk": "node scripts/check-talk.js --self-test",
     "render:talk": "node scripts/render-talk.js",
     "test:talk-render": "node scripts/render-talk.js --self-test",
+    "inventory:editorial": "node scripts/editorial-inventory.js",
     "check:article-skill-routing-eval": "node scripts/check-article-skill-routing-eval.js",
     "test:article-skill-routing-eval": "node scripts/check-article-skill-routing-eval.js --self-test",
     "check:tech-blog-writing-contract": "node scripts/check-tech-blog-writing.js",
@@ -110,11 +111,11 @@
     "test:book-smoke-scope": "node scripts/book-smoke-scope.js --self-test"
   },
   "dependencies": {
-    "zenn-cli": "^0.5.19"
+    "zenn-cli": "^0.5.20"
   },
   "devDependencies": {
     "@qiita/qiita-cli": "^1.13.0",
     "js-yaml": "^5.6.0",
-    "playwright-core": "1.66.0"
+    "playwright-core": "1.66.1"
   }
 }

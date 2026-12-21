@@ -17,7 +17,7 @@ export const meta = {
 
 const RAW = (args && (args.article || args.slug)) || ''
 if (!RAW) {
-  throw new Error('args.article が必要です。articles_note/<new|drafts|published>/<slug>.md を指定してください。')
+  throw new Error('args.article が必要です。articles_note/<new|published>/<slug>.md を指定してください。')
 }
 
 const normalized = String(RAW).replace(/\\/g, '/').replace(/^\.\//, '')
@@ -25,10 +25,13 @@ const match =
   normalized.match(/^articles_note\/(new|drafts|published)\/([\w-]+)\.md$/i) ||
   normalized.match(/^(new|drafts|published)\/([\w-]+)(?:\.md)?$/i)
 if (!match) {
-  throw new Error(`不正な記事パス: "${RAW}"。許可形式は articles_note/<new|drafts|published>/<slug>.md です。`)
+  throw new Error(`不正な記事パス: "${RAW}"。許可形式は articles_note/<new|published>/<slug>.md です。`)
 }
 
 const STATE = match[1].toLowerCase()
+if (STATE === 'drafts') {
+  throw new Error('drafts は読み取り専用です。note-article-review でレビューのみ実施してください。')
+}
 const SLUG = match[2]
 const ARTICLE = `articles_note/${STATE}/${SLUG}.md`
 
@@ -518,6 +521,7 @@ if (!recordAck) log('レビュー記録の保存に失敗した可能性があ�
 return {
   article: ARTICLE,
   reviewOutput: REVIEW_OUT,
+  publicationNotice: STATE === 'published' ? '⚠️ 反映PRにバナーと著者承認が必要。マージ後にnote管理画面で手動反映。' : null,
   loopsRequested: LOOPS,
   loopsCompleted: history.length,
   abortedForDrift,
