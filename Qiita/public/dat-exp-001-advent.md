@@ -6,8 +6,8 @@ tags:
   - codex
   - OSS
   - マルチエージェント
-private: true
-updated_at: '2026-12-06T20:10:38+09:00'
+private: false
+updated_at: '2026-12-19T07:06:32+09:00'
 id: 529fd695aaf2da5fc027
 organization_url_name: null
 slide: false
