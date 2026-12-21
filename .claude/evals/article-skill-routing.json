@@ -8,9 +8,39 @@
     ".claude/skills/note-thesis-review-loop/SKILL.md",
     ".claude/skills/note-article-review/SKILL.md",
     ".claude/skills/article-domain-review/SKILL.md",
-    ".claude/skills/article-visual-review/SKILL.md"
+    ".claude/skills/article-visual-review/SKILL.md",
+    ".agents/skills/article-author-intent/SKILL.md",
+    ".claude/skills/article-prepublish-polish/SKILL.md",
+    ".claude/skills/article-review-apply/SKILL.md",
+    ".claude/skills/note-cover-image/SKILL.md",
+    ".claude/skills/note-export-import/SKILL.md",
+    ".claude/skills/oss-article-claim-boundary/SKILL.md",
+    ".claude/skills/proni-article-finishing/SKILL.md",
+    ".claude/skills/proni-official-precheck/SKILL.md",
+    ".claude/skills/talk-design/SKILL.md",
+    ".claude/skills/talk-planning/SKILL.md",
+    ".claude/skills/talk-render-qa/SKILL.md",
+    ".claude/skills/talk-review/SKILL.md",
+    ".claude/skills/talk-slide-design/SKILL.md",
+    ".claude/skills/talk-story/SKILL.md"
   ],
   "cases": [
+    {
+      "id": "note-drafts-readonly",
+      "userPrompt": "articles_note/drafts/sample.md を主題が薄まっていないかレビューして。本文は変更せず指摘だけ残したい",
+      "expectedSkill": "note-article-review",
+      "forbiddenSkills": [
+        "note-thesis-review-loop"
+      ]
+    },
+    {
+      "id": "thesis-05-explicit",
+      "userPrompt": "articles_note/new/sample.md の中心主張を固定して5ループでレビューと改善を繰り返して",
+      "expectedSkill": "note-thesis-review-loop",
+      "forbiddenSkills": [
+        "note-article-review"
+      ]
+    },
     {
       "id": "tech-blog-01",
       "userPrompt": "作業ログとPRから記事ネタを抽出して、一次経験を整理し、Zennとnoteのどちらに向くか決めたい",
@@ -69,7 +99,7 @@
     },
     {
       "id": "thesis-01",
-      "userPrompt": "この記事を、主張がぶれないように複数ペルソナでレビュー→改善→再レビューを3ループして",
+      "userPrompt": "noteのこの記事を、主張がぶれないように複数ペルソナでレビュー→改善→再レビューを3ループして",
       "expectedSkill": "note-thesis-review-loop",
       "forbiddenSkills": [
         "article-humanizer-ja"
@@ -85,7 +115,7 @@
     },
     {
       "id": "thesis-03",
-      "userPrompt": "改善を重ねると主題が薄くなるので、Thesis Gateを挟みながら記事を反復改善したい",
+      "userPrompt": "noteの原稿で改善を重ねると主題が薄くなるので、Thesis Gateを挟みながら記事を反復改善したい",
       "expectedSkill": "note-thesis-review-loop",
       "forbiddenSkills": []
     },
@@ -241,6 +271,366 @@
         "article-visual-review",
         "tech-blog-writing",
         "zenn-book-writing"
+      ]
+    },
+    {
+      "id": "article-author-intent-1",
+      "userPrompt": "初稿に対する著者の回答とPlanで想定読者が一致するか調べて",
+      "expectedSkill": "article-author-intent",
+      "forbiddenSkills": [
+        "tech-blog-writing"
+      ]
+    },
+    {
+      "id": "article-author-intent-2",
+      "userPrompt": "改稿で著者が伝えたいことが残ったか、本人の3問の回答と照合して",
+      "expectedSkill": "article-author-intent",
+      "forbiddenSkills": [
+        "tech-blog-writing"
+      ]
+    },
+    {
+      "id": "article-author-intent-3",
+      "userPrompt": "校正前に価値・伝えたいこと・ターゲットの回答が揃っているか判定したい",
+      "expectedSkill": "article-author-intent",
+      "forbiddenSkills": [
+        "tech-blog-writing"
+      ]
+    },
+    {
+      "id": "article-prepublish-polish-1",
+      "userPrompt": "Qiita原稿を読者レビューから編集・校正・価値ヒアリングまでまとめて仕上げて",
+      "expectedSkill": "article-prepublish-polish",
+      "forbiddenSkills": [
+        "article-humanizer-ja"
+      ]
+    },
+    {
+      "id": "article-prepublish-polish-2",
+      "userPrompt": "公開前のZenn原稿を複数ペルソナで改善し、デザインUXと日本語校正まで進めたい",
+      "expectedSkill": "article-prepublish-polish",
+      "forbiddenSkills": [
+        "article-humanizer-ja"
+      ]
+    },
+    {
+      "id": "article-prepublish-polish-3",
+      "userPrompt": "公開前の記事を編集部で磨き、最後に読者の価値評価と次のアクションを出して",
+      "expectedSkill": "article-prepublish-polish",
+      "forbiddenSkills": [
+        "article-humanizer-ja"
+      ]
+    },
+    {
+      "id": "article-review-apply-1",
+      "userPrompt": "Zennのレビュー成果物を採用と保留に分けて本文へ反映して",
+      "expectedSkill": "article-review-apply",
+      "forbiddenSkills": [
+        "note-article-review"
+      ]
+    },
+    {
+      "id": "article-review-apply-2",
+      "userPrompt": "reviews/zenn の指摘を確認し、採用分の変更を記事PRにまとめて",
+      "expectedSkill": "article-review-apply",
+      "forbiddenSkills": [
+        "note-article-review"
+      ]
+    },
+    {
+      "id": "article-review-apply-3",
+      "userPrompt": "公開済みZenn記事の既存レビューを取捨選択して修正差分を作りたい",
+      "expectedSkill": "article-review-apply",
+      "forbiddenSkills": [
+        "note-article-review"
+      ]
+    },
+    {
+      "id": "note-cover-image-1",
+      "userPrompt": "noteの見出し画像を本文の主張に合わせて作りたい",
+      "expectedSkill": "note-cover-image",
+      "forbiddenSkills": [
+        "article-visual-review"
+      ]
+    },
+    {
+      "id": "note-cover-image-2",
+      "userPrompt": "note表紙の文字がSNS縮小時に読めるか見て",
+      "expectedSkill": "note-cover-image",
+      "forbiddenSkills": [
+        "article-visual-review"
+      ]
+    },
+    {
+      "id": "note-cover-image-3",
+      "userPrompt": "noteのヒーロー画像用に表紙の設計条件を抽出して",
+      "expectedSkill": "note-cover-image",
+      "forbiddenSkills": [
+        "article-visual-review"
+      ]
+    },
+    {
+      "id": "note-export-import-1",
+      "userPrompt": "note公式エクスポートのZIPを取り込みたい",
+      "expectedSkill": "note-export-import",
+      "forbiddenSkills": [
+        "note-article-review"
+      ]
+    },
+    {
+      "id": "note-export-import-2",
+      "userPrompt": "noteへのインポート用WXRを生成して",
+      "expectedSkill": "note-export-import",
+      "forbiddenSkills": [
+        "note-article-review"
+      ]
+    },
+    {
+      "id": "note-export-import-3",
+      "userPrompt": "noteから書き出した記事でローカルのミラーを再構成して",
+      "expectedSkill": "note-export-import",
+      "forbiddenSkills": [
+        "note-article-review"
+      ]
+    },
+    {
+      "id": "oss-article-claim-boundary-1",
+      "userPrompt": "公開済みOSS設計記事で将来構想を実装済みと書いていないか点検して",
+      "expectedSkill": "oss-article-claim-boundary",
+      "forbiddenSkills": [
+        "article-domain-review"
+      ]
+    },
+    {
+      "id": "oss-article-claim-boundary-2",
+      "userPrompt": "会社公式noteで実装・検証・効果の主張が飛躍していないか見て",
+      "expectedSkill": "oss-article-claim-boundary",
+      "forbiddenSkills": [
+        "article-domain-review"
+      ]
+    },
+    {
+      "id": "oss-article-claim-boundary-3",
+      "userPrompt": "公開済みOSS記事の改善PRで要約により成果の断定が強まっていないか確認して",
+      "expectedSkill": "oss-article-claim-boundary",
+      "forbiddenSkills": [
+        "article-domain-review"
+      ]
+    },
+    {
+      "id": "proni-article-finishing-1",
+      "userPrompt": "PRONIの原稿とnote下書きとGoogleドキュメントの3面を社内レビュー前に揃えたい",
+      "expectedSkill": "proni-article-finishing",
+      "forbiddenSkills": [
+        "proni-official-precheck"
+      ]
+    },
+    {
+      "id": "proni-article-finishing-2",
+      "userPrompt": "PRONI公式noteを社内回覧するので原稿と共有用Docsと下書きの差を詰めて",
+      "expectedSkill": "proni-article-finishing",
+      "forbiddenSkills": [
+        "proni-official-precheck"
+      ]
+    },
+    {
+      "id": "proni-article-finishing-3",
+      "userPrompt": "会社公式PRONI記事を社内レビューに出す前に3つの提出先の版を整えたい",
+      "expectedSkill": "proni-article-finishing",
+      "forbiddenSkills": [
+        "proni-official-precheck"
+      ]
+    },
+    {
+      "id": "proni-official-precheck-1",
+      "userPrompt": "PRONI公式記事を広報AIチェックの5カテゴリで事前点検して",
+      "expectedSkill": "proni-official-precheck",
+      "forbiddenSkills": [
+        "proni-article-finishing"
+      ]
+    },
+    {
+      "id": "proni-official-precheck-2",
+      "userPrompt": "PRONIテックブログの広報提出前に社内レギュレーション違反を確認したい",
+      "expectedSkill": "proni-official-precheck",
+      "forbiddenSkills": [
+        "proni-article-finishing"
+      ]
+    },
+    {
+      "id": "proni-official-precheck-3",
+      "userPrompt": "PRONIのnote原稿を広報の事前確認に回す前にセルフチェックして",
+      "expectedSkill": "proni-official-precheck",
+      "forbiddenSkills": [
+        "proni-article-finishing"
+      ]
+    },
+    {
+      "id": "talk-design-1",
+      "userPrompt": "登壇の構成は決まった。スライドを作る前に配色と視線誘導のルールを決めたい",
+      "expectedSkill": "talk-design",
+      "forbiddenSkills": [
+        "talk-slide-design"
+      ]
+    },
+    {
+      "id": "talk-design-2",
+      "userPrompt": "Talk BriefとストーリーをもとにVisual Contractだけ作って",
+      "expectedSkill": "talk-design",
+      "forbiddenSkills": [
+        "talk-slide-design"
+      ]
+    },
+    {
+      "id": "talk-design-3",
+      "userPrompt": "登壇資料の共通デザインシステムを今回の講演向けの視覚仕様に落として",
+      "expectedSkill": "talk-design",
+      "forbiddenSkills": [
+        "talk-slide-design"
+      ]
+    },
+    {
+      "id": "talk-planning-1",
+      "userPrompt": "既存記事からLTの対象者、時間、持ち帰りを決めたい",
+      "expectedSkill": "talk-planning",
+      "forbiddenSkills": [
+        "talk-story"
+      ]
+    },
+    {
+      "id": "talk-planning-2",
+      "userPrompt": "登壇のテーマしかないので最初のTalk Briefを作りたい",
+      "expectedSkill": "talk-planning",
+      "forbiddenSkills": [
+        "talk-story"
+      ]
+    },
+    {
+      "id": "talk-planning-3",
+      "userPrompt": "Issueから講演の中心主張、根拠、制約を固定したい",
+      "expectedSkill": "talk-planning",
+      "forbiddenSkills": [
+        "talk-story"
+      ]
+    },
+    {
+      "id": "talk-render-qa-1",
+      "userPrompt": "Marpで出力したPDFの余白と文字の間隔を実測して",
+      "expectedSkill": "talk-render-qa",
+      "forbiddenSkills": [
+        "talk-review"
+      ]
+    },
+    {
+      "id": "talk-render-qa-2",
+      "userPrompt": "登壇用SVGで図中文字が収まるか書き出し結果を検査して",
+      "expectedSkill": "talk-render-qa",
+      "forbiddenSkills": [
+        "talk-review"
+      ]
+    },
+    {
+      "id": "talk-render-qa-3",
+      "userPrompt": "書き出した講演資料の機械検査と原寸確認を切り分けて判定して",
+      "expectedSkill": "talk-render-qa",
+      "forbiddenSkills": [
+        "talk-review"
+      ]
+    },
+    {
+      "id": "talk-review-1",
+      "userPrompt": "登壇資料を聴衆と話者を含む6視点でレビューだけして",
+      "expectedSkill": "talk-review",
+      "forbiddenSkills": [
+        "talk-render-qa"
+      ]
+    },
+    {
+      "id": "talk-review-2",
+      "userPrompt": "講演スライドの話しやすさとアクセシビリティを点検して。変更不要",
+      "expectedSkill": "talk-review",
+      "forbiddenSkills": [
+        "talk-render-qa"
+      ]
+    },
+    {
+      "id": "talk-review-3",
+      "userPrompt": "登壇資料の流れと情報階層を講演者と編集者の目で批評して",
+      "expectedSkill": "talk-review",
+      "forbiddenSkills": [
+        "talk-render-qa"
+      ]
+    },
+    {
+      "id": "talk-slide-design-1",
+      "userPrompt": "視覚仕様とストーリーが確定したのでMarpのスライド本文を作って",
+      "expectedSkill": "talk-slide-design",
+      "forbiddenSkills": [
+        "talk-design"
+      ]
+    },
+    {
+      "id": "talk-slide-design-2",
+      "userPrompt": "登壇の設計書をもとにdeck.mdを生成したい",
+      "expectedSkill": "talk-slide-design",
+      "forbiddenSkills": [
+        "talk-design"
+      ]
+    },
+    {
+      "id": "talk-slide-design-3",
+      "userPrompt": "構成と配色に沿って1枚1メッセージのMarp原稿にして",
+      "expectedSkill": "talk-slide-design",
+      "forbiddenSkills": [
+        "talk-design"
+      ]
+    },
+    {
+      "id": "talk-story-1",
+      "userPrompt": "確定したTalk Briefをもとに導入から結論までの話の流れを設計して",
+      "expectedSkill": "talk-story",
+      "forbiddenSkills": [
+        "talk-planning"
+      ]
+    },
+    {
+      "id": "talk-story-2",
+      "userPrompt": "講演の対象と時間は固定したまま、聞き手の理解順に物語を組み替えて",
+      "expectedSkill": "talk-story",
+      "forbiddenSkills": [
+        "talk-planning"
+      ]
+    },
+    {
+      "id": "talk-story-3",
+      "userPrompt": "登壇のBriefをHookからInsightへつながるストーリーに変換して",
+      "expectedSkill": "talk-story",
+      "forbiddenSkills": [
+        "talk-planning"
+      ]
+    },
+    {
+      "id": "negative-06",
+      "userPrompt": "登壇会場までの電車を調べて",
+      "expectedSkill": null,
+      "forbiddenSkills": [
+        "talk-planning"
+      ]
+    },
+    {
+      "id": "negative-07",
+      "userPrompt": "noteのログイン用パスワードを変更したい",
+      "expectedSkill": null,
+      "forbiddenSkills": [
+        "note-export-import"
+      ]
+    },
+    {
+      "id": "negative-08",
+      "userPrompt": "PRONIの採用面接の日程を調整して",
+      "expectedSkill": null,
+      "forbiddenSkills": [
+        "proni-official-precheck"
       ]
     }
   ]

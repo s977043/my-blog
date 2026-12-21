@@ -17,7 +17,9 @@ AIエージェントを使った開発を続けていると、問題はだんだ
 - 複数のレビュー結果をどう整理するか
 - 過去の判断を次のレビューへどう引き継ぐか
 
-筆者が開発しているOSS [River Review](https://github.com/s977043/river-review) では、この問題を「AIにもっと上手にレビューさせる」だけでは解こうとしていません。
+**チームの判断基準を、コードに。**
+
+筆者が開発しているOSS [River Review](https://github.com/s977043/river-review) では、何を確認し、何を根拠に指摘するかを Skill に書きます。リポジトリで管理し、変更理由を PR に書けば、基準を変えた理由も差分と一緒にレビューできます。
 
 中心に置いているのは **Review Judgment as Code** です。
 
@@ -406,3 +408,5 @@ River Reviewのコアは、そのためのReview Judgment as Codeです。判断
 
 - [AIコードレビューを4層に分ける。River ReviewのJudgment Placement設計](https://zenn.dev/minewo/articles/river-review-judgment-placement)
 - [「書いたはずのルールが効かない」first-matchの落とし穴と、River Reviewの診断ロジック](https://zenn.dev/minewo/articles/riskmap-first-match-shadow)
+- [AIレビューを3回重ねても、見落としは残った。確認の質は何で決まるのか（note）](https://note.com/mine_unilabo/n/nf4a30bdbb91d) — 3本とも `git diff` で入力を作ったために、どのレビューでも試せなかったケースを振り返ります。
+- [自作OSS River Reviewでレビュー基準をテストする（Qiita）](https://qiita.com/mine_take/items/9e228e518be155b01bd9) — 例外を握りつぶす差分と、ログを残して再送出する差分を使い、何を指摘し、何を指摘しないかを確かめる手順です。

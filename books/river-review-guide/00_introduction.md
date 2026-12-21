@@ -18,7 +18,9 @@ AIエージェントによってコードを書く速度は大きく上がりま
 
 生成される量が増えるほど、「計画と一致しているか」「テストは必要な失敗パスまで確認しているか」「AIのレビューコメント自体は正しいか」「どこから先は人が責任を持って判断すべきか」といった問いが増えます。
 
-筆者が開発しているOSS [River Review](https://github.com/s977043/river-review) は、この問題を **Review Judgment as Code** として扱っています。
+**チームの判断基準を、コードに。**
+
+筆者が開発しているOSS [River Review](https://github.com/s977043/river-review) では、レビューの基準を Skill としてリポジトリで管理します。この考え方を **Review Judgment as Code** と呼びます。
 
 レビュー観点・判断基準・Evidence・責任範囲・エスカレーション条件・品質評価方法を、一度きりのプロンプトや個人の経験に閉じ込めない考え方です。これらを **versioned / repo-owned / testable な資産**として持ちます。
 
