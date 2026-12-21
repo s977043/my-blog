@@ -6,11 +6,11 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 
 ## Summary
 
-- Seeds: 40
-- Explicit provenance contract: 32
+- Seeds: 42
+- Explicit provenance contract: 34
 - Legacy seeds: 8
-- Promotion edges: 24
-- Seeds with open author input gate: 6
+- Promotion edges: 25
+- Seeds with open author input gate: 7
 
 ## Seeds
 
@@ -40,6 +40,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 | `seed-20261106-dat-observation-gaps` | 2026-11-06 | seed | mixed | observed | 0 | experience, analysis | DATの運用記録を約2週間で109件貯めて分かった、記録の取り方の失敗 | `article_seeds/ai-driven-development/2026-11-06-dat-observation-gaps.md` | 1 |
 | `seed-20261120-ai-review-cognitive-load` | 2026-11-20 | seed | experience | unverified | 0 | insight | AIレビュー疲れの正体を認知負荷で説明する | `article_seeds/ai-driven-development/2026-11-20-ai-review-cognitive-load.md` | 1 |
 | `seed-20261126-proni-pr-review-order` | 2026-11-26 | seed | experience | observed | 0 | experience, insight | 小さいPRでもレビュー待ちは溜まる。後続をブロックするかでレビューの順番を決める | `article_seeds/ai-driven-development/2026-11-26-proni-pr-review-order.md` | 1 |
+| `seed-20261127-proni-dependency-smoke-compare` | 2026-11-27 | seed | experience | observed | 0 | experience | 依存の大きな更新を、更新前との比較で確かめる。新しく出た問題だけを拾うスモーク E2E | `article_seeds/ai-driven-development/2026-11-27-proni-dependency-smoke-compare.md` | 1 |
 | `seed-20261206-ai-expanded-2026-reflection` | 2026-12-06 | seed | experience | observed | 0 | experience, insight | AIに任せるほど、「確かめ方」を作り直した2026年 | `article_seeds/ai-driven-development/2026-12-06-ai-expanded-2026-reflection.md` | 1 |
 | `seed-20261207-three-lessons-ai-team` | 2026-12-07 | seed | experience | observed | 0 | experience, how-to | 最初の現場の3つの学びを、AIのチーム導入でどう使うか | `article_seeds/ai-driven-development/2026-12-07-three-lessons-ai-team.md` | 0 |
 | `seed-20261209-judgment-placement-review-triage` | 2026-12-09 | seed | experience | observed | 0 | tips | AIレビューに全部投げない：レビュー観点を4つに仕分ける | `article_seeds/ai-driven-development/2026-12-09-judgment-placement-review-triage.md` | 0 |
@@ -49,6 +50,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 | `seed-20261211-surface-ultra-hybrid-qa` | 2026-12-11 | draft | mixed | verified | 0 | analysis, insight | もしSurface Laptop Ultraを手に入れたら、E2E失敗分析をローカルLLMから始めたい | `article_seeds/ai-driven-development/2026-12-11-surface-ultra-hybrid-qa.md` | 1 |
 | `seed-20261213-ai-review-ground-truth-design` | 2026-12-13 | seed | mixed | verified | 0 | evidence, tutorial, analysis | AIコードレビューの正解データをどう設計するか：検出率100%でも追加効果を測れなかった理由 | `article_seeds/ai-driven-development/2026-12-13-ai-review-ground-truth-design.md` | 0 |
 | `seed-20261214-fabric-broken-aggregate-checks` | 2026-12-14 | seed | experience | observed | 0 | experience, evidence | AI エージェントの実験記録を Fabric で集計し、壊れた集計を見抜く | `article_seeds/ai-driven-development/2026-12-14-fabric-broken-aggregate-checks.md` | 1 |
+| `seed-20261220-ai-review-checklist-quality` | 2026-12-20 | seed | experience | observed | 1 | analysis, experience | AIレビューにチェックリストを追加すると、品質は本当に上がるのか | `article_seeds/ai-driven-development/2026-12-20-ai-review-checklist-quality.md` | 0 |
 | `seed-20261103-omikuji-lockfile-repair` | 2026-11-03 | seed | external | verified | 0 | analysis | pnpmの重複lock修復と検証範囲を分ける | `article_seeds/app-development/2026-11-03-omikuji-lockfile-repair.md` | 1 |
 | `seed-20261209-r0-routing-all-inputs` | 2026-12-09 | seed | experience | verified | 0 | tutorial | エージェント構成の選択ルールを全入力で実行する | `article_seeds/dat-routing/2026-12-09-r0-routing-all-inputs.md` | 1 |
 | `seed-20260911-media-operating-system-boundaries` | 2026-09-11 | seed | experience | observed | 0 | experience, analysis | Webメディアを4つのリポジトリに分けた。分けたかったのはコードではなく「変更理由」だった | `article_seeds/media-operating-system/2026-09-11-four-repository-media-operating-system.md` | 1 |
@@ -75,12 +77,13 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 - `seed-20261106-dat-observation-gaps` → articles/dat-observation-gaps.md
 - `seed-20261120-ai-review-cognitive-load` → articles_note/published/nf4a30bdbb91d.md
 - `seed-20261126-proni-pr-review-order` → articles_note/new/PRONI-pr-review-order.md
+- `seed-20261127-proni-dependency-smoke-compare` → articles_note/new/PRONI-dependency-smoke-compare.md
 - `seed-20261128-self-introduction` → articles_note/published/ncca66b762ee8.md
 - `seed-20261206-ai-expanded-2026-reflection` → articles_note/published/n37227faff87e.md
 - `seed-20261209-r0-routing-all-inputs` → articles/dat-r0-routing-all-inputs.md
 - `seed-20261209-review-skill-not-to-flag` → articles/review-skill-not-to-flag.md
-- `seed-20261211-ai-review-qa-session` → articles_note/new/ai-driven-review-qa-session.md
-- `seed-20261211-qa-agent-verify-the-verifier` → articles_note/new/qa-agent-verify-the-verifier.md
+- `seed-20261211-ai-review-qa-session` → articles_note/published/nfb23210337f3.md
+- `seed-20261211-qa-agent-verify-the-verifier` → articles_note/published/n5a56c958a7da.md
 - `seed-20261211-surface-ultra-hybrid-qa` → articles/surface-ultra-hybrid-qa.md
 - `seed-20261214-fabric-broken-aggregate-checks` → articles/fabric-broken-aggregate-checks.md
 

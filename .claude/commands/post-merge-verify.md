@@ -16,10 +16,11 @@ PR マージ直後に実施する事後検証ルーチン。AGENT_LEARNINGS で�
 2. **main 同期 + 後片付け**
    ```bash
    git switch main && git pull --ff-only
-   git branch -d <merged-branch>          # 既に削除済みなら error は無視
    git status --short
    git stash list                          # セッション残置の確認
    ```
+
+   ブランチの削除は検証から分離し、明示的に依頼された場合だけ行う。
 
 3. **live URL 反映確認（platform ごと）**
    - **Zenn**: 公開済み記事の場合
@@ -53,6 +54,11 @@ PR マージ直後に実施する事後検証ルーチン。AGENT_LEARNINGS で�
 6. **publish-queue 反映の要否**
    - 新規公開なら `docs/publish-queue.md` の Done セクションへ追加候補（実体験 URL 必須）
    - Queue 行を Done へ移すなら別 PR で（マージ済 PR と束ねない）
+
+7. **公開後の振り返り**
+   - 更新記事では HTTP 200 だけで反映済みとしない。変更した見出しやリンクを公開ページと照合し、URL・確認日時（JST）・一致箇所を記録する。取得できない場合は未確認、旧版なら未反映とする。
+   - Zenn は release/zenn、note は管理画面での手動反映状況も区別する。確認のために公開操作を実行しない。
+   - 読者の反応などの観測事実と仮説を分け、次回検証することを1件まで添える。観測データがなければ「未計測」とし、効果を推定しない。
 
 ## 出力フォーマット
 

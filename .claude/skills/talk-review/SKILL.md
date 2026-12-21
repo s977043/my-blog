@@ -16,6 +16,8 @@ allowed-tools:
 
 ## 前提
 
+[伝わり方の確認](../../../docs/review/communication-checklist.md) — 既存の6視点で、話者ノートも含めて参照する。
+
 必ず次の順に読む。
 
 1. `brief.md`

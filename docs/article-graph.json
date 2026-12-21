@@ -598,6 +598,31 @@
       "legacy": false
     },
     {
+      "id": "seed-20261127-proni-dependency-smoke-compare",
+      "path": "article_seeds/ai-driven-development/2026-11-27-proni-dependency-smoke-compare.md",
+      "title": "依存の大きな更新を、更新前との比較で確かめる。新しく出た問題だけを拾うスモーク E2E",
+      "date": "2026-11-27",
+      "status": "seed",
+      "topics": [
+        "ai-driven-development",
+        "testing",
+        "dependency-update"
+      ],
+      "source": "experience",
+      "source_url": "",
+      "source_ref": "",
+      "evidence_status": "observed",
+      "promoted_to": [
+        "articles_note/new/PRONI-dependency-smoke-compare.md"
+      ],
+      "article_type_candidates": [
+        "experience"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
       "id": "seed-20261206-ai-expanded-2026-reflection",
       "path": "article_seeds/ai-driven-development/2026-12-06-ai-expanded-2026-reflection.md",
       "title": "AIに任せるほど、「確かめ方」を作り直した2026年",
@@ -711,7 +736,7 @@
       "source_ref": "s977043/dynamic-agent-topology#336",
       "evidence_status": "observed",
       "promoted_to": [
-        "articles_note/new/ai-driven-review-qa-session.md"
+        "articles_note/published/nfb23210337f3.md"
       ],
       "article_type_candidates": [
         "analysis"
@@ -736,7 +761,7 @@
       "source_ref": "s977043/river-review#2952",
       "evidence_status": "observed",
       "promoted_to": [
-        "articles_note/new/qa-agent-verify-the-verifier.md"
+        "articles_note/published/n5a56c958a7da.md"
       ],
       "article_type_candidates": [
         "experience",
@@ -824,6 +849,30 @@
       ],
       "author_input_required_count": 0,
       "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
+      "id": "seed-20261220-ai-review-checklist-quality",
+      "path": "article_seeds/ai-driven-development/2026-12-20-ai-review-checklist-quality.md",
+      "title": "AIレビューにチェックリストを追加すると、品質は本当に上がるのか",
+      "date": "2026-12-20",
+      "status": "seed",
+      "topics": [
+        "ai-driven-development",
+        "claude-code",
+        "review"
+      ],
+      "source": "experience",
+      "source_url": "https://github.com/s977043/my-blog/pull/1188",
+      "source_ref": "docs/review/communication-pilot.md",
+      "evidence_status": "observed",
+      "promoted_to": [],
+      "article_type_candidates": [
+        "analysis",
+        "experience"
+      ],
+      "author_input_required_count": 1,
+      "author_input_gate_open": true,
       "legacy": false
     },
     {
@@ -1090,6 +1139,11 @@
       "to": "articles_note/new/PRONI-pr-review-order.md"
     },
     {
+      "from": "seed-20261127-proni-dependency-smoke-compare",
+      "relation": "promoted_to",
+      "to": "articles_note/new/PRONI-dependency-smoke-compare.md"
+    },
+    {
       "from": "seed-20261128-self-introduction",
       "relation": "promoted_to",
       "to": "articles_note/published/ncca66b762ee8.md"
@@ -1112,12 +1166,12 @@
     {
       "from": "seed-20261211-ai-review-qa-session",
       "relation": "promoted_to",
-      "to": "articles_note/new/ai-driven-review-qa-session.md"
+      "to": "articles_note/published/nfb23210337f3.md"
     },
     {
       "from": "seed-20261211-qa-agent-verify-the-verifier",
       "relation": "promoted_to",
-      "to": "articles_note/new/qa-agent-verify-the-verifier.md"
+      "to": "articles_note/published/n5a56c958a7da.md"
     },
     {
       "from": "seed-20261211-surface-ultra-hybrid-qa",
