@@ -6,8 +6,8 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 
 ## Summary
 
-- Seeds: 41
-- Explicit provenance contract: 33
+- Seeds: 42
+- Explicit provenance contract: 34
 - Legacy seeds: 8
 - Promotion edges: 24
 - Seeds with open author input gate: 7
@@ -51,6 +51,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 | `seed-20261213-ai-review-ground-truth-design` | 2026-12-13 | seed | mixed | verified | 0 | evidence, tutorial, analysis | AIコードレビューの正解データをどう設計するか：検出率100%でも追加効果を測れなかった理由 | `article_seeds/ai-driven-development/2026-12-13-ai-review-ground-truth-design.md` | 0 |
 | `seed-20261214-fabric-broken-aggregate-checks` | 2026-12-14 | seed | experience | observed | 0 | experience, evidence | AI エージェントの実験記録を Fabric で集計し、壊れた集計を見抜く | `article_seeds/ai-driven-development/2026-12-14-fabric-broken-aggregate-checks.md` | 1 |
 | `seed-20261220-ai-review-checklist-quality` | 2026-12-20 | seed | experience | observed | 1 | analysis, experience | AIレビューにチェックリストを追加すると、品質は本当に上がるのか | `article_seeds/ai-driven-development/2026-12-20-ai-review-checklist-quality.md` | 0 |
+| `seed-20261222-proni-ws-ai-supporter` | 2026-12-22 | seed | experience | observed | 0 | experience | チームのワークショップに AI エージェントをサポーターとして入れてみた | `article_seeds/ai-driven-development/2026-12-22-proni-ws-ai-supporter.md` | 0 |
 | `seed-20261103-omikuji-lockfile-repair` | 2026-11-03 | seed | external | verified | 0 | analysis | pnpmの重複lock修復と検証範囲を分ける | `article_seeds/app-development/2026-11-03-omikuji-lockfile-repair.md` | 1 |
 | `seed-20260911-media-operating-system-boundaries` | 2026-09-11 | seed | experience | observed | 0 | experience, analysis | Webメディアを4つのリポジトリに分けた。分けたかったのはコードではなく「変更理由」だった | `article_seeds/media-operating-system/2026-09-11-four-repository-media-operating-system.md` | 1 |
 | `seed-20260923-agent-role-boundaries` | 2026-09-23 | seed | external | verified | 0 | analysis, insight | AIエージェントを増やす前に、役割と委譲境界を分ける | `article_seeds/media-operating-system/2026-09-23-agent-role-boundaries.md` | 0 |
