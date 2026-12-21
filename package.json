@@ -111,7 +111,7 @@
     "test:book-smoke-scope": "node scripts/book-smoke-scope.js --self-test"
   },
   "dependencies": {
-    "zenn-cli": "^0.5.19"
+    "zenn-cli": "^0.5.20"
   },
   "devDependencies": {
     "@qiita/qiita-cli": "^1.13.0",
