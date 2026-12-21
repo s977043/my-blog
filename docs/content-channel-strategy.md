@@ -30,7 +30,18 @@ This positioning connects the existing topics into a single recognizable categor
 
 izanami also has a separately scoped discovery track for the user's named individual apps and OSS projects. This track can cover app-building problems outside the shared positioning above; it does not change the positioning of the existing channels.
 
+## 自作 OSS を紹介するとき
+
+記事・登壇資料では、読者がどんな判断をできるようになるかを具体例で示す。以下は紹介の軸で、全文への定型句の挿入は不要。
+
+- [PlanGate](https://github.com/s977043/PlanGate) — **AI駆動開発の品質を、計画からつくる。** 変更範囲と受入条件を先に決め、実装後に証拠で確認する。ToDo は進捗。承認の要否と強制方法はモードや導入形態に合わせて書く。
+- [River Review](https://github.com/s977043/river-review) — **チームの判断基準を、コードに。** チームのレビュー基準を Skill に記述してリポジトリで管理する。同じ基準を使えることと、毎回同じ結果が出ることを区別する。承認・マージは行わない。
+
+改訂時はリンク先の README と対象バージョンを照合し、過去の引用や実測値は当時の条件と一緒に残す。
+
 ## 記事の編集原則
+
+[伝わり方の確認](review/communication-checklist.md) — Claude Code / Codex 共通。記事・登壇資料の既存レビューで必要な問いを選ぶ。
 
 記事は、読者に残したい主張が正しく伝わることを優先する。事実の正確さは守るが、調べて確認した情報をすべて本文に載せる必要はない。仕様書や実装ドキュメントの網羅性を、記事に求めない。
 

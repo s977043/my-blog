@@ -3,6 +3,15 @@
 Zenn・Qiita・noteの記事と登壇資料をこの1つのリポジトリで並行管理するモノレポ。
 レビュー生成と反映は`.claude/`のSkill / Agent / Slash Commandでワークフロー化してある。
 
+## 記事制作ツールの棚卸し
+
+Claude Code と Codex のどちらからもリポジトリ直下で実行できる。ホスト固有の起動手順と、共通の検査を分けて扱う。
+
+- `npm run --silent inventory:editorial` で `.agents/skills` と `.claude/skills` の名前・説明・評価対象、コマンド、エージェント、Workflow、直下のスクリプトとCI定義をJSONで一覧にする。各定義を正本とし、一覧を別途保守しない。評価対象外の専門スキルも表示する。
+- `npm run test:article-author-intent` で著者意図の共通契約と各Workflowの停止条件を検査する。ホストでの実行確認は [実機検証手順](docs/verification/article-author-intent-host-smoke.md) を参照。
+- [スキル選択の評価手順](.claude/commands/eval-article-skill-routing.md) では進行役が入力を生成し、評価者には正解を除いたJSONだけを渡す。スキルの選択と編集許可は別に確認する。
+- `npm run test:note-thesis-snapshot` で改善開始前の原稿状態と変更検知を検査する。公開後は [反映確認と振り返り](.claude/commands/post-merge-verify.md) を参照。
+
 ## リポジトリ構成
 
 ```text
