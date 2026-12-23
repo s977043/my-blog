@@ -6,10 +6,10 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 
 ## Summary
 
-- Seeds: 42
-- Explicit provenance contract: 34
+- Seeds: 43
+- Explicit provenance contract: 35
 - Legacy seeds: 8
-- Promotion edges: 25
+- Promotion edges: 26
 - Seeds with open author input gate: 7
 
 ## Seeds
