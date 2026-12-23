@@ -79,9 +79,9 @@ Claude Codeもプランをファイルに保存しますが、主にClaude Code�
 | 別のAIによる実装のレビュー（V-3、中規模以上） | レビュー | レビュー結果 |
 | GitHub上でのPRの確認と承認（C-4） | 承認 | APPROVE / REQUEST CHANGES / REJECT（PlanGateの区分）の判断 |
 
-CONDITIONALの場合は、指摘を計画に反映し、人間が改めて承認してから着手します。
+CONDITIONALの場合は、指摘を計画に反映し、簡易なC-1をやり直して、確定した計画を人間が承認してから着手します。
 
-大事なのは、C-1やC-2の結果がよくても、C-3の代わりにはならないことです。同じように、V-1がPASSでも、標準の流れでは、C-4の承認は人間が行います。マージを人間に任せる設計の詳細は、[AIエージェントのPR自動化はどこで止めるか](https://zenn.dev/minewo/articles/ai-merge-ready-state-machine)に書きました。
+大事なのは、人間がC-3を行う場合、C-1やC-2の結果がよくても、C-3の代わりにはならないことです。同じように、V-1がPASSでも、標準の流れでは、C-4の承認は人間が行います。マージを人間に任せる設計の詳細は、[AIエージェントのPR自動化はどこで止めるか](https://zenn.dev/minewo/articles/ai-merge-ready-state-machine)に書きました。
 
 ## 計画の時点で、受入基準と証拠をつなぐ
 
