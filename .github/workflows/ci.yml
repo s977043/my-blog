@@ -77,6 +77,7 @@ jobs:
           npm run test:note-wxr
           npm run test:reader-review-targets
           npm run test:due
+          npm run test:audit
           npm run test:learnings-promotion
           npm run test:growth-signals
           npm run test:talk
@@ -290,7 +291,7 @@ jobs:
           BASE_REF="origin/${{ github.base_ref }}" npm run check:publish-readiness
 
       - name: Audit production dependencies
-        run: npm audit --audit-level=high --omit=dev
+        run: npm run check:audit
 
   dependency-review:
     name: Dependency review
