@@ -110,6 +110,8 @@ PlanGate の Context Lifecycle では、区切りを2種類に分けて定めて
 
 ## 正本はいつ古くなり、いつ更新するか
 
+たとえば Claude Code から Codex に引き継ぐとき、ToDo に「実装済み」とあっても、受入テストが未実行なら次の作業は検証です。PlanGate では、更新した `INDEX.md` と `current-state.md` から計画と検証記録をたどり、承認が必要な場合は再開前にその承認が今の計画にも有効かを確認します。
+
 ファイルを正本にして再開する考え方そのものは、[アジャイルでAI駆動開発をどう回すか: PlanGateの考え方とテンプレート](https://zenn.dev/minewo/articles/plangate-ai-coding-workflow)で書きました。ここでは、その正本を「いつ更新するか」と「どの順に読むか」に絞ります。
 
 ### 更新するのは、フェーズが変わるたび

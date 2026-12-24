@@ -13,14 +13,14 @@ description: 会社公式（PRONI）note 記事（articles_note/new/PRONI-*.md�
 | --- | --- | --- |
 | WXR 生成・検証・取り込み | `note-export-import` スキル、`articles_note/README.md` | 下書き登録のタイミングと再登録（段 2） |
 | 広報観点の点検 | `proni-official-precheck` スキル、`articles_note/checklists/proni-official-precheck.md` | 委託の雛形（段 5） |
-| 図の作成・確認 | `diagram-design` スキル、`article-visual-review` スキル | A/B 比較と3面反映（段 4・4b） |
+| 図の作成・確認 | `diagram-design` スキル、`article-visual-review` スキル | A/B 比較と3面反映（段 4・4b）、表紙の比較（段 4c） |
 | 読者ペルソナ | `docs/reader-review/personas.md` | 本工程での使い方（下記の例外） |
 | note エディタ操作の落とし穴 | my-blog の memory ディレクトリの `reference_note_editor_playwright.md` | 本工程で使う最小限のコード例（付録） |
 
 ## 入力
 
 - `$1` = 原稿（`articles_note/new/PRONI-<slug>.md`）。`PRONI-` で始まらないなら止める
-- 原稿の PR ブランチ、社内レビュー用 Google ドキュメントの ID、note 下書きの key（段 2 で得る）
+- 原稿の PR ブランチ、社内レビュー用 Google ドキュメントの ID（無ければ段 1 で作る）、note 下書きの key（段 2 で得る）
 
 ## 人間ゲート（エージェントは実行しない／確認してから進む）
 
@@ -41,7 +41,23 @@ description: 会社公式（PRONI）note 記事（articles_note/new/PRONI-*.md�
 
 ## 工程
 
+### 着手前: 初稿後の著者確認（3問）
+
+- 段 1 より前に `node scripts/check-article-author-intent.js <article-path>` を実行し、`docs/content-channel-strategy.md`「ホスト共通の実行契約」に従う。確認待ち・判定不能なら改稿前で止まる
+- 回答を Seed に記録するときは、上の「公開リポジトリに残さないもの」に従い、commit 前に社内情報を伏せる
+- 回答は段 4 の図の要否と段 7 の全体再レビューで比較基準にする
+
 ### 1. 原稿と Google ドキュメントの一致確認
+
+#### Doc が無いときは原稿から作る
+
+1. 原稿を Python の `markdown` パッケージで HTML にし、scratchpad に置く。画像参照は PR ブランチの raw URL に置き換える（Doc はレビュー用なので段 4b と同じ扱い）
+2. Google Drive コネクタの `create_file` に `contentMimeType: text/html` で渡すと、Google ドキュメントに変換される。タイトルは「【社内レビュー】<記事タイトル>（<日付> 初版）」
+3. 応答のファイルサイズが小さく出ても、`read_doc` で本文が入っているか確かめる
+4. 原稿冒頭の `> 区分:` 行は Doc に要らないので段落ごと消し、下の突合へ進む
+5. 作成先は著者のマイドライブにする。共有は人間ゲート
+
+#### 突合
 
 - 入力: 原稿、Doc ID
 - 手順: Google Docs コネクタの `read_doc` で本文を取り、出力 JSON を scratchpad に保存して突合する
@@ -58,6 +74,7 @@ description: 会社公式（PRONI）note 記事（articles_note/new/PRONI-*.md�
 - 手順は `note-export-import` スキルに従う（`md_to_wxr.py` → `verify_wxr.py` → note でインポート）。`articles_note/build/` を整理する場合は、先に `npm run clean:note-build:dry` で対象を確かめる
 - **取り込む前に WXR の本文が最新の原稿と一致しているか確かめる**（マージ前の原稿で作った WXR を取り込んだ先例あり）
 - 出力: note 下書きの key（`https://editor.note.com/notes/<key>/edit/`）
+- レビュアー向けのプレビュー URL は、エディタにも公開設定の画面にも無い。自分の記事一覧で対象の下書きの「…」→「共有用リンクをコピー」で取る（`https://note.com/preview/<key>?prev_access_key=...`）。クリップボードを読めないブラウザでは、押す前に `navigator.clipboard.writeText` を差し替えて値を受け取る
 
 #### 公開時の再登録
 
@@ -92,6 +109,13 @@ description: 会社公式（PRONI）note 記事（articles_note/new/PRONI-*.md�
 4. 図の参照語を見直す: 図を足すと「先の図で」「上の図」が指す先がずれる。`grep -nE '(先|上|下|次|前)の図' <原稿>` で全件確かめ、直したら段 6 の3面反映で入れる
 5. 照合: 原稿の画像参照の数、draft API の body の `<figure` の数、Doc の `inlineObjects` の数が揃っていること
 
+### 4c. 表紙の比較
+
+1. 案を作る: 表紙ファイル（デザイン室テンプレートのコピー）の既存スライドを `duplicateObject` で複製し、タイトルの改行や大きさを変えた案を足す。既存の表紙スライドは変えない。他の記事と同じ背景を使う案は、読者に同じ記事と見分けられにくいので避ける
+2. 比べる: N1・N2 と懐疑役の3人に、作成者を伏せてサムネイル（`read_slide_page_thumbnail`）を見せ、順位と理由を聞く（雛形 T2 と同じ形）
+3. 採用: 推奨付きで著者に確認 → 採用案を `articles_note/assets/<slug>-cover.png` に置き、note 下書きの見出し画像を差し替える（× で外して入れ直す）。比較に使ったスライドは消さずに残す
+4. 報告: これは公開前の評価担当による比較で、読者の反応による比較ではないと書く。note は1記事に表紙を1枚しか出せないので、表紙の ABC テストはできない。読者の反応で比べたいときは、公開後に表紙を差し替えて前後の数値を比べる
+
 ### 5. 過去指摘の再発確認と広報観点
 
 - Codex に2本並べて依頼する（雛形 T3）
@@ -106,7 +130,7 @@ description: 会社公式（PRONI）note 記事（articles_note/new/PRONI-*.md�
 1. 置換リストを scratchpad に JSON で作る: `[{"old": "旧文言", "new": "新文言"}]`。old は原稿中で一意、太字やリンクの境界をまたがない単位にする
 2. 原稿: `node scripts/apply-manuscript-replacements.js <list.json> <原稿> --dry-run` → 問題なければ `--dry-run` を外して適用
 3. note 下書き: 付録 C の方法で1件ずつ置換し、下書き保存まで行う
-4. Google ドキュメント: Google Docs コネクタの `update_doc` で `replaceAllText`（`matchCase: true`）を1件ずつ当て、応答の `occurrencesChanged` が 1 であることを確かめる。0 や 2 以上なら止めて原因を調べる。レビュアーのコメント・提案が付いている Doc は、書き換える前に著者へ確認する
+4. Google ドキュメント: Google Docs コネクタの `update_doc` で `replaceAllText`（`matchCase: true`）を1件ずつ当て、応答の `occurrencesChanged` が 1 であることを確かめる。0 や 2 以上なら止めて原因を調べる。レビュアーのコメント・提案が付いている Doc は、書き換える前に著者へ確認する。URL を差し替えたときは、`replaceAllText` では文字だけが替わり、リンク先（`textStyle.link`）は古い URL のまま残る。同じ呼び出しで `updateTextStyle`（`fields: "link"`、範囲は差し替え後の文字）も当て、`read_doc` で `link.url` が新しい URL か確かめる
 5. 照合（3面すべて）
    - 原稿: `grep -c` で旧文言 0・新文言 1
    - note: draft API の body で旧文言 0・新文言あり（付録 D）
@@ -121,6 +145,7 @@ description: 会社公式（PRONI）note 記事（articles_note/new/PRONI-*.md�
    - テーマに応じた専門視点（例: アジャイル・スクラムの記事なら `growth-core:growth-agile-coach` と `growth-core:growth-scrum-master`）
 2. 統合表にまとめる（下記の書式）。**必須は誤りに近いものだけ**にし、どちらでもよい改善は任意へ回す
 3. 必須を反映（段 6 の3面反映を使う）→ 構成チェック・ペルソナ感想・前回と別の視点の Codex / Antigravity で再確認
+4. 最後に記事を通読し、山場が伝わるか、直す前より伝えたいこと・価値が薄れていないか、冒頭とまとめを著者回答と照らして確認し、結果を著者に伝える（`docs/content-channel-strategy.md` の「直した後の通読確認」）。直すなら段 6 の3面反映を使う。段 6 で文言を直したときも同じ確認をする
 
 #### レビュー統合表の書式
 

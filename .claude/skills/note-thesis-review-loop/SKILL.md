@@ -1,6 +1,6 @@
 ---
 name: note-thesis-review-loop
-description: note.com記事を、主題・中心主張を不変条件として固定し、観点を変えた3ループの「複数ペルソナレビュー → 改善 → 独立再レビュー」で磨く。主張の希釈・論点拡散・概念過多を防ぎながら、論理、反論耐性、読者理解、編集密度を改善する。
+description: note.com記事を、主題・中心主張を不変条件として固定し、観点を変えた原則3ループの「複数ペルソナレビュー → 改善 → 独立再レビュー」で磨く。主張の希釈・論点拡散・概念過多を防ぎながら、論理、反論耐性、読者理解、編集密度を改善する。5ループ指定時は専用Workflowを使う。drafts は読み取り専用で、通常レビューに回す。
 ---
 
 # note-thesis-review-loop
@@ -28,9 +28,14 @@ note記事を公開前に磨くための、**主題・主張保護型の3ルー�
 
 ```text
 articles_note/new/<slug>.md
-articles_note/drafts/<slug>.md
 articles_note/published/<slug>.md
 ```
+
+記事の状態を先に確認する。`articles_note/drafts/` は読み取り専用ミラーのため、`note-article-review` でレビューのみ行い、本文の変更や改善ループは実行しない。
+
+`published/` の反映PRには ⚠️ バナーを付け、著者承認を得る。マージ後はnote管理画面で手動反映する。スキルの選択だけでは編集・公開の許可にならない。
+
+編集対象で5ループが明示された場合は `Workflow({ name: "note-thesis-review-loop", args: { article, loops: 5 } })` を使う。Workflowを実行できない場合は未実行と報告し、3回で完了扱いにしない。
 
 ## 基本原則
 
