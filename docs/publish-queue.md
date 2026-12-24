@@ -76,6 +76,8 @@ Zenn の公開は2段階である。`main` へ `published: true` をマージし
 
 ## Done
 
+- 2026-12-24 zenn dat-r0-routing-all-inputs https://zenn.dev/minewo/articles/dat-r0-routing-all-inputs （queue 外。**HTTP 200・og:title・Zenn API 出現を確認済み**〔published_at 2026-12-24 09:40 JST〕。前回の新規公開〔2026-12-15 10:55 JST〕から 24h 以上空けて公開。公開チェーン: 本文 #1109 → flip #1203 main 段 → release/zenn #1205〔記事と図のみ。CI の依存監査を通すため #1197・#1201・#1202 の修正も同梱〕）
+
 - 2026-12-15 zenn fabric-broken-aggregate-checks https://zenn.dev/minewo/articles/fabric-broken-aggregate-checks （queue 外。Microsoft Fabric コンテスト向け技術検証記事。**HTTP 200・og:title・Zenn API 出現を確認済み**〔id 711968、published_at 2026-12-15 10:55 JST〕。前回公開〔2026-12-13 07:18 JST〕から約51.6h 空けて反映。公開チェーン: 原稿改善 #1148 → flip #1163 main 段 → sync #1164 release/zenn。コンテスト応募は未実施。本文は note シリーズとは独立した記事。）
 
 - 2026-12-13 zenn surface-ultra-hybrid-qa https://zenn.dev/minewo/articles/surface-ultra-hybrid-qa （queue 外。Zennfes Autumn 2026 構想部門の応募記事〔締切 12/16、応募は著者〕。**HTTP 200・og:title・Zenn API 出現を確認済み**〔id 708251、published_at 2026-12-13 07:18 JST〕。前回公開〔2026-12-11 08:26〕から約 47h 空けて反映。sync PR は 24h 経過前に Draft で作り、マージ可能な時刻をタイトルに記載した。公開チェーン: 初稿 #1115 → flip #1123 main 段 → 校正 #1132 → sync #1136 release/zenn → 公開後改善 #1139）
