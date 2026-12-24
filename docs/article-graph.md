@@ -77,7 +77,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 - `seed-20261106-dat-observation-gaps` → articles/dat-observation-gaps.md
 - `seed-20261120-ai-review-cognitive-load` → articles_note/published/nf4a30bdbb91d.md
 - `seed-20261126-proni-pr-review-order` → articles_note/new/PRONI-pr-review-order.md
-- `seed-20261127-proni-dependency-smoke-compare` → articles_note/new/PRONI-dependency-smoke-compare.md
+- `seed-20261127-proni-dependency-smoke-compare` → articles_note/published/n998de4eb3c09.md
 - `seed-20261128-self-introduction` → articles_note/published/ncca66b762ee8.md
 - `seed-20261206-ai-expanded-2026-reflection` → articles_note/published/n37227faff87e.md
 - `seed-20261209-r0-routing-all-inputs` → articles/dat-r0-routing-all-inputs.md
