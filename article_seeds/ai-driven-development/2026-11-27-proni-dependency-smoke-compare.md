@@ -12,7 +12,7 @@ source_url:
 source_ref:
 evidence_status: observed
 promoted_to:
-  - articles_note/new/PRONI-dependency-smoke-compare.md
+  - articles_note/published/n998de4eb3c09.md
 article_type_candidates:
   - experience
 ---
@@ -20,7 +20,7 @@ article_type_candidates:
 # 依存の大きな更新を、更新前との比較で確かめる。新しく出た問題だけを拾うスモーク E2E
 
 > **企画**: 2026年12月 PRONI公式テックブログ（note 会社公式）候補。2026-11-27 に著者が候補 A として選んだ
-> **状態**: 裏取り済み（下記）。初稿は `articles_note/new/PRONI-dependency-smoke-compare.md`
+> **状態**: 裏取り済み（下記）。公開版は `articles_note/published/n998de4eb3c09.md`（旧 `articles_note/new/PRONI-dependency-smoke-compare.md`、2026-12-24 公開）
 > **位置づけ**: 12月分として保留中の `PRONI-pr-review-order` の代わり。セキュリティ強化 PJ の連載とは重ならない（脆弱性の詳細は書かない）
 > **公開境界**: 会社リポジトリの開発実践が題材。PRONI公式の社内レビュー・広報確認を経る。個人記事への転用不可。著者の個人リポジトリ（River Review・PlanGate など）は使わない
 
@@ -62,6 +62,7 @@ article_type_candidates:
 - slug: PRONI-dependency-smoke-compare
 - article_type: experience
 - 仮タイトル: AIエージェントに任せる仕事を広げる。E2Eを使ったQAの実践
+- 公開タイトル: AI エージェントに任せる仕事を QA へ広げる。更新前後を比べる E2E の実践（2026-12-24 公開、https://note.com/mine_unilabo/n/n998de4eb3c09 ）
 - reader_problem: AI エージェントに任せる仕事を実装だけでなくレビュー・QA に広げ、検証の仕組みを改善・再利用したい開発チームの EM・TL・開発者。既知の警告や表示崩れが残る環境で、依存の更新をどう確かめるかも具体例として扱う
 - central_claim: 私たちのチームでは AI エージェントに任せる仕事を実装からレビュー・QA にも広げている。QA の一つとして、以前から使っていた E2E を、更新前後の結果を比べる仕組みに発展させ、使う中で改善して次の開発へつなげる。具体例として、依存更新前後の比較で不具合を検出し、判定自体を検証・修正し、別の更新で再利用・拡張した経緯を伝える
 - claim_boundary: required
