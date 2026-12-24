@@ -3,7 +3,7 @@ title: "AIレビューの「指摘しない」を設計する：River ReviewのS
 emoji: "🔕"
 type: "tech"
 topics: ["ai駆動開発", "codereview", "claudecode", "aiエージェント"]
-published: false
+published: true
 ---
 
 AIレビューのSkill（AIに渡すレビュー手順を書いた `SKILL.md`）やルールに指摘条件を足すと、対策済みのコードや担当外の話まで指摘されることがあります。
