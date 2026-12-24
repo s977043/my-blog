@@ -218,7 +218,7 @@ PlanGateには変更単位の情報はかなり残ります。
 
 ## 逆に、変更実行の証跡は厚く持っている
 
-私が開発しているPlanGateでは、実装前に変更範囲と受入条件を決め、計画を変えた理由や検証結果を残します。後から「なぜこの変更をしたか」をたどるための記録です。そこから「今も有効な仕様」を知るには、その後の変更も確認する必要があります。
+一方で、私が開発しているPlanGateは **Change Executionのprovenance** を厚く残す設計です。
 
 plan phaseでは、PBI INPUTから `plan.md` / `todo.md` / `test-cases.md` を生成します。その後もReview、Approval、Execution、Verification、Evidenceという境界を持ち、
 
