@@ -6,10 +6,10 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 
 ## Summary
 
-- Seeds: 42
-- Explicit provenance contract: 34
+- Seeds: 43
+- Explicit provenance contract: 35
 - Legacy seeds: 8
-- Promotion edges: 25
+- Promotion edges: 26
 - Seeds with open author input gate: 7
 
 ## Seeds
@@ -51,6 +51,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 | `seed-20261213-ai-review-ground-truth-design` | 2026-12-13 | seed | mixed | verified | 0 | evidence, tutorial, analysis | AIコードレビューの正解データをどう設計するか：検出率100%でも追加効果を測れなかった理由 | `article_seeds/ai-driven-development/2026-12-13-ai-review-ground-truth-design.md` | 0 |
 | `seed-20261214-fabric-broken-aggregate-checks` | 2026-12-14 | seed | experience | observed | 0 | experience, evidence | AI エージェントの実験記録を Fabric で集計し、壊れた集計を見抜く | `article_seeds/ai-driven-development/2026-12-14-fabric-broken-aggregate-checks.md` | 1 |
 | `seed-20261220-ai-review-checklist-quality` | 2026-12-20 | seed | experience | observed | 1 | analysis, experience | AIレビューにチェックリストを追加すると、品質は本当に上がるのか | `article_seeds/ai-driven-development/2026-12-20-ai-review-checklist-quality.md` | 0 |
+| `seed-20261224-ai-driven-development-experience` | 2026-12-24 | seed | experience | observed | 0 | experience | AIに実装を任せるほど、これまでの経験を使うようになった | `article_seeds/ai-driven-development/2026-12-24-ai-driven-development-experience.md` | 1 |
 | `seed-20261103-omikuji-lockfile-repair` | 2026-11-03 | seed | external | verified | 0 | analysis | pnpmの重複lock修復と検証範囲を分ける | `article_seeds/app-development/2026-11-03-omikuji-lockfile-repair.md` | 1 |
 | `seed-20261209-r0-routing-all-inputs` | 2026-12-09 | seed | experience | verified | 0 | tutorial | エージェント構成の選択ルールを全入力で実行する | `article_seeds/dat-routing/2026-12-09-r0-routing-all-inputs.md` | 1 |
 | `seed-20260911-media-operating-system-boundaries` | 2026-09-11 | seed | experience | observed | 0 | experience, analysis | Webメディアを4つのリポジトリに分けた。分けたかったのはコードではなく「変更理由」だった | `article_seeds/media-operating-system/2026-09-11-four-repository-media-operating-system.md` | 1 |
@@ -86,6 +87,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 - `seed-20261211-qa-agent-verify-the-verifier` → articles_note/published/n5a56c958a7da.md
 - `seed-20261211-surface-ultra-hybrid-qa` → articles/surface-ultra-hybrid-qa.md
 - `seed-20261214-fabric-broken-aggregate-checks` → articles/fabric-broken-aggregate-checks.md
+- `seed-20261224-ai-driven-development-experience` → articles_note/new/ai-driven-development-experience-note.md
 
 ## Warnings
 
