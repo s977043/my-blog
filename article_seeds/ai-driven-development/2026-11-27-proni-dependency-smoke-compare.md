@@ -62,6 +62,7 @@ article_type_candidates:
 - slug: PRONI-dependency-smoke-compare
 - article_type: experience
 - 仮タイトル: AIエージェントに任せる仕事を広げる。E2Eを使ったQAの実践
+- 公開タイトル: AI エージェントに任せる仕事を QA へ広げる。更新前後を比べる E2E の実践（2026-12-24 公開、https://note.com/mine_unilabo/n/n998de4eb3c09 ）
 - reader_problem: AI エージェントに任せる仕事を実装だけでなくレビュー・QA に広げ、検証の仕組みを改善・再利用したい開発チームの EM・TL・開発者。既知の警告や表示崩れが残る環境で、依存の更新をどう確かめるかも具体例として扱う
 - central_claim: 私たちのチームでは AI エージェントに任せる仕事を実装からレビュー・QA にも広げている。QA の一つとして、以前から使っていた E2E を、更新前後の結果を比べる仕組みに発展させ、使う中で改善して次の開発へつなげる。具体例として、依存更新前後の比較で不具合を検出し、判定自体を検証・修正し、別の更新で再利用・拡張した経緯を伝える
 - claim_boundary: required
