@@ -9,7 +9,7 @@
 // を検証する。設計: docs/publish-readiness-gate-design.md
 //
 // ■ ルール（段階導入・WARN から開始）
-//   - reviews/zenn/<slug>.md が無い / readiness コメントが無い → skip（旧 /review-article 資産・WF 未実行。段階導入）
+//   - reviews/zenn/<slug>.md が無い → skip。ファイルはあるが判定コメントが無い → WARN（未判定）
 //   - blocked=true  → WARN。STRICT=1 のときのみ FAIL(exit 1)（pace ゲート #391/#393 と同じ設計思想）
 //   - blocked が true/false 以外（unknown 等） → WARN（判定不能。非ブロッキング）
 //   - articleHash != 現記事の blob hash（git hash-object） → 後述の「正規化比較」で本文差分の有無を確かめ、
@@ -91,7 +91,7 @@ function isPublishedTrue(md) {
 //   resolveRecordedNormalizedHash?,       // (blobSha) => 同形式の hash | null（復元不能なら null）
 // }
 // returns: { slug, status: 'ok'|'blocked'|'unknown'|'stale'|'stale-unresolved'
-//                          |'skip-no-review'|'skip-no-record', msg }
+//                          |'skip-no-review'|'missing-record', msg }
 function evaluateTarget(target) {
   const { slug, articleHash, hasReviewFile, readiness } = target;
   if (!hasReviewFile) {
@@ -104,8 +104,8 @@ function evaluateTarget(target) {
   if (!readiness) {
     return {
       slug,
-      status: "skip-no-record",
-      msg: "readiness コメント無し（旧 /review-article 資産 or WF 未実行）。skip（段階導入）",
+      status: "missing-record",
+      msg: "判定不能: publish-readiness コメントなし。/review-improve-loop で現稿のレビュー結果を記録し、再確認してください",
     };
   }
   if (readiness.blocked === "true") {
@@ -399,16 +399,16 @@ function selfTest() {
     "# 見出し\n\npublished: true\n",
   );
 
-  // 6) readiness コメント無し → skip-no-record
+  // 6) readiness コメント無し → missing-record
   assertEq(
-    "case no-record → skip-no-record",
+    "case no-record → missing-record",
     evaluateTarget({
       slug: "no-record",
       articleHash: "cccccccccccccccccccccccccccccccccccccccc",
       hasReviewFile: true,
-      readiness: null,
+      readiness: parseReadiness(read("review-no-record.md")),
     }).status,
-    "skip-no-record",
+    "missing-record",
   );
 
   // 7) reviews ファイル自体が無い → skip-no-review

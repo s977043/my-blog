@@ -30,6 +30,11 @@ function captureSnapshot(article, cwd = process.cwd()) {
   const absoluteArticle = path.join(repoRoot, articlePath)
   if (!fs.existsSync(absoluteArticle)) throw new Error(`article not found: ${articlePath}`)
 
+  if (fs.realpathSync(absoluteArticle) !== path.join(fs.realpathSync(repoRoot), articlePath) ||
+      !fs.statSync(absoluteArticle).isFile() || fs.statSync(absoluteArticle).nlink !== 1) {
+    throw new Error(`expected an unlinked regular article: ${articlePath}`)
+  }
+
   const branch = git(['branch', '--show-current'], repoRoot) || 'DETACHED'
   const headSha = git(['rev-parse', 'HEAD'], repoRoot)
   const articleSha256 = sha256File(absoluteArticle)
@@ -80,6 +85,16 @@ function selfTest() {
     fs.writeFileSync(path.join(root, article), '# Example\n\nfirst\n')
     git(['add', article], root)
     git(['commit', '-q', '-m', 'init'], root)
+
+    const assert = require('node:assert/strict')
+    const mirror = path.join(root, 'articles_note', 'drafts')
+    fs.mkdirSync(mirror)
+    const target = path.join(mirror, 'mirror.md')
+    fs.writeFileSync(target, 'read only')
+    fs.symlinkSync(target, path.join(articleDir, 'alias.md'))
+    assert.throws(() => captureSnapshot('articles_note/new/alias.md', root), /unlinked regular article/)
+    fs.linkSync(target, path.join(articleDir, 'hard.md'))
+    assert.throws(() => captureSnapshot('articles_note/new/hard.md', root), /unlinked regular article/)
 
     const initial = captureSnapshot(article, root)
     if (compareSnapshot(captureSnapshot(article, root), initial).length !== 0) {

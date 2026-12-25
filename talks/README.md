@@ -204,6 +204,15 @@ npm run check:talk -- ai-review-flow
 
 ## Render / Rehearsal
 
+ローカルPDF生成は、既存のMarp互換 `deck.md` を使う標準コマンドに揃える。
+
+```bash
+npm run test:talk-render
+npm run render:talk -- <slug>
+```
+
+CLIの準備、生成物・manifestの確認、安全なローカル画像利用、実レンダリングのスモーク手順は [レンダリング運用](rendering.md) を参照する。コマンドは依存関係を自動取得せず、生成成功をRender Verification PASSにしない。
+
 ### Render
 
 可能ならPDFまたは画像へ書き出し、clipping、overlap、actual font size、margin、contrast、missing visualを確認する。

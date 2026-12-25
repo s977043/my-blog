@@ -71,11 +71,13 @@ jobs:
           npm run test:article-sentence-style
           npm run test:article-seed-placeholders
           npm run test:article-plan
+          npm run test:article-author-intent
           npm run test:article-graph
           npm run test:channel-metrics-link
           npm run test:note-wxr
           npm run test:reader-review-targets
           npm run test:due
+          npm run test:audit
           npm run test:learnings-promotion
           npm run test:growth-signals
           npm run test:talk

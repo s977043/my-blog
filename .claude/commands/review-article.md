@@ -46,6 +46,8 @@ argument-hint: <article-slug> (articles/ 配下のファイル名 .md 抜き)
    ```
    不一致なら **commit を作らず停止**（並列セッション干渉、`memory/project_parallel_session_metrics.md` Round 5 参照。memory/ はリポジトリ外の個人領域）。
 
+   委譲前に `node scripts/check-article-author-intent.js "articles/$1.md"` を実行し、`docs/content-channel-strategy.md`「ホスト共通の実行契約」に従う。確認待ち・判定不能では主題レビューの委譲を止め、著者の確認後に再判定する。
+
 3. `article-reviewer` エージェントを起動し、以下を委譲:
    - `articles/$1.md` を読む
    - **構成の正本として `docs/article-guides/zenn-structure-best-practices.md` を必ず読む**
@@ -56,20 +58,22 @@ argument-hint: <article-slug> (articles/ 配下のファイル名 .md 抜き)
    - 3ペルソナでレビュー
    - `reviews/zenn/$1.md` を生成（既存があれば上書き）
    - フォーマットは `.claude/agents/article-reviewer.md` 準拠
-   - 初稿レビューでは `Draft Article Plan` を基準に主張のずれと不足情報を確認する
+   - 初稿レビューでは `Draft Article Plan` を基準に主張のずれと不足情報を確認する。「初稿後の著者回答」があれば、正本の比較基準の優先順に従う
    - `:::message` / `:::details` / table は読みやすさと再現性に効く場合だけ提案し、装飾目的で機械適用しない
    - 構成ガイドは固定テンプレートとして強制せず、記事タイプ・検索意図・読者を優先する
 
 4. PR作成ゲートの確認 & コミット
    新規記事では、コミット前に同節の作成ゲートを確認する。不足があればコミットもPR作成もせず、不足項目と `SEED_PATH` を報告する。
 
-   Bash の呼び出し間でシェル変数は残らないため、`SEED_PATH` はこのブロックで再計算する。対象Planがベースブランチにない場合は、このコミットへ該当Seedも含める。Planが未追跡・未コミットのままならPRゲートを通過したとみなさない。対象外のときは `# 新規記事のみ` の4行を実行しない。
+   Bash の呼び出し間でシェル変数は残らないため、`SEED_PATH` はこのブロックで再計算する。対象Planがベースブランチにない場合は、このコミットへ該当Seedも含める。Planがベースブランチにあっても、初稿後の著者回答を追記したSeedは含める。ただし含めるのは回答の節への追記だけで、Plan本体の書き換えや別Planの変更があれば止めて報告する。`PRONI-` の記事は、伏せ字の確認（`proni-official-precheck`）を済ませてから著者が stage する。Planが未追跡・未コミットのままならPRゲートを通過したとみなさない。対象外のときは、`# 新規記事のみ` の行から次の空行までを実行しない。
    ```bash
    # 新規記事のみ
    SEED_PATH=$(git grep --untracked -lE "^## (Draft|Approved) Article Plan: zenn/$1$" -- article_seeds)
    : "${SEED_PATH:?Plan未検出: zenn/$1}"
    [ "$(printf '%s\n' "$SEED_PATH" | wc -l)" -eq 1 ] || { echo "Plan候補が複数: $SEED_PATH"; exit 1; }
    git grep -qE "^## (Draft|Approved) Article Plan: zenn/$1$" origin/main -- "$SEED_PATH" || git add "$SEED_PATH"
+   # 初稿後の著者回答を追記した場合。回答の節への追記以外の差分があれば止める
+   git diff --quiet HEAD -- "$SEED_PATH" || { node scripts/check-article-author-intent.js --answer-diff "articles/$1.md" && git add "$SEED_PATH"; } || exit 1
 
    git add reviews/zenn/$1.md
    git commit -m "docs(reviews): add 3-persona review for $1"
