@@ -271,3 +271,9 @@ Co-Authored-By: <Model name and byline> <noreply@anthropic.com>
 
 - **開発フロー自己採点の基準**: `docs/loop-audit/rubric.md` — 開発フローを印象でなく観測可能な条件で採点するルーブリック（採点結果は同ディレクトリ）
 - **Skill / Agent / Command定義**: `.claude/skills/*/SKILL.md`, `.claude/agents/*.md`, `.claude/commands/*.md`
+
+### Zenn の最終レビュー記録（Claude Code・Codex 共通）
+
+両ホストとも最終判定の保存時はリポジトリ直下で `node scripts/readiness-record.js <slug> < review.json` を使う。標準出力の1行を reviews/zenn/<slug>.md の先頭に置く。旧ヘッダのみ置換し、レビュー本文・履歴は保つ。生成に失敗したら記録を変更しない。最後に `npm run check:publish-readiness -- <slug>` で現稿と照合する。
+
+入力は次の8項目のJSON。レビュー開始時に git hash-object articles/<slug>.md で articleHash を固定する。loops は改善回数、reviewedAt は最終確認のUTC時刻（秒単位のISO形式）。humanized は Humanize 点検完了、readthrough は独立通読通過、verifiedReview は最終レビュー成功の真偽値。must と high は最終レビューの各件数（重複なし）。未実施を成功や0件として補完しない。件数不明なら記録を生成しない。本文変更後は再レビューする。判定は公開許可を兼ねない。
