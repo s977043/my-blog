@@ -76,7 +76,7 @@
       "due": "2026-12-07T21:00:00+09:00",
       "what": "学びの昇格レポートの月次実行（npm run report:learnings-promotion）。§3 月次の記録に 1 行足し、候補テーマ数（11 月: 6）が減ったかを記録する。減っていなければ 2 か月連続になるので案 B（状態タグ）を提案する。次月分の項目を足す",
       "source": "docs/agent-growth-harness.md §5（#779、2026-10-07 ユーザー決定）",
-      "done": false
+      "done": true
     },
     {
       "id": "reader-review-2026-10-16",
@@ -125,6 +125,13 @@
       "due": "2026-12-12T00:10:28+09:00",
       "what": "X @mine_take の note 告知（n37227faff87e、AIで広がった2026 応募作）の 72h 計測: X のリンククリックとインプレッション、note のスキ数。投稿は 12-09 00:09:28。この期限から 6 時間以内（12-12 06:10 まで）に取る",
       "source": "ai-marketing-os experiments/2026/12/EXP-20261208-001.yaml",
+      "done": true
+    },
+    {
+      "id": "learnings-promotion-2027-01",
+      "due": "2027-01-07T21:00:00+09:00",
+      "what": "学びの昇格レポートの月次実行（npm run report:learnings-promotion）。§3 月次の記録に 1 行足し、候補テーマ数（12 月: 6）が減ったかを記録する。案 B（状態タグ）の採否が決まっていなければあわせて確認する。次月分の項目を足す",
+      "source": "docs/agent-growth-harness.md §5（#779、2026-10-07 ユーザー決定）",
       "done": false
     }
   ]
