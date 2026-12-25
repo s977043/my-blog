@@ -41,7 +41,7 @@
     "test:sync-release-zenn": "bash scripts/test-sync-release-zenn.sh",
     "test:gh-guard": "bash scripts/hooks/claude-gh-account-guard.test.sh",
     "check:publish-readiness": "node scripts/check-publish-readiness.js",
-    "test:publish-readiness": "node scripts/check-publish-readiness.js --self-test",
+    "test:publish-readiness": "node scripts/check-publish-readiness.js --self-test && node scripts/test-readiness-record.js",
     "check:article-humanizer-contract": "node scripts/check-article-humanizer.js",
     "check:article-sentence-style": "node scripts/check-article-sentence-style.js",
     "test:article-sentence-style": "node scripts/check-article-sentence-style.js --self-test",
