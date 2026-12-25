@@ -876,6 +876,30 @@
       "legacy": false
     },
     {
+      "id": "seed-20261222-approval-vs-verification-display",
+      "path": "article_seeds/ai-driven-development/2026-12-22-approval-vs-verification-display.md",
+      "title": "AI の承認は、何を確認したと言えるのか",
+      "date": "2026-12-22",
+      "status": "seed",
+      "topics": [
+        "ai-driven-development",
+        "plangate",
+        "river-review"
+      ],
+      "source": "experience",
+      "source_url": "",
+      "source_ref": "s977043/PlanGate#1722",
+      "evidence_status": "observed",
+      "promoted_to": [],
+      "article_type_candidates": [
+        "experience",
+        "analysis"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
       "id": "seed-20261224-ai-driven-development-experience",
       "path": "article_seeds/ai-driven-development/2026-12-24-ai-driven-development-experience.md",
       "title": "AIに実装を任せるほど、これまでの経験を使うようになった",
