@@ -132,6 +132,7 @@ AIエージェント（Claude Code / Codex / その他）がこのリポジト�
 - 2026-09-24 — my-blog の gh hook が操作先を見ずに s977043 へ戻していた。#689 で操作先 owner を判定するよう修正
 - 2026-10-05 — クラウドの routine の GitHub 連携はローカルの gh アカウントとは別設定。連携が kominem-unilabo だと結果の PR 化が 403 で失われる
 - 2026-12-13 — active が s977043 でも push・マージが kominem-unilabo で失敗（原因未特定）。同じ Bash 内で `gh auth switch -u s977043` してから再試行する
+- 2026-12-25 — worktree からのマージは `-R` を付ける（付けないとマージ成功でも exit 1）。他セッションの PR への main 取り込みは `gh pr update-branch` を先に試す
 
 ### F. review / 記事品質 / convention
 **現行正本**: `.claude/agents/*` / `AGENTS.md` §表現規約
@@ -188,6 +189,7 @@ AIエージェント（Claude Code / Codex / その他）がこのリポジト�
 - 2026-11-02 — 公開済み記事に足す理由は、記事本文か一次情報にある主張から引く
 - 2026-12-11 — 複数 worktree で Zenn プレビューを開くと `localhost:8123` が別 worktree を返す。`127.0.0.1` で開き slug を確かめる
 - 2026-12-14 — main で先に壊れた必須チェック（`check:article-graph` の再生成漏れ）が無関係な PR のマージを止める。`--admin` で迂回せず同じ PR で再生成して通す
+- 2026-12-25 — 期日の登録（`docs/due-items.json`）は main に入るまで効かない。未 push のまま期日を1か月過ぎた
 ---
 
 ## 🧭 学びエントリ
@@ -888,6 +890,27 @@ done
 **対策/学び**: issue やコメントの操作だけでファイルを編集しない作業は、`use_worktree: false` で起動する。ファイルを編集する作業は、空きを増やしてから worktree で起動する。
 
 **根拠**: #1090 項目 3 の記録作業（2026-12-22）
+
+### 2026-12-25 — 期日の登録は main に入るまで効かない [Workflow][Gotcha]
+
+**観察**: 2026-11-18 に `docs/due-items.json` へ計測の期日（11-21）を足すコミットを作ったが、push も PR もされなかった。ブランチ `chore/due-note-nc8667790bca5-x-measure` はローカルに残り、期日を1か月過ぎるまで気づかなかった。SessionEnd の `unpushed_commits` は 11-19・12-06・12-16 の3回記録されていたが、処理されなかった。
+
+**対策/学び**:
+- `npm run check:due` は実行した checkout の `docs/due-items.json` しか読まない。期日を登録したら、同じセッションで PR を出してマージまで確かめる。マージを待てないときは、起こす手段（スケジュール、ユーザーへのリマインド依頼）を先に用意する
+- SessionStart の「未処理のシグナル」に `unpushed_commits` があれば、期日を含むコミットでないかを先に見る
+
+**根拠**: ローカルコミット 94e325e（未 push）、growth signals `unpushed:2138da4aa5c4` ほか2件、2026-10-05・2026-11-02 のエントリ
+
+### 2026-12-25 — worktree からのマージは `-R` を付け、他セッションの PR は `update-branch` で main を取り込む [Workflow][Gotcha]
+
+**観察**: worktree から `gh pr merge <n> --squash --delete-branch` を実行し、マージは成功したのに exit 1 で終わる事象が 2 回起きた（PR のブランチを checkout 中は `'main' is already used by worktree`、detached HEAD では `could not determine current branch`）。detached HEAD の場合と `-R` での回避は `docs/pr-operations.md` に既に書いてあったが、マージ前に読んでいなかった。`-R s977043/my-blog` を付けた 6 本では起きなかった。同じ日、他セッションが作った PR 3 本に main を取り込んだ。2 本は `gh pr update-branch` で済み、1 本は `docs/article-graph.md` が競合して失敗した。
+
+**対策/学び**:
+- マージの前に `docs/pr-operations.md` §`gh pr merge` 直前チェックリストを読む（`CLAUDE.md` の索引が求めている手順）
+- worktree からは `gh pr merge <n> -R s977043/my-blog --squash --delete-branch` で実行する。失敗に見えても再実行せず、`gh pr view <n> --json state` で確かめる
+- 他セッションの PR ブランチは別の worktree が checkout していて手元で切り替えられない。main の取り込みは `gh pr update-branch` を先に試し、競合したら一時ブランチで解消して PR ブランチへ push する（手順は `docs/pr-operations.md`）
+
+**根拠**: #1216・#1218（エラー発生）、#1217・#1219・#1220・#1198・#1211・#1107（`-R` 付きで発生なし）、#1107 のマージコミット 2502e8b
 
 ---
 

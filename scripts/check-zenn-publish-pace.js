@@ -4,10 +4,10 @@
 // ■ 観点
 //   A) 件数モード（従来）: 「この deploy / 過去 24h で何本 publish するか」
 //      1) diff モード（BASE_REF 設定時・推奨／CI の release/zenn 宛 PR 用）
-//         `git diff <BASE_REF>...HEAD` で「この PR が BASE に新規に持ち込む published:false→true 差分」を数える。
+//         `git diff <BASE_REF>...HEAD` で「この PR が BASE に新規に持ち込む公開記事（公開状態での追加を含む）」を数える。
 //         実 deploy（release/zenn への merge）で公開される記事数を**日付非依存**で直接計測できる。
 //      2) date モード（BASE_REF 未設定時・後方互換／`npm run check` 集約・ローカル確認用）
-//         `git log --since=24h` で過去 24h の切替コミットを数える（参考値）。
+//         `git log --since=24h` で過去 24h の新規公開コミットを数える（参考値）。
 //   B) 間隔モード（本ファイル後半・2026-08-28 追加）: 「前回公開から何時間経ったか」
 //      release/zenn 上の直近 publish コミットの committer date と現在時刻の**実経過時間**を測る。
 //
@@ -78,7 +78,7 @@ function repoRoot() {
 
 // ── published フリップ判定 ──
 //
-// 「published: false → true」は間隔判定の**唯一の入力**なので、表記ゆれで取りこぼすと
+// 公開状態は間隔判定の入力なので、表記ゆれで取りこぼすと
 // 「前回公開を見つけられず OK/unknown」に化ける。完全一致ではなく正規化して比較する（D-3）。
 //   許容: `published:  true` / 末尾空白・CR / `published: "true"` / `published: 'true'`
 //   非許容: `published: true-ish` のような別トークン（前方一致に緩めると誤検出するため値は完全一致）
@@ -91,9 +91,29 @@ function parsePublishedValue(rawLine) {
   return { sign: m[1], value };
 }
 
-// diff/show テキストから `-published: false` + `+published: true` ペアを 1 件として数える共通ロジック。
+// 既存記事の切替と公開状態でのファイル追加を別々に判定する。
+// git show のコミットメッセージを除き、異なる記事の削除行と追加行を組み合わせない。
 function countFlipsInDiffText(diff) {
-  const lines = diff.split('\n');
+  const files = diff.split(/^diff --git /m);
+  if (files.length > 1) files.shift();
+  return files.reduce((total, file) => total + countFilePublishes(file), 0);
+}
+
+function countFilePublishes(file) {
+  const lines = file.split('\n');
+  if (/^new file mode /m.test(file)) {
+    // #1205: 下書きが release に存在しないため -published: false はない。
+    const start = lines.findIndex(line => line.startsWith('@@ ')) + 1;
+    if (!start || lines[start].trimEnd() !== '+---') return 0;
+    let published = false;
+    for (const line of lines.slice(start + 1)) {
+      if (line.trimEnd() === '+---') return published ? 1 : 0;
+      const field = parsePublishedValue(line);
+      if (field) published = field.value === 'true';
+    }
+    return 0;
+  }
+
   let flips = 0;
   let sawMinus = false;
   for (const line of lines) {
@@ -123,7 +143,7 @@ function collectDateMode() {
   let totalFlips = 0;
   const detail = [];
   for (const sha of commits) {
-    const show = execSync(`git show ${sha} --unified=0 -- 'articles/*.md'`, { encoding: 'utf8' });
+    const show = execSync(`git show ${sha} --no-renames --unified=0 -- 'articles/*.md'`, { encoding: 'utf8' });
     const flips = countFlipsInDiffText(show);
     if (flips > 0) {
       totalFlips += flips;
@@ -131,31 +151,34 @@ function collectDateMode() {
       detail.push(`  ${sha.slice(0, 7)} (${flips}件) ${subject}`);
     }
   }
-  return { totalFlips, detail, label: '過去 24h で published: false → true 切替（date モード・参考値）' };
+  return { totalFlips, detail, label: '過去 24h の新規公開（追加・切替）（date モード・参考値）' };
 }
 
 // ── diff モード（BASE_REF 設定時・推奨） ──
 function collectDiffMode(baseRef) {
+  // slug が変わると別記事になる。履歴・件数・内訳とも rename を削除と追加に分ける。
   // BASE...HEAD = merge-base(baseRef, HEAD) から HEAD。= この PR が baseRef に新規に持ち込む純差分。
   const diff = execSync(
-    `git diff ${baseRef}...HEAD --unified=0 -- 'articles/*.md'`,
+    `git diff ${baseRef}...HEAD --no-renames --unified=0 -- 'articles/*.md'`,
     { encoding: 'utf8' },
   );
   const totalFlips = countFlipsInDiffText(diff);
   // どの記事が新規公開されるかの内訳（+published: true を含むファイル名を拾う）
   const detail = [];
   const nameDiff = execSync(
-    `git diff ${baseRef}...HEAD --name-only -- 'articles/*.md'`,
+    `git diff ${baseRef}...HEAD --no-renames --diff-filter=AM --name-only -- 'articles/*.md'`,
     { encoding: 'utf8' },
   ).split('\n').filter(Boolean);
   for (const f of nameDiff) {
-    const fileDiff = execSync(`git diff ${baseRef}...HEAD --unified=0 -- '${f}'`, { encoding: 'utf8' });
+    const fileDiff = execFileSync('git', [
+      'diff', baseRef + '...HEAD', '--no-renames', '--unified=0', '--', f,
+    ], { encoding: 'utf8' });
     if (countFlipsInDiffText(fileDiff) > 0) detail.push(`  + ${f}`);
   }
   return {
     totalFlips,
     detail,
-    label: `diff(${baseRef}...HEAD) で新規 published: false → true（実 deploy で公開される記事数）`,
+    label: `diff(${baseRef}...HEAD) で新規公開（追加・切替）（実 deploy で公開される記事数）`,
   };
 }
 
@@ -261,7 +284,7 @@ function ensureFreshReleaseRef({ refIsRemote }) {
   };
 }
 
-// release/zenn 上で「published: false → true を含む直近のコミット」を返す。
+// release/zenn 上で新規公開を含む直近のコミットを返す。
 // そのコミットが release/zenn に載った時刻 ≒ Zenn deploy 発火時刻 = 前回公開時刻。
 // 見つからない／ref を解決できない場合は null（＝判定不能。OK にはしない）。
 //
@@ -308,7 +331,7 @@ function findLastPublishOnRelease() {
   );
   for (const line of log.split('\n').filter(Boolean)) {
     const [sha, iso, ...rest] = line.split('\t');
-    const show = execSync(`git show -m --first-parent ${sha} --unified=0 -- 'articles/*.md'`, {
+    const show = execSync(`git show -m --first-parent ${sha} --no-renames --unified=0 -- 'articles/*.md'`, {
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
     });
@@ -624,6 +647,37 @@ function rmrf(dir) {
 }
 
 function hermeticCases(eq) {
+  // #1205: release に下書きがない記事を公開状態で追加した。
+  {
+    const dir = makeFixtureRepo();
+    try {
+      writeArticle(dir, 'older', 'false');
+      commitAt(dir, 'seed', 96);
+      git(dir, ['switch', '-q', '-c', 'release/zenn']);
+      writeArticle(dir, 'older', 'true');
+      commitAt(dir, 'old flip', 72);
+      writeArticle(dir, 'direct', 'true');
+      commitAt(dir, 'direct publish', 18);
+      git(dir, ['switch', '-q', '-c', 'pending']);
+      writeArticle(dir, 'draft', 'false', 'published: true');
+      commitAt(dir, 'draft with example', 2);
+      const env = { STRICT: '1', BASE_REF: 'release/zenn' };
+      eq('[git] 下書き本文の例は公開ではない', runMain(dir, env).code, 0);
+      git(dir, ['mv', 'articles/direct.md', 'articles/renamed.md']);
+      commitAt(dir, 'new slug', 1);
+      eq('[git] 公開済みでも別slugへの追加は新規', runMain(dir, env).code, 1);
+      git(dir, ['switch', '-q', '-c', 'direct-add', 'release/zenn']);
+      writeArticle(dir, 'next', 'true');
+      commitAt(dir, 'next direct publish', 1);
+      const result = runMain(dir, env);
+      eq('[git] #1205 直近の公開は72h前でなく18h前', /経過: 18\.\dh/.test(result.out), true);
+      eq('[git] 新規追加も公開予定に含む', result.out.includes('+ articles/next.md'), true);
+      eq('[git] 18h後の新規追加はSTRICTで停止', result.code, 1);
+    } finally {
+      rmrf(dir);
+    }
+  }
+
   // ── fixture A: 18h 前に publish（＝事故と同じ構成） ──
   {
     const dir = makeFixtureRepo();
@@ -846,6 +900,12 @@ function selfTest() {
   const eq = (name, got, want) =>
     t.push({ name, ok: JSON.stringify(got) === JSON.stringify(want), got, want });
 
+  const added = ['diff --git a/a b/a', 'new file mode 100644', '--- /dev/null', '+++ b/a', '@@ -0,0 +1,3 @@'];
+  const countAdded = (...lines) => countFlipsInDiffText([...added, ...lines].join('\n'));
+  eq('新規追加の引用符・CRLF', countAdded('+---\r', '+published: "true"\r', '+---\r'), 1);
+  eq('新規追加の本文は無視', countAdded('+---', '+published: false', '+---', '+published: true'), 0);
+  eq('front matterなしは無視', countAdded('+text', '+published: true'), 0);
+  eq('別ファイルの行は組にしない', countFlipsInDiffText('diff --git a/a b/a\n-published: false\ndiff --git a/b b/b\n+published: true'), 0);
   // --- 既存ロジックの回帰（flip カウント） ---
   eq(
     'flip を 1 件と数える',
