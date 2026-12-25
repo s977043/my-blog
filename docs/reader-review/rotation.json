@@ -41,6 +41,14 @@
       "last_reviewed": "2026-11-04",
       "report": "reviews/reader/2026-11-04.md"
     },
+    "https://note.com/mine_unilabo/n/n288c21a89778": {
+      "last_reviewed": "2026-12-25",
+      "report": "reviews/reader/2026-12-25.md"
+    },
+    "https://qiita.com/s977043/items/00819aef2e6a29756dc9": {
+      "last_reviewed": "2026-12-25",
+      "report": "reviews/reader/2026-12-25.md"
+    },
     "https://qiita.com/s977043/items/05934596111b9065465d": {
       "last_reviewed": "2026-10-02",
       "report": "reviews/reader/2026-10-02.md"
@@ -60,6 +68,10 @@
     "https://qiita.com/s977043/items/3ed2cb58d22ac41fe2e1": {
       "last_reviewed": "2026-10-15",
       "report": "reviews/reader/2026-10-15.md"
+    },
+    "https://qiita.com/s977043/items/43e56cbb1bc22e0ff533": {
+      "last_reviewed": "2026-12-25",
+      "report": "reviews/reader/2026-12-25.md"
     },
     "https://qiita.com/s977043/items/4e89a93c2ebfb928e2b1": {
       "last_reviewed": "2026-10-15",
@@ -148,6 +160,14 @@
     "https://zenn.dev/minewo/articles/ai-review-gate-not-called": {
       "last_reviewed": "2026-11-05",
       "report": "reviews/reader/2026-11-05.md"
+    },
+    "https://zenn.dev/minewo/articles/ai-review-rate-limit-fallback": {
+      "last_reviewed": "2026-12-25",
+      "report": "reviews/reader/2026-12-25.md"
+    },
+    "https://zenn.dev/minewo/articles/ai-second-brain-multi-agent-memory": {
+      "last_reviewed": "2026-12-25",
+      "report": "reviews/reader/2026-12-25.md"
     }
   }
 }
