@@ -159,6 +159,10 @@ my-blog の外にある資料（個人リポジトリのドキュメントや調
 - Technical
 - Accessibility
 
+## Google スライド・動画で作る場合
+
+Marp ではなく Google スライドや PPTX、Google Vids の動画で仕上げる短い発表は、`.claude/skills/lt-slides/SKILL.md` を使う。成果物は `talks/` に置かない。
+
 ## 既存Skillの再利用
 
 - `.claude/skills/article-domain-review/SKILL.md`
