@@ -27,7 +27,7 @@
 
 | 案                                                   | 内容                                                                                                                      | 長所                                 | 短所                                                                            |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------- |
-| **A. reviews/zenn/<slug>.md 先頭に機械可読コメント** | Record フェーズが `<!-- publish-readiness: blocked=false mustHigh=0 verified=true reviewedSha=<sha> -->` を md 先頭に書く | 既存追跡ファイルに同居・追加実装最小 | reviews と記事の鮮度ズレ（後述・論点2）。学び「記事PRにreview同梱しない」と緊張 |
+| **A. reviews/zenn/<slug>.md 先頭に機械可読コメント** | Record フェーズが `<!-- publish-readiness: blocked=false mustHigh=0 verified=true articleHash=<blob-sha> -->` を md 先頭に書く | 既存追跡ファイルに同居・追加実装最小 | reviews と記事の鮮度ズレ（後述・論点2）。学び「記事PRにreview同梱しない」と緊張 |
 | B. reviews-cache/（.gitignore） に JSON              | WF が機械可読 JSON を gitignore 領域に出力                                                                                | 記事PRに混ざらない                   | CI（他環境）から見えない＝CIゲートに使えない（致命的）                          |
 | C. 記事 front matter にメタ                          | 記事自身に `reviewState:` 等を持たせる                                                                                    | 記事と必ず同期                       | 記事本文を WF が書き換える＝主張不変原則と緊張・Zenn 無関係 frontmatter 混入    |
 
@@ -57,19 +57,19 @@
 ## 推奨設計（まとめ）
 
 1. **WF（Record フェーズ）**: `reviews/zenn/<slug>.md` 先頭に
-   `<!-- publish-readiness: blocked=<bool> mustHigh=<n> verified=<bool> reviewedSha=<sha> loops=<n> -->` を書く。
+   `<!-- publish-readiness: blocked=<bool> mustHigh=<n> verified=<bool> articleHash=<blob-sha> loops=<n> -->` を書く。
 2. **新スクリプト `scripts/check-publish-readiness.js`**:
    - 引数 or `BASE_REF=origin/release/zenn` の diff から「今回公開される記事」を特定（#393 の diff モードと同じ要領）。
    - 各記事の `reviews/zenn/<slug>.md` 先頭コメントを読む。
-     - コメントが無い（WF 未実行）→ skip（段階導入。将来 WARN 化検討）。
-     - `blocked=true` → WARN（将来 STRICT で FAIL）。
-     - `reviewedSha != 記事の最新 commit` → stale WARN。
+     - レビュー記録はあるが判定コメントが無い → WARN（未判定）。現稿を再レビューして判定を記録する。STRICT でも非ブロッキング。
+     - `blocked=true` → WARN（STRICT=1 で FAIL）。
+     - `articleHash` が異なる場合、published 行を除いた本文に差があれば stale WARN。
 3. **ci.yml**: release/zenn 宛 PR の step 群に `check:publish-readiness` を追加（pace ゲートの隣）。
 4. **package.json**: `check:publish-readiness` script を追加。
 
 ## 未解決・留意点
 
-- `/review-article`（旧コマンド）で作った reviews には readiness 行が無い → skip 対象。WF 経由記事のみ段階適用。
+- `/review-article`（旧コマンド）で作った reviews には readiness 行が無い → 未判定の WARN。レビュー記録自体が無ければ従来どおり skip。
 - 「stale 判定」の commit 比較は、記事の rename / 軽微な typo 修正でも stale 扱いになる。許容するか、frontmatter 以外の実質変更のみ見るか要検討。
 - 真に厳密にするなら公開時に WF を再実行すべきだが、コスト大。本設計は「WF を通した記事の判定を信頼するベストエフォート」。
 

@@ -20,11 +20,11 @@ argument-hint: <target: path or PR# or 説明> [観点]
 |---|---|---|---|
 | **L1（必須）** | 独立 Claude サブエージェント（`general-purpose` 等を `run_in_background`） | 自前・最も可用。白紙で検証しバイアス回避 | — |
 | **L2** | GitHub 上の bot（Gemini Code Assist / Copilot） | PR 連動で安定。PR がある場合に活用 | PR が無ければ skip |
-| **L3（補助）** | CLI（Codex `codex:codex-rescue` / Gemini CLI） | 補助。**429/trust エラーは即フォールバック**（リトライで粘らない） | skip して L1+L2 で続行 |
+| **L3（補助）** | CLI（Codex `codex:codex-rescue` / Antigravity CLI `agy`） | 補助。**429/権限エラーは即フォールバック**（リトライで粘らない） | skip して L1+L2 で続行 |
 
 **最低 L1 ＋（PRがあれば L2）の 2 視点が揃えば判断可**。L3 が落ちてもブロックしない。
 
-> Gemini CLI 実務: 非対話は `--skip-trust` 必須、`pro` 容量切れ時は `-m gemini-2.5-flash`、プロンプトは stdin に流す。
+> Gemini 系の実務: Gemini CLI は `IneligibleTierError: UNSUPPORTED_CLIENT` で使えない（2026-10-11）。`agy --mode plan -p "<prompt>"` を使う。ヘッドレスの `agy` はファイル読み取りを自動で拒否するため、対象の本文をプロンプトに貼る。
 
 ## 手順
 
@@ -32,7 +32,7 @@ argument-hint: <target: path or PR# or 説明> [観点]
 2. **セルフレビュー**（自分の視点）: 対象を読み、所見を「分類 / 重大度 / 具体策」で構造化。
 3. **L1: 独立 Claude を起動**（`run_in_background: true`）。バイアス回避のため**自分の所見は渡さず白紙で検証**させる。観点・対象パスのみ渡し、**完了を待ってその所見を取得する**（統合前に必ず結果を回収）。
 4. **L2**: 対象に関連する PR（または現在のブランチの PR）があるなら、bot レビュー（`gh pr view --json reviews` / inline comments）を取得。無ければ skip。
-5. **L3（任意）**: 時間/価値が見合えば Codex か Gemini CLI を 1 つ。429/trust で失敗したら**即 skip**。
+5. **L3（任意）**: 時間/価値が見合えば Codex か `agy` を 1 つ。429/権限エラーで失敗したら**即 skip**。
 6. **統合**: 各視点を突き合わせ、**一致した指摘＝確度が高い**として優先。割れた点は両論を示し判断。重大度順に。
 7. 必要なら確定した修正だけ適用（対象が記事なら主張・強調を変えない＝`/review-improve-loop` の不変条件に準ずる）。
 
