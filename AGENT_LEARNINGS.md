@@ -189,6 +189,7 @@ AIエージェント（Claude Code / Codex / その他）がこのリポジト�
 - 2026-11-02 — 公開済み記事に足す理由は、記事本文か一次情報にある主張から引く
 - 2026-12-11 — 複数 worktree で Zenn プレビューを開くと `localhost:8123` が別 worktree を返す。`127.0.0.1` で開き slug を確かめる
 - 2026-12-14 — main で先に壊れた必須チェック（`check:article-graph` の再生成漏れ）が無関係な PR のマージを止める。`--admin` で迂回せず同じ PR で再生成して通す
+- 2026-12-23 — メジャー版をまたぐ `overrides` は audit が通っても動作を壊す。描画と selector のスモークで確かめる
 - 2026-12-25 — 期日の登録（`docs/due-items.json`）は main に入るまで効かない。未 push のまま期日を1か月過ぎた
 ---
 
@@ -913,6 +914,14 @@ done
 - 他セッションの PR ブランチは別の worktree が checkout していて手元で切り替えられない。main の取り込みは `gh pr update-branch` を先に試し、競合したら一時ブランチで解消して PR ブランチへ push する（手順は `docs/pr-operations.md`）
 
 **根拠**: #1216・#1218（エラー発生）、#1217・#1219・#1220・#1198・#1211・#1107（`-R` 付きで発生なし）、#1107 のマージコミット 2502e8b
+
+### 2026-12-23 — メジャー版をまたぐ `overrides` は audit が通っても動作を壊す [Tooling][Gotcha]
+
+**観察**: domutils <=4.0.2 の high 脆弱性に対し `"domutils": "^4.1.2"` を固定すると `npm audit --audit-level=high --omit=dev` は 0 件になったが、zenn-markdown-html の出力を cheerio で検索すると `adapter.isTag is not a function`（css-select/lib/compile.js）で落ちた。domutils 4 は ESM 専用で domhandler 6 前提、cheerio 1.2 配下の css-select 5 は CJS で domhandler 5 前提のため噛み合わない。3.x に修正版は無い。
+
+**対策/学び**: override 先がメジャー版をまたぐ、または ESM 専用に変わるときは、audit と `npm run check` だけで判断しない。zenn-markdown-html で記事を描画し cheerio で selector を通すスモークを実行してから PR にする。壊れるなら固定せず、advisory の一時除外か上流（zenn-cli）の追随待ちを判断に回す。同じメジャー系の固定（parse5 #1201・css-what #1197）では起きなかった。
+
+**根拠**: 本エントリの検証は PR 化せず差し戻し（package.json / lock は変更なし）
 
 ---
 
