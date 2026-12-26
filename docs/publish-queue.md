@@ -62,6 +62,7 @@ Zenn の公開は2段階である。`main` へ `published: true` をマージし
 2026-10-15 JST の残件・3ループレビュー・再開条件は [公開残件実行計画](./publish-followups-2026-10-15.md) を参照。公開状態は本キュー、Canary は Issue #670 を正本とする。
 
 
+- `[ready-to-publish]` #17 (zenn) `articles/approval-vs-verification-display.md` 締切 2026-12-31。publish-readiness は `blocked=false`（2026-12-26 記録）。残り: 全文校正（任意）→ `published: true` の flip → release/zenn sync。公開直前に PlanGate の最新リリースを確認する（本文は v8.26.0 に修正未収録と記載）
 - `[dropped]` **#11 (zenn) 2026-09-10 破棄**: 「worktree 分離だけでは防げない、並列AIセッションのGit事故を事後検知で機械化する」（`articles/parallel-session-git-accident-detection.md`。原稿は完成していたが削除。git 履歴から取り出せる）。**破棄理由**: 題材が my-blog 発で、2026-09-08 に成文化した `AGENTS.md` §題材と媒体の対応（my-blog 発の題材は記事にしない）に抵触する。題材差し替えを検討し growth-lab の同型事故を照合したが、報告された3件のうち2件が実物と一致せず（#1002 は base=develop・3ファイルで150ファイル衝突の痕跡なし、#1007 と #1015 は触るファイルが重複しない）、成立しなかった。加えて記事後半の検知系（`check-pr-staleness.sh` と self-test 9ケース、`scripts/hooks/`）は my-blog にしか存在せず、題材を差し替えると主眼の「事後検知で機械化する」が丸ごと消える。**再開する場合**: 他リポジトリで同型の事故と検知系が揃ってから書き直す。theme-discovery スコアは 17/20 で市場の空白も確認済みだった
 - `[done]` #7 (zenn-book) は **2026-06-01 公開完了**（下記 Done 参照）。本文・図・cover・5系統＋ultracode レビュー完了後、release/zenn PR #350 マージで go-live
 - `[done]` #9 (zenn)「Bookを多層AIレビューで作った話」は 2026-06-04 公開済み。https://zenn.dev/minewo/articles/multi-agent-book-review-workflow （2026-10-15 JST 再確認: HTTP 200。公開チェーン #372 → #373、下記 Done 参照）
