@@ -144,9 +144,9 @@
     {
       "id": "advent-dat-d7-measure",
       "due": "2026-12-26T09:00:00+09:00",
-      "what": "Qiita Advent の DAT 記事（12/19 公開）の D+7 計測。GitHub の Stars・Traffic と Qiita の値を取り、Issue #1067 にコメントで記録する",
+      "what": "Qiita Advent の DAT 記事（12/19 公開）の D+7 計測。GitHub の Stars・Traffic と Qiita の値を取り、Issue #1067 にコメントで記録する（2026-12-26 08:05 に取得して記録済み）",
       "source": "Issue #1067、オーケストレーション台帳（2026-12-22 開始のウェーブ）",
-      "done": false
+      "done": true
     },
     {
       "id": "note-contest-entry-recheck",
