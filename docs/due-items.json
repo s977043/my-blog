@@ -161,6 +161,20 @@
       "what": "X @mine_take の note 告知（n998de4eb3c09、PRONI 12月記事）の 72h 計測: X のリンククリックとインプレッション、note のスキ数。投稿は 12-25 09:21:18。この期限から 6 時間以内（12-28 15:21 まで）に取る。同じ時期の別の告知と計測期間が重なる",
       "source": "ai-marketing-os の carry-over（experiment 記録なし。著者が自分の文面で投稿したため）",
       "done": false
+    },
+    {
+      "id": "advent-rr-d14-measure",
+      "due": "2026-12-29T09:00:00+09:00",
+      "what": "Qiita Advent の River Review 記事（12/15 公開）の D+14 計測。GitHub の Stars・Traffic と Qiita の値を取り、Issue #1067 にコメントで記録する",
+      "source": "Issue #1067 の実行計画",
+      "done": false
+    },
+    {
+      "id": "advent-dat-d14-measure",
+      "due": "2027-01-02T09:00:00+09:00",
+      "what": "Qiita Advent の DAT 記事（12/19 公開）の D+14 計測。GitHub の Stars・Traffic と Qiita の値を取り、Issue #1067 にコメントで記録する",
+      "source": "Issue #1067 の実行計画",
+      "done": false
     }
   ]
 }
