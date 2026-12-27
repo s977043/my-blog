@@ -1,4 +1,14 @@
-<!-- publish-readiness: blocked=false mustHigh=0 verified=true articleHash=4b8b6b3372a9eea3667929f5bed4d0188b9df0b9 loops=1 reviewedAt=2026-12-25T23:35:20Z -->
+<!-- publish-readiness: blocked=false mustHigh=0 verified=true articleHash=d12ae1197ce335a49012c58e457d779355179e16 loops=1 reviewedAt=2026-12-26T06:33:17Z -->
+
+## 公開前の最終確認（2026-12-26）
+
+全文校正（`approval-vs-verification-display.prepublish.md`）の後、本文3か所を直した（PR #1230）。
+
+- 独立した通読（編集担当とは別）: 山場の希釈なし。Humanize 点検は high 0 / medium 1 / low 3（本文に反映していない）
+- 最終レビュー: must 0 / high 0。任意の medium のうち、導入の「自動承認していた件」だけを直した
+- 本文だけを読む初見読者の確認（3か所目の修正後の版）: 中心主張が伝わり、must / high は 0
+- 3か所目の修正後に通読したのは初見読者だけで、最終レビュー担当は修正前の版（`d32ecdf5`）を読んだ。3か所目は同担当の提案どおりの文言
+- 未実施: arbiter の再実行、Plugin 同梱版の `arbiter.py` の直接確認、Zenn プレビュー表示
 
 # articles/approval-vs-verification-display.md の記事レビュー
 
