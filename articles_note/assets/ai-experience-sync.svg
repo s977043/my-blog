@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1230" viewBox="0 0 1200 1230" role="img" aria-labelledby="t d" lang="ja" font-family="Noto Sans CJK JP, sans-serif"><title id="t">同期元Bが消えても止まらない</title><desc id="d">同期元の片方が全損しても、削除候補9件は残存16件を超えず、大量削除を止められない。</desc><rect width="1200" height="1230" fill="#f5f5f5"/>
+<text x="600" y="103" text-anchor="middle" font-weight="700" font-size="66" fill="#2d3142">同期元Bが消えても止まらない</text>
+<rect x="68" y="180" width="504" height="320" rx="16" fill="white" stroke="#2d3142" stroke-width="4"/>
+<text x="320" y="267" text-anchor="middle" font-weight="700" font-size="58" fill="#2d3142">同期元 A</text>
+<text x="320" y="395" text-anchor="middle" font-weight="700" font-size="70" fill="#2d3142">16件 → 16件</text>
+<text x="320" y="465" text-anchor="middle" font-weight="700" font-size="54" fill="#2d3142">変更なし</text>
+<rect x="628" y="180" width="504" height="320" rx="16" fill="#fbe9e3" stroke="#bf4520" stroke-width="4"/>
+<text x="880" y="267" text-anchor="middle" font-weight="700" font-size="58" fill="#2d3142">同期元 B</text>
+<text x="880" y="395" text-anchor="middle" font-weight="700" font-size="70" fill="#bf4520">9件 → 0件</text>
+<text x="880" y="465" text-anchor="middle" font-weight="700" font-size="54" fill="#2d3142">丸ごと消失</text><path fill="#5b6070" d="M594 522h12v38h19l-25 30-25-30h19z"/>
+<rect x="68" y="615" width="1064" height="265" rx="16" fill="white" stroke="#2d3142" stroke-width="4"/>
+<text x="600" y="705" text-anchor="middle" font-weight="700" font-size="54" fill="#2d3142">当時の停止条件</text>
+<text x="600" y="810" text-anchor="middle" font-weight="700" font-size="64" fill="#2d3142">削除候補が残存数を超える</text><path fill="#5b6070" d="M594 900h12v38h19l-25 30-25-30h19z"/>
+<text x="600" y="1065" text-anchor="middle" font-weight="700" font-size="88" fill="#bf4520">9件 ＜ 16件</text>
+<text x="600" y="1170" text-anchor="middle" font-weight="700" font-size="66" fill="#2d3142">同期先の9件が削除される</text>
+</svg>

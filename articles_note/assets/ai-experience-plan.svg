@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1430" viewBox="0 0 1200 1430" role="img" aria-labelledby="t d" lang="ja" font-family="Noto Sans CJK JP, sans-serif"><title id="t">指摘を次の計画に生かす一例</title><desc id="d">過剰な実装への指摘を計画の問いに変え、AIが案を比べ、人が変更理由を確かめる例。</desc><rect width="1200" height="1430" fill="#f5f5f5"/>
+<text x="600" y="103" text-anchor="middle" font-weight="700" font-size="66" fill="#2d3142">指摘を次の計画に生かす一例</text>
+<rect x="60" y="165" width="1080" height="222" rx="16" fill="white" stroke="#2d3142" stroke-width="4"/>
+<text x="600" y="248" text-anchor="middle" font-weight="700" font-size="59" fill="#5b6070">01　実装後のレビュー</text>
+<text x="600" y="340" text-anchor="middle" font-weight="700" font-size="68" fill="#2d3142">ここまで作る必要がある？</text><path fill="#5b6070" d="M594 401h12v38h19l-25 30-25-30h19z"/>
+<rect x="60" y="485" width="1080" height="222" rx="16" fill="#fbe9e3" stroke="#bf4520" stroke-width="4"/>
+<text x="600" y="568" text-anchor="middle" font-weight="700" font-size="59" fill="#bf4520">02　次の計画に問いを残す</text>
+<text x="600" y="660" text-anchor="middle" font-weight="700" font-size="61" fill="#2d3142">今回、そこまで作る必要がある？</text><path fill="#5b6070" d="M594 721h12v38h19l-25 30-25-30h19z"/>
+<rect x="60" y="805" width="1080" height="222" rx="16" fill="white" stroke="#2d3142" stroke-width="4"/>
+<text x="600" y="888" text-anchor="middle" font-weight="700" font-size="59" fill="#5b6070">03　AIが設計を見直す</text>
+<text x="600" y="980" text-anchor="middle" font-weight="700" font-size="68" fill="#2d3142">個別対応と共通化を比べる</text><path fill="#5b6070" d="M594 1041h12v38h19l-25 30-25-30h19z"/>
+<rect x="60" y="1125" width="1080" height="222" rx="16" fill="white" stroke="#2d3142" stroke-width="4"/>
+<text x="600" y="1208" text-anchor="middle" font-weight="700" font-size="59" fill="#5b6070">04　人が確認する</text>
+<text x="600" y="1300" text-anchor="middle" font-weight="700" font-size="68" fill="#2d3142">なぜ設計を変えたのか？</text>
+</svg>
