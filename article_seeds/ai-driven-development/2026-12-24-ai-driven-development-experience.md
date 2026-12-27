@@ -49,3 +49,7 @@ article_type_candidates:
 PlanGateと同じ考えでRiver ReviewもOSSとして開発している。経験から得た判断を次に残すという共通点を伝えたい。記事の主題がぼやけるなら、両方の紹介にはこだわらない。
 
 編集上の判断：本文はPlanGateの事例を軸にし、River Reviewはチームのレビュー基準を残す例として一文に留める。冒頭の同期処理でRiver Reviewを使ったという記録ではない。
+
+## note公開結果
+
+[AIに実装を任せるほど、これまでの経験を使うようになった](https://note.com/mine_unilabo/n/n01e962ccc596) を個人noteで公開。2026年12月28日（JST）に公開ページを確認した。[表示・リンクの確認記録](../../reviews/note/new/ai-driven-development-experience-note.md)を参照。
