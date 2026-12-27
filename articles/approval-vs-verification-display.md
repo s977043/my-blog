@@ -3,7 +3,7 @@ title: "AIの承認が「一貫して正しく見える」とき、確認でき�
 emoji: "🔏"
 type: "tech"
 topics: ["ai駆動開発", "claudecode", "aiエージェント", "codereview"]
-published: false
+published: true
 ---
 
 AIに承認の一部を任せると、承認ログには `approved` と残ります。ただ、後から「誰が、何を確かめて通したのか」を説明できるとは限りません。
