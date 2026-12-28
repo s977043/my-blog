@@ -16,7 +16,7 @@
 | 品質レビュー生成 | `reviews/zenn/*.md` / `reviews/qiita/*.md` |
 | 既存ドラフトへのレビュー指摘反映（採用/保留/却下の選別を含む） | 本文編集 + 反映状況サマリ |
 | publish-queue / 戦略ドキュメントの更新 | `docs/publish-queue.md` / `docs/content-channel-strategy.md` 等 |
-| WXR 生成（note インポート用ファイル） | `articles_note/build/*.xml`（gitignored） |
+| WXR 生成（著者が明示選択した場合のみ） | `articles_note/build/*.xml`（gitignored） |
 | メトリクス取得・分析 | GA4 / 各媒体 API |
 | PR 作成（**マージはしない**。ユーザーがセッション内で当該 PR を指して指示したときだけマージする。AGENTS.md §禁止事項） | `docs/` 系・`reviews/` 系・`ignorePublish:true` 維持の Qiita 系・`published:false` 維持の Zenn 系 |
 
@@ -105,6 +105,10 @@ izanami の新規投稿と note の公開済み記事の更新は、Playwright M
 - 新規作成画面の公開スイッチは、**初期状態が「公開」**。保存前に「非公開」へ切り替えないと、そのまま一般公開される（2026-09-24 に公開状態で保存された）
 - タグ入力は既存タグの自動補完が Enter で選ばれる。「OSS」と打つと「CrossValidation」が入った。登録後にタグ一覧を目視で確認する
 - エディタは CodeMirror。本文は Markdown のまま入る
+
+### note（新規入稿）
+
+[共通手順 §B](../.claude/skills/note-export-import/SKILL.md#b-新規記事の入稿) に従いエディタへの直接入稿を標準とする。WXRは例外。エージェントは入力まで、保存・公開・インポート実行は著者が行う。
 
 ### note（公開済み記事の更新）の注意点
 

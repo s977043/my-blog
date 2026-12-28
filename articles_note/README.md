@@ -68,12 +68,9 @@ articles_note/
 2. `checklists/note-article-quality-checklist.md` でテーマ・読者・読後変化を確認
 3. `new/<slug>.md` に執筆
 4. 公開前に構成ガイドと品質チェックリストで、タイトル・リード・本文構成・読者体験を確認。実体験ベースの記事では `guides/experience-driven-writing-principles.md` の「企画・レビュー時の問い」も見る
-5. 記事で使う画像が `articles_note/assets/` にある場合は、**先に GitHub `main` に公開**
-6. `.claude/skills/note-export-import/scripts/md_to_wxr.py` で単一記事WXRを `articles_note/build/import-<slug>-YYYYMMDD-HHMM.xml` に変換（`--out` 省略時は日時自動付与）
-   - 画像を note に自動取り込みさせる場合は `--base-url https://raw.githubusercontent.com/s977043/my-blog/main/articles_note/assets` を付ける
-7. noteインポート → 下書きとして作成される
-8. noteエディタで確認・画像差し替え → 公開
-9. 公開後は次回バックアップ時に `published/` に反映される。`new/` 原稿の削除とレビュー成果物・Seed の付け替えは `note-export-import` スキル §D の手順で行う
+5. [共通入稿手順 §B](../.claude/skills/note-export-import/SKILL.md#b-新規記事の入稿) に従い、noteエディタに直接入稿する。WXRは明示選択時だけ。掲載予定日時を事前に照合する。
+6. 著者の保存後にプレビューを確認する。公開には別途著者判断が必要。
+7. 公開後は次回バックアップ時に `published/` に反映される。`new/` 原稿の削除とレビュー成果物・Seed の付け替えは `note-export-import` スキル §D の手順で行う
 
 ### ③ 既存記事の更新
 
@@ -107,9 +104,8 @@ python3 .claude/skills/note-export-import/scripts/verify_wxr.py \
   articles_note/build/import-<slug>-YYYYMMDD-HHMM.xml \
   --structure-only
 
-# 公開前は公式export ZIPと比較する完全検証を実施
-python3 .claude/skills/note-export-import/scripts/verify_wxr.py \
-  articles_note/build/import-<slug>-YYYYMMDD-HHMM.xml
+# WXRのみ。公式参照と掲載予定日時を照合する（例。入稿前と公開直前）
+python3 .claude/skills/note-export-import/scripts/verify_wxr.py articles_note/build/import-example-20261225-0859.xml --expected-jst 2026-12-25T08:59
 
 # 画像をGitHub公開URLに書き換えてWXR生成
 python3 .claude/skills/note-export-import/scripts/md_to_wxr.py \

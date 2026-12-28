@@ -350,6 +350,9 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(xml)
     print(f"wrote {out}  ({len(inputs)} item(s))")
+    print("掲載日時は未検証です。入稿前に verify_wxr.py --expected-jst YYYY-MM-DDTHH:MM で"
+          "著者の予定（JST）と照合してください。新規記事はエディタへの直接入稿を推奨します。",
+          file=sys.stderr)
 
     if total_local > 0 and not args.allow_local_images:
         sys.stderr.write(
