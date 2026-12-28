@@ -57,8 +57,8 @@ gh pr list --state open --json number,title,headRefName   # 同一 slug / releas
 1. ブランチ作成と flip
 
    ```bash
-   git switch main && git pull --ff-only
-   git switch -c chore/publish-$1
+   git fetch origin main
+   git switch -c chore/publish-$1 origin/main
    git branch --show-current        # 期待: chore/publish-$1。不一致なら commit せず停止
    ```
 
@@ -115,7 +115,7 @@ gh pr list --state open --json number,title,headRefName   # 同一 slug / releas
 
    ```bash
    gh pr view chore/publish-$1 --json state,mergedAt   # ブランチ名指定で PR 番号の特定を省略。state=MERGED を確認
-   git switch main && git pull --ff-only
+   git fetch origin main
    ```
 
 2. sync ブランチ作成（既存スクリプトに委譲。conflict は main 採用で自動解決される）
@@ -181,7 +181,7 @@ gh pr list --state open --json number,title,headRefName   # 同一 slug / releas
 手順:
 
 1. 公開反映を先に確認（フェーズ4 の live URL 確認を先行実施）
-2. main から `docs/queue-done-$1` ブランチを作成し、`docs/publish-queue.md` の該当 Queue 行を Done セクションへ移動（queue 外の記事なら Done へ新規追記）。公開日・URL・経緯（flip PR# / sync PR# / 反映確認済み）を記録
+2. `git fetch origin main` のあと `origin/main` から `docs/queue-done-$1` ブランチを作成し、`docs/publish-queue.md` の該当 Queue 行を Done セクションへ移動（queue 外の記事なら Done へ新規追記）。公開日・URL・経緯（flip PR# / sync PR# / 反映確認済み）を記録
 3. `git add docs/publish-queue.md` → commit → `npm run gh:ensure` → push → `gh pr create`（base: main、本文は #385 実績ベース: 経緯の PR チェーンと `npm run check` 結果）
 4. この PR は docs 系（自律実行範囲）だが、リポジトリ規約により**マージはユーザー承認後**
 

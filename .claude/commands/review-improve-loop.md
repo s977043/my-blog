@@ -1,5 +1,5 @@
 ---
-description: 指定記事を3ペルソナレビュー→改善→Humanizeレビューで最大Nループ磨く（記事の主張・強調は不変）
+description: Zenn記事を3ペルソナレビュー→改善→Humanizeレビューで最大Nループ磨く（記事の主張・強調は不変）
 argument-hint: <article-slug> [loops]
 ---
 

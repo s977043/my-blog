@@ -25,7 +25,7 @@ note.com記事のレビュー → 指摘反映 のライフサイクルを扱う
 - レビュー反映: `.claude/agents/note-review-applier.md`
 - note状態管理の正本: `articles_note/README.md`
 - 媒体役割: `docs/content-channel-strategy.md`
-- main ブランチが最新 (`git pull origin main`)
+- `origin/main` が最新 (`git fetch origin main`)
 - git identity がリポジトリ規約どおり (`mine_take <s977043@users.noreply.github.com>`)
 
 構成ガイドを固定テンプレートとして機械適用しない。記事タイプ・読者・目的を優先する。
@@ -73,9 +73,8 @@ reviews/note/
 ### 1. ブランチ作成
 
 ```bash
-git checkout main
-git pull origin main
-git checkout -b docs/review-note-<slug>
+git fetch origin main
+git switch -c docs/review-note-<slug> origin/main
 ```
 
 ### 2. 出力先準備

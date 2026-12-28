@@ -13,12 +13,14 @@ PR マージ直後に実施する事後検証ルーチン。AGENT_LEARNINGS で�
    - 数字なら PR 番号として `gh pr view <n>` で title / merged 状態を取得
    - 文字列なら article slug として扱い、`articles/<slug>.md` `Qiita/public/<slug>.md` `articles_note/*/<slug>.md` のいずれかから platform を推定
 
-2. **main 同期 + 後片付け**
+2. **origin/main の取得 + 後片付け**
    ```bash
-   git switch main && git pull --ff-only
+   git fetch origin main                   # マージ後の内容は origin/main を見る（worktree では main へ切り替えられない）
    git status --short
    git stash list                          # セッション残置の確認
    ```
+
+   手順 4 の `check:zenn-pace` は HEAD の履歴を読む。HEAD がマージ後の main を含まないとき（worktree の作業ブランチなど）は、作業ツリーが clean なことを確かめて `git switch --detach origin/main` してから手順 4 を実行する。
 
    ブランチの削除は検証から分離し、明示的に依頼された場合だけ行う。
 
