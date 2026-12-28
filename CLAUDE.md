@@ -14,7 +14,7 @@ Claude Code 向けのツールガイド。規約（何が正しいか）は `@AG
 
 各ツールの一覧と説明文はハーネスが毎セッション自動で読み込む（`.claude/commands/` / `.claude/agents/` / `.claude/skills/` / `.claude/workflows/`）。個別の用途は各定義ファイルの frontmatter description を正とする。**本ファイルに件数は書かない**（増減の度に陳腐化する）。
 
-**サブエージェントへ作業を委託するときは、[`docs/worker-discipline-template.md`](docs/worker-discipline-template.md) を読ませること。** worktree セットアップ（`npm ci` が要る）、触ってはいけないファイル、formatter churn の commit 後チェック、完了報告の形式、報告の作法をまとめてある。委託プロンプトへ「このファイルを読んでから着手すること」の1行を入れれば足りる。
+**サブエージェントへ作業を委託するときは、[`docs/worker-discipline-template.md`](docs/worker-discipline-template.md) を読ませること。** worktree セットアップ（`npm ci` が要る）、触ってはいけないファイル、formatter churn の commit 後チェック、完了報告の形式、報告の作法をまとめてある。ファイルを編集する委託は、委託プロンプトへ「このファイルを読んでから着手すること」の1行を入れれば足りる。読み取りだけの委託（調査・レビュー・監査）は §6（報告の作法）だけ読ませる（同ファイル「委託の種類ごとに読む範囲」と、末尾の読み取り用の定型ブロック）。
 
 `.claude/workflows/` は Workflow ツールから `Workflow({ name: "<file名から .js を除いたもの>", args: {...} })` で起動する多フェーズスクリプト。commands / skills と違い**ハーネスの一覧には出ない**ので、note 記事の最終化に関わるものだけここに索引を置く。
 
