@@ -366,7 +366,8 @@ if (humanize) {
 // ---- 最終確認レビュー: Humanize後に必ず1回実行 ----
 phase('Verify')
 let verifySucceeded = false
-const verify = await agent(reviewPrompt('final-verify', priorSummary, true) +
+// 改善担当の自己申告（priorSummary）は渡さない。「対応済み」を前提にすると直し残しを見逃す
+const verify = await agent(reviewPrompt('final-verify', '', true) +
   `\n本文を読む前後で git hash-object ${ARTICLE} を実行し、同じ40桁hexを articleHash として返す。不一致・実行不能なら空文字を返す。`, {
   agentType: 'article-reviewer',
   schema: {

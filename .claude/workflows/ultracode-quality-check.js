@@ -143,8 +143,8 @@ phase('Verify')
 const verified = (await parallel(candidates.map(c => () =>
   agent(
     `改善提案を敵対的に検証する。提案:「${c.desc}」(対象: ${c.target})。${IMPL}\n`+
-    `この対象は既に複数回レビュー済みである前提で、提案が【本当に】読者価値を明確に上げる実改善か、それとも水増し/好み/方針違反かを判定する。`+
-    `デフォルトは isRealImprovement=false（疑わしきは却下）。実装と照合して正確かつ明確な価値がある場合のみ true。`,
+    `提案が読者価値を明確に上げる実改善か、水増し・好み・方針違反かを、実装と照合して判定する。`+
+    `isRealImprovement=true にするのは、実装と照合して正確で、読者にとっての価値を具体的に言える場合だけ。どちらかを確認できなければ false とし、確認できなかった点を reason に書く。`,
     { label: `verify:${c.target.split('/').pop()}`, phase: 'Verify', schema: VERDICT_SCHEMA }
   ).then(v => ({ ...c, ...v }))
 ))).filter(Boolean)
