@@ -165,9 +165,9 @@
     {
       "id": "advent-rr-d14-measure",
       "due": "2026-12-29T09:00:00+09:00",
-      "what": "Qiita Advent の River Review 記事（12/15 公開）の D+14 計測。GitHub の Stars・Traffic と Qiita の値を取り、Issue #1067 にコメントで記録する",
+      "what": "Qiita Advent の River Review 記事（12/15 公開）の D+14 計測。GitHub の Stars・Traffic と Qiita の値を取り、Issue #1067 にコメントで記録する（2026-12-29 に計測して記録済み）",
       "source": "Issue #1067 の実行計画",
-      "done": false
+      "done": true
     },
     {
       "id": "advent-dat-d14-measure",
