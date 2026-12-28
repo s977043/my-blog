@@ -122,7 +122,7 @@ PLAN_LINE="Plan: ${SEED_PATH:?Plan未検出: note/$SLUG} (note/$SLUG)"
 # 対象外（ゲート導入前の原稿／改訂、drafts/・published/）のときだけ、上の3行の代わりに次を使う
 # PLAN_LINE="Plan: 対象外（ゲート導入前の原稿／改訂） (note/$SLUG)"
 
-npm run gh:ensure   # active account を s977043 に揃える（切り替えられなければ exit 1 で止まる）
+npm run gh:ensure || exit 1   # active account を s977043 に揃える（切り替えられなければここで止める）
 
 git push -u origin docs/review-note-$SLUG
 

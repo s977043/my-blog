@@ -89,8 +89,8 @@ argument-hint: <article-slug> (articles/ 配下のファイル名 .md 抜き)
    PLAN_LINE="Plan: ${SEED_PATH:?Plan未検出: zenn/$1} (zenn/$1)"
    # 対象外（ゲート導入前の原稿／改訂）のときだけ、上の3行の代わりに次を使う
    # PLAN_LINE="Plan: 対象外（ゲート導入前の原稿／改訂） (zenn/$1)"
-   # push/PR 直前に active account を s977043 に揃える（切り替えられなければ exit 1 で止まる）
-   npm run gh:ensure
+   # push/PR 直前に active account を s977043 に揃える（切り替えられなければここで止める）
+   npm run gh:ensure || exit 1
    git push -u origin docs/review-$1
    gh pr create --title "docs(reviews): add review for $1" --body "$(printf '3ペルソナでZenn記事レビューを生成しました。\n\nTarget: articles/%s.md\nOutput: reviews/zenn/%s.md\n%s\n\n構成ガイド・再現性・技術的正確性・一次情報の検証を重点観点としてレビューしています。' "$1" "$1" "$PLAN_LINE")"
    ```

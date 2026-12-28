@@ -14,7 +14,7 @@ description: Zenn記事のレビュー成果物を記事本文に反映するワ
 ## 前提条件
 - `reviews/zenn/<slug>.md` が既に存在すること
 - `articles/<slug>.md` が存在すること
-- main ブランチが最新 (`git pull origin main`)
+- `origin/main` が最新 (`git fetch origin main`)
 - git identity がリポジトリ規約どおり (`mine_take <s977043@users.noreply.github.com>`)
 - `gh` active account が **s977043** であること（`memory/feedback_github_account_s977043.md`）
 
