@@ -177,7 +177,8 @@ Zenn 記事の場合、`note.com/mine_unilabo` へのリンクは `npm run check
 - 三点リーダーは `……`（2つ並べる）
 - カッコは全角 `（）「」『』`
 - 敬体／常体の混在は章単位のみ許容（未公開記事は `npm run check:article-sentence-style` が章ごとの常体率で検出する。全体が敬体なのに強調したい文だけ言い切る、という混ざり方が最も指摘されやすい）
-- note インポート用の画像は **公開HTTPS URL必須**。`../assets/...` のままでは取り込まれない（本文には残るが note 上で非表示）
+- 新規noteはエディタへの直接入稿が標準。[共通手順 §B](.claude/skills/note-export-import/SKILL.md#b-新規記事の入稿) を正とする。WXRは明示選択時のみ、通常検証で --expected-jst を必須とする。
+- WXR インポート用の画像は **公開HTTPS URL必須**。相対パスのままでは取り込まれない。
 - **SVG は note インポート非対応**。必ず PNG に変換してから `articles_note/assets/` に配置する（変換は Chrome headless を使用。macOS では cairosvg は日本語フォント非対応）
 - note 用に新規画像を追加した場合、**先に GitHub `main` へ公開**してから WXR を生成する
 - WXR生成時の `--base-url` は `https://raw.githubusercontent.com/s977043/my-blog/main/articles_note/assets` を使う

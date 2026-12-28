@@ -8,10 +8,10 @@ post として認識せずエラー）を受けて追加。xmllint のXML妥当�
 
 使い方:
     # 公式エクスポートZIPを自動検出して比較（articles_note/export/<date>/*.zip の最新）
-    python3 verify_wxr.py articles_note/build/import-<slug>-YYYYMMDD-HHMM.xml
+    python3 verify_wxr.py --expected-jst 2026-09-23T00:00 articles_note/build/import-<slug>-YYYYMMDD-HHMM.xml
 
     # 参照WXRを明示指定
-    python3 verify_wxr.py <generated.xml> --reference <official.xml>
+    python3 verify_wxr.py --expected-jst 2026-09-23T00:00 <generated.xml> --reference <official.xml>
 
 チェック項目:
     1. XMLが well-formed（ElementTree.parse できる）
@@ -22,11 +22,14 @@ post として認識せずエラー）を受けて追加。xmllint のXML妥当�
     5. 画像 `<img src>` が https:// で始まる（noteは絶対URLでないと取り込めない）
 
 Exit code:
-    0: 全チェック合格
+    0: 指定範囲でエラーなし（予備確認・警告を含む）
     1: 構造差分または検証失敗あり
+    2: 引数不足・形式エラー
 """
 from __future__ import annotations
 import argparse
+import subprocess
+from datetime import datetime, timedelta, timezone
 import re
 import sys
 import zipfile
@@ -98,7 +101,45 @@ def auto_detect_reference() -> Path | None:
     return tmp_dir / xml_names[0]
 
 
-def check_structure(generated_path: Path) -> list[str]:
+JST = timezone(timedelta(hours=9))
+
+
+def parse_minute(value: str) -> datetime:
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}", value):
+        raise argparse.ArgumentTypeError("JST の YYYY-MM-DDTHH:MM を指定してください")
+    return datetime.strptime(value, "%Y-%m-%dT%H:%M").replace(tzinfo=JST)
+
+
+def item_timestamp(item: ET.Element, field: str, zone: timezone) -> datetime:
+    nodes = item.findall(f"wp:{field}", NS)
+    if len(nodes) != 1 or len(nodes[0]):
+        raise ValueError(f"wp:{field} は単一の日時が必要")
+    value = nodes[0].text or ""
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}", value):
+        raise ValueError(f"wp:{field} の形式が不正")
+    return datetime.strptime(value, "%Y-%m-%d %H:%M:%S").replace(tzinfo=zone)
+
+
+def check_dates(items: list[ET.Element], expected: datetime, now: datetime) -> list[str]:
+    """Generated WXR only. The channel timestamp is not an article timestamp."""
+    errors = []
+    for index, item in enumerate(items, 1):
+        try:
+            local = item_timestamp(item, "post_date", JST)
+            utc = item_timestamp(item, "post_date_gmt", timezone.utc)
+            print(f"item {index}: {local.isoformat()} / expected {expected.isoformat(timespec='minutes')}")
+            if local != utc:
+                raise ValueError("wp:post_date と wp:post_date_gmt が不一致")
+            if local < datetime(2014, 4, 7, 12, tzinfo=JST) or local > now:
+                raise ValueError("note が日時を補正する範囲です。予約投稿には使えません")
+            if local.replace(second=0) != expected:
+                raise ValueError("掲載予定日時と不一致。直接入稿を検討してください")
+        except ValueError as exc:
+            errors.append(f"[ERROR] item {index}: {exc}")
+    return errors
+
+
+def check_structure(generated_path: Path, expected: datetime | None = None) -> list[str]:
     """公式exportなしで、note importer向けの最低限構造と公開仕様を検証する。"""
     errors: list[str] = []
 
@@ -164,14 +205,8 @@ def check_structure(generated_path: Path) -> list[str]:
     if not items:
         return errors + ["[FATAL] 生成WXRに <item> が存在しない"]
 
-    item = items[0]
-
-    missing_wp = MINIMUM_WP_ITEM_TAGS - item_wp_tags(item)
-    if missing_wp:
-        errors.append(
-            f"[ERROR] <item> に最低限必要な wp:* タグが欠落: {sorted(missing_wp)}\n"
-            "         note importer が post として認識できない可能性がある"
-        )
+    if expected is not None:
+        errors.extend(check_dates(items, expected, datetime.now(JST)))
 
     author_login = channel.find("wp:author/wp:author_login", NS)
     author_display = channel.find("wp:author/wp:author_display_name", NS)
@@ -189,6 +224,20 @@ def check_structure(generated_path: Path) -> list[str]:
         errors.append(
             f"[ERROR] author_login と author_display_name が不一致: "
             f"{author_login.text!r} != {author_display.text!r}"
+        )
+
+    for index, item in enumerate(items, 1):
+        errors.extend(check_item(item, index))
+    return errors
+
+
+def check_item(item: ET.Element, index: int) -> list[str]:
+    errors = []
+    missing_wp = MINIMUM_WP_ITEM_TAGS - item_wp_tags(item)
+    if missing_wp:
+        errors.append(
+            f"[ERROR] <item> {index} に最低限必要な wp:* タグが欠落: {sorted(missing_wp)}\n"
+            "         note importer が post として認識できない可能性がある"
         )
 
     dc_creator = item.find("dc:creator", NS)
@@ -301,6 +350,45 @@ def self_test() -> int:
 
         invalid = root / "invalid.xml"
         invalid.write_text("<rss>")
+        # Compare against a synthetic reference. No note credentials, network or real ZIP.
+        def run_case(name, xml, expected_code, *options):
+            sample = root / "candidate.xml"
+            sample.write_text(xml, encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, __file__, str(sample), "--reference", str(valid_path), *options],
+                capture_output=True, text=True,
+            )
+            tests.append((name, result.returncode == expected_code))
+
+        expected = ("--expected-jst", "2026-09-23T00:00")
+        run_case("normal mode needs intent", valid, 2)
+        run_case("structure-only remains available", valid, 0, "--structure-only")
+        run_case("midnight JST crosses UTC date", valid, 0, *expected)
+        run_case("wrong day", valid, 1, "--expected-jst", "2026-09-24T00:00")
+        run_case("wrong minute", valid, 1, "--expected-jst", "2026-09-23T00:01")
+        run_case("bad intent", valid, 2, "--expected-jst", "2026-02-30T00:00")
+        run_case("no timezone override", valid, 2, "--expected-jst", "2026-09-23T00:00Z")
+        run_case("seconds within minute", valid.replace("00:00:00", "00:00:59").replace(
+            "15:00:00", "15:00:59"), 0, *expected)
+        for name, bad in [
+            ("utc skew", valid.replace("15:00:00", "15:00:01")),
+            ("missing utc", valid.replace("<wp:post_date_gmt>2026-09-22 15:00:00</wp:post_date_gmt>", "")),
+            ("invalid local time", valid.replace("00:00:00", "24:00:00")),
+            ("duplicate date", valid.replace("</item>", "<wp:post_date>2026-09-23 00:00:00</wp:post_date></item>")),
+        ]:
+            run_case(name, bad, 1, *expected)
+        second = valid[valid.index("<item>"):valid.index("</channel>")]
+        run_case("valid second item", valid.replace("</channel>", second + "</channel>"), 0, *expected)
+        run_case("missing second ID", valid.replace("</channel>", second.replace(
+            "<wp:post_id>1</wp:post_id>", "") + "</channel>"), 1, *expected)
+        run_case("missing second creator", valid.replace("</channel>", second.replace(
+            "<dc:creator><![CDATA[みね]]></dc:creator>", "") + "</channel>"), 1, *expected)
+        run_case("stale second item", valid.replace("</channel>", second.replace(
+            "2026-09-23", "2026-09-22").replace("2026-09-22 15", "2026-09-21 15") + "</channel>"), 1, *expected)
+        run_case("future time cannot schedule", valid.replace("2026-", "2099-"), 1,
+                 "--expected-jst", "2099-09-23T00:00")
+        run_case("structure-only with intent checks dates", valid, 1, "--structure-only",
+                 "--expected-jst", "2026-09-24T00:00")
         tests.append((
             "invalid XML is fatal",
             any(e.startswith("[FATAL]") for e in check_structure(invalid)),
@@ -316,9 +404,9 @@ def self_test() -> int:
     return 0
 
 
-def check(generated_path: Path, reference_path: Path) -> list[str]:
-    errors = check_structure(generated_path)
-    if any(e.startswith("[FATAL]") for e in errors):
+def check(generated_path: Path, reference_path: Path, expected: datetime) -> list[str]:
+    errors = check_structure(generated_path, expected)
+    if any(e.startswith(("[FATAL]", "[ERROR]")) for e in errors):
         return errors
 
     gen_tree = ET.parse(generated_path)
@@ -340,31 +428,28 @@ def check(generated_path: Path, reference_path: Path) -> list[str]:
         errors.append(f"[ERROR] channel に欠落タグ: {sorted(localname(t) for t in missing)}")
 
     # 3. item の wp:* 集合
-    gen_item = gen_ch.find("item")
     ref_item = ref_ch.find("item")
-    if gen_item is None:
-        return errors + ["[FATAL] 生成WXRに <item> が存在しない"]
     if ref_item is None:
         return errors + ["[FATAL] 参照WXRに <item> が存在しない"]
-
-    gen_wp = item_wp_tags(gen_item)
     ref_wp = item_wp_tags(ref_item)
-    missing_wp = ref_wp - gen_wp
-    if missing_wp:
-        errors.append(
-            f"[ERROR] <item> に必須 wp:* タグが欠落: {sorted(missing_wp)}\n"
-            f"         note importer はこれらが無いと post として認識できない"
-        )
+    for index, item in enumerate(gen_ch.findall("item"), 1):
+        missing_wp = ref_wp - item_wp_tags(item)
+        if missing_wp:
+            errors.append(
+                f"[ERROR] item {index}: 公式参照の wp:* タグが欠落: {sorted(missing_wp)}"
+            )
 
     return errors
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("generated", type=Path, nargs="?", help="検証する生成WXR (例: articles_note/build/import-*.xml)")
     ap.add_argument("--reference", type=Path, help="参照する公式WXR。省略時は articles_note/export/ から自動検出")
     ap.add_argument("--structure-only", action="store_true", help="公式exportと比較せず、最低限のWXR構造だけを検証")
     ap.add_argument("--self-test", action="store_true", help="fixtureベースの構造検証self-testを実行")
+    ap.add_argument("--expected-jst", type=parse_minute, metavar="YYYY-MM-DDTHH:MM",
+                    help="掲載予定日時（JST、分単位）。通常検証では必須")
     args = ap.parse_args()
 
     if args.self_test:
@@ -377,10 +462,13 @@ def main() -> int:
         print(f"[FATAL] 生成WXR が見つからない: {args.generated}", file=sys.stderr)
         return 1
 
+    if args.expected_jst is None and not args.structure_only:
+        ap.error("通常検証には --expected-jst が必要です")
     if args.structure_only:
+        print("入稿判定不可: 公式比較なし" + ("、掲載日時未照合" if args.expected_jst is None else ""))
         print(f"checking: {args.generated}")
         print("mode    : structure-only")
-        errors = check_structure(args.generated)
+        errors = check_structure(args.generated, args.expected_jst)
         if not errors:
             print("\n[ok] 構造チェック合格（公式export比較は未実施）")
             return 0
@@ -401,9 +489,9 @@ def main() -> int:
 
     print(f"checking: {args.generated}")
     print(f"against : {ref}")
-    errors = check(args.generated, ref)
+    errors = check(args.generated, ref, args.expected_jst)
     if not errors:
-        print("\n[ok] 全チェック合格（構造は公式エクスポート形式に準拠）")
+        print("\n[ok] 構造・日時照合済み（公開承認ではありません）")
         return 0
 
     fatal_or_error = any(line.startswith("[FATAL]") or line.startswith("[ERROR]") for e in errors for line in [e])

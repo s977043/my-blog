@@ -52,9 +52,9 @@ npm run publish:qiita -- <slug>   # Qiita公開はこのproject標準scriptで�
 
 ### note （Python）
 
-公式エクスポート取り込み・WXR 生成・`verify_wxr.py` による構造検証（**必須**）のコマンドは `note-export-import` スキル（`.claude/skills/note-export-import/SKILL.md`）と `articles_note/README.md` §よく使うコマンド を正とする。
+新規noteはエディタへの直接入稿が標準。例外のWXRでは --expected-jst と公式参照による検証が必須。手順は [共通手順 §B](.claude/skills/note-export-import/SKILL.md#b-新規記事の入稿) に従う。
 
-> **生成物の整理**: WXR を生成したら `npm run clean:note-build` で `articles_note/build/` を記事ごと最新1本に整理する。note のインポートはファイル選択式で、**旧版を選ぶと古い本文の下書きがサーバ側に作られ、復旧に手動削除が必要**になる。build/ は `.gitignore` 済みで再生成可能なため削除は非破壊。確認だけなら `npm run clean:note-build:dry`。削除 / 保持の判定規則（予約名 `new` / `drafts` / `published` / `bundle` / `batch` は旧版も残す等）は `scripts/clean-note-build.js` 冒頭のコメントが正本
+> **生成物の整理**: 先に `npm run clean:note-build:dry` で対象を確認。WXRは公開確認まで記事IDと対応付け、検証済みXMLを build 外の非公開領域に保管する。未保全のXMLがあれば整理しない。削除規則は `scripts/clean-note-build.js` 参照。
 
 ## PR 操作・セッション運用（索引）
 

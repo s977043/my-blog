@@ -11,7 +11,7 @@ description: 会社公式（PRONI）note 記事（articles_note/new/PRONI-*.md�
 
 | 段 | 使う正本 | 本スキルで持つもの |
 | --- | --- | --- |
-| WXR 生成・検証・取り込み | `note-export-import` スキル、`articles_note/README.md` | 下書き登録のタイミングと再登録（段 2） |
+| 直接入稿・例外のWXR検証 | `note-export-import` スキル、`articles_note/README.md` | 下書き登録と公開前の再確認（段 2） |
 | 広報観点の点検 | `proni-official-precheck` スキル、`articles_note/checklists/proni-official-precheck.md` | 委託の雛形（段 5） |
 | 図の作成・確認 | `diagram-design` スキル、`article-visual-review` スキル | A/B 比較と3面反映（段 4・4b）、表紙の比較（段 4c） |
 | 読者ペルソナ | `docs/reader-review/personas.md` | 本工程での使い方（下記の例外） |
@@ -71,14 +71,13 @@ description: 会社公式（PRONI）note 記事（articles_note/new/PRONI-*.md�
 
 ### 2. note 下書き登録
 
-- 手順は `note-export-import` スキルに従う（`md_to_wxr.py` → `verify_wxr.py` → note でインポート）。`articles_note/build/` を整理する場合は、先に `npm run clean:note-build:dry` で対象を確かめる
-- **取り込む前に WXR の本文が最新の原稿と一致しているか確かめる**（マージ前の原稿で作った WXR を取り込んだ先例あり）
+- [共通手順 §B](../note-export-import/SKILL.md#b-新規記事の入稿) に従い直接入稿する。例外のWXRは最新原稿との一致と掲載日時の通常検証が必要。
 - 出力: note 下書きの key（`https://editor.note.com/notes/<key>/edit/`）
 - レビュアー向けのプレビュー URL は、エディタにも公開設定の画面にも無い。自分の記事一覧で対象の下書きの「…」→「共有用リンクをコピー」で取る（`https://note.com/preview/<key>?prev_access_key=...`）。クリップボードを読めないブラウザでは、押す前に `navigator.clipboard.writeText` を差し替えて値を受け取る
 
-#### 公開時の再登録
+#### 公開前の再確認
 
-公開日は下書き作成日になるので、**公開時は最新の原稿から WXR を作り直して再登録する**。再登録した下書きには、レビュー用の下書きで手で入れた調整が残らない。新しい下書きで次を再現してから公開設定へ進む。
+レビューした下書きを維持する。WXRを自動で再登録しない。会社の承認手順に加え、同一の下書きで次を再確認する。
 
 - [ ] 表 → 箇条書き（段 3）
 - [ ] 目次（段 3）
