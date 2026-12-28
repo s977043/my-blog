@@ -1,4 +1,13 @@
-<!-- publish-readiness: blocked=false mustHigh=0 verified=true articleHash=d12ae1197ce335a49012c58e457d779355179e16 loops=1 reviewedAt=2026-12-26T06:33:17Z -->
+<!-- publish-readiness: blocked=false mustHigh=0 verified=true articleHash=5428476389c9fb892d4f914ac796c3cb5c937c35 loops=2 reviewedAt=2026-12-28T00:06:49Z -->
+
+## 公開直前の2か所の修正（2026-12-28）
+
+著者の指示で、`verdicts` の説明の追加と、点検の章の冒頭の書き換えをした。
+
+- 独立した通読と最終レビュー（編集担当とは別）: 通読合格、must 0 / high 0
+- 章の冒頭は、同担当の任意の指摘を受けて、担当の提示した文言へもう一度直した。この最後の文言は再通読していない
+- Humanize: 12/26 の点検後の再点検はしていない。`check-article-humanizer.js` は PASS
+- 未実施: arbiter の再実行、Plugin 同梱版の `arbiter.py` の直接確認、Zenn プレビュー表示
 
 ## 公開前の最終確認（2026-12-26）
 
