@@ -48,7 +48,6 @@ gh pr list --state open --json number,title,headRefName   # 同一 slug / releas
 ```
 
 - **全文校正**（新規 publish モードのみ）: `reviews/zenn/$1.prepublish.md` の最新の shasum が `shasum articles/$1.md` と一致しなければ、今の本文は未校正とみなす。`article-prepublish-polish` の `mode: "proofread"` を勧め、省くかをユーザーに確認する。校正の修正は main にマージしてからフェーズ1へ進む（フェーズ1は `published:` の行も変えるので、shasum の照合はここで1回だけ行う）
-- `check:publish-readiness` は **PR #447 マージ後に有効**（main 未マージの間は script/npm script が存在しないので skip し、その旨をユーザーに報告する）
 - `check:zenn-pace` が FAIL（過去 24h に 2 件以上の publish 切替）なら **ここで中止**。24h 経過後に再実行
 - 重複 open PR（同 slug の flip / sync）があれば作成せず報告して終了（並列セッション衝突回避）
 - update モードのとき: 新規の `published: false → true` が 0 件の deploy は 24h あける制約の対象外（`docs/publish-operating-policy.md` §Rate-limit 遵守）。新規 publish と同じ sync PR に混ぜない（update と新規は別 deploy に分離する規約のため）
