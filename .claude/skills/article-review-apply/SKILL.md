@@ -35,9 +35,8 @@ description: Zenn記事のレビュー成果物を記事本文に反映するワ
 
 ### 1. ブランチ作成
 ```bash
-git checkout main
-git pull origin main
-git checkout -b chore/apply-review-<slug>
+git fetch origin main
+git switch -c chore/apply-review-<slug> origin/main
 ```
 
 ### 2. 入力読み込み

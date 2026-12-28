@@ -15,7 +15,7 @@ PR マージ直後に実施する事後検証ルーチン。AGENT_LEARNINGS で�
 
 2. **main 同期 + 後片付け**
    ```bash
-   git switch main && git pull --ff-only
+   git fetch origin main                   # マージ後の内容は origin/main を見る（worktree では main へ切り替えられない）
    git status --short
    git stash list                          # セッション残置の確認
    ```

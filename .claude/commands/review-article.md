@@ -1,5 +1,5 @@
 ---
-description: 指定した記事を3ペルソナでレビューし、reviews/zenn/<slug>.md を生成してPRを作成する
+description: Zenn記事を3ペルソナでレビューし、reviews/zenn/<slug>.md を生成してPRを作成する
 argument-hint: <article-slug> (articles/ 配下のファイル名 .md 抜き)
 ---
 
@@ -40,8 +40,8 @@ argument-hint: <article-slug> (articles/ 配下のファイル名 .md 抜き)
 
 2. main 同期 & ブランチ作成
    ```bash
-   git checkout main && git pull origin main
-   git checkout -b docs/review-$1
+   git fetch origin main
+   git switch -c docs/review-$1 origin/main
    git branch --show-current   # 期待ブランチ docs/review-$1 と一致するか確認
    ```
    不一致なら **commit を作らず停止**（並列セッション干渉、`memory/project_parallel_session_metrics.md` Round 5 参照。memory/ はリポジトリ外の個人領域）。
@@ -89,9 +89,8 @@ argument-hint: <article-slug> (articles/ 配下のファイル名 .md 抜き)
    PLAN_LINE="Plan: ${SEED_PATH:?Plan未検出: zenn/$1} (zenn/$1)"
    # 対象外（ゲート導入前の原稿／改訂）のときだけ、上の3行の代わりに次を使う
    # PLAN_LINE="Plan: 対象外（ゲート導入前の原稿／改訂） (zenn/$1)"
-   # push/PR 直前に実際の active login を確認（s977043 でなければ switch）
-   test "$(gh api user --jq .login)" = "s977043" || gh auth switch --hostname github.com --user s977043
-   test "$(gh api user --jq .login)" = "s977043" || { echo "GitHub active account を s977043 に切り替えられませんでした"; exit 1; }
+   # push/PR 直前に active account を s977043 に揃える（切り替えられなければ exit 1 で止まる）
+   npm run gh:ensure
    git push -u origin docs/review-$1
    gh pr create --title "docs(reviews): add review for $1" --body "$(printf '3ペルソナでZenn記事レビューを生成しました。\n\nTarget: articles/%s.md\nOutput: reviews/zenn/%s.md\n%s\n\n構成ガイド・再現性・技術的正確性・一次情報の検証を重点観点としてレビューしています。' "$1" "$1" "$PLAN_LINE")"
    ```

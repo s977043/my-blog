@@ -73,9 +73,8 @@ reviews/note/
 ### 1. ブランチ作成
 
 ```bash
-git checkout main
-git pull origin main
-git checkout -b docs/review-note-<slug>
+git fetch origin main
+git switch -c docs/review-note-<slug> origin/main
 ```
 
 ### 2. 出力先準備

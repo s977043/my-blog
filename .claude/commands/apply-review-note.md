@@ -45,8 +45,8 @@ OPEN=$(gh pr list --state open --head "chore/apply-review-note-$SLUG" --json num
 ### 3. main同期 & ブランチ作成
 
 ```bash
-git checkout main && git pull origin main
-git checkout -b chore/apply-review-note-$SLUG
+git fetch origin main
+git switch -c chore/apply-review-note-$SLUG origin/main
 git branch --show-current
 ```
 
@@ -96,8 +96,7 @@ note専用 `.claude/agents/note-review-applier.md` を使う。Zenn版 `review-a
 push / PR前に実際のGitHub active loginを確認する。
 
 ```bash
-test "$(gh api user --jq .login)" = "s977043" || gh auth switch --hostname github.com --user s977043
-test "$(gh api user --jq .login)" = "s977043" || { echo "GitHub active account を s977043 に切り替えられませんでした"; exit 1; }
+npm run gh:ensure   # active account を s977043 に揃える（切り替えられなければ exit 1 で止まる）
 ```
 
 新規記事（範囲は `docs/article-lifecycle-contract.md` の「4. Article Planの記録・PR作成ゲート」の適用範囲）では、PR作成の直前に同節の作成ゲートを確認し、不足があればPRを作らず報告する。PR本文のPlan行も同節の書式に従う。主張・書かない範囲を変える指摘は反映を保留して著者へ報告する。本コマンドではSeedを編集せず、Planの更新は著者の判断後に別コミットで行う。

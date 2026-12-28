@@ -50,8 +50,8 @@ echo "$SEED_PATH"
 ### 2. main同期 & ブランチ作成
 
 ```bash
-git checkout main && git pull origin main
-git checkout -b docs/review-note-$SLUG
+git fetch origin main
+git switch -c docs/review-note-$SLUG origin/main
 git branch --show-current
 ```
 
@@ -122,8 +122,7 @@ PLAN_LINE="Plan: ${SEED_PATH:?Plan未検出: note/$SLUG} (note/$SLUG)"
 # 対象外（ゲート導入前の原稿／改訂、drafts/・published/）のときだけ、上の3行の代わりに次を使う
 # PLAN_LINE="Plan: 対象外（ゲート導入前の原稿／改訂） (note/$SLUG)"
 
-test "$(gh api user --jq .login)" = "s977043" || gh auth switch --hostname github.com --user s977043
-test "$(gh api user --jq .login)" = "s977043" || { echo "GitHub active account を s977043 に切り替えられませんでした"; exit 1; }
+npm run gh:ensure   # active account を s977043 に揃える（切り替えられなければ exit 1 で止まる）
 
 git push -u origin docs/review-note-$SLUG
 
