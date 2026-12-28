@@ -16,7 +16,7 @@ description: Zenn記事のレビュー成果物を記事本文に反映するワ
 - `articles/<slug>.md` が存在すること
 - main ブランチが最新 (`git pull origin main`)
 - git identity がリポジトリ規約どおり (`mine_take <s977043@users.noreply.github.com>`)
-- `gh` active account が **s977043** であること（`memory/feedback_github_account_s977043.md`）
+- `gh` active account が **s977043** であること
 
 レビュー構成の正本は `docs/article-guides/zenn-structure-best-practices.md`、レビュー成果物の生成規約は `.claude/agents/article-reviewer.md` とする。本スキルはそれらを再定義せず、生成済み指摘の採否と反映に専念する。
 
@@ -29,7 +29,7 @@ description: Zenn記事のレビュー成果物を記事本文に反映するワ
 | `published: false` 記事の修正 | main に PR、マージ | release/zenn は触らない（公開時に published: true 切替と一緒に流す） |
 | `published: true` 記事の修正 | main に PR、PR 本文に ⚠️ バナー | rate-limit 解放後、release/zenn に別 PR で取り込み |
 
-**rate-limit 注意**: 24h 以内に Zenn publish 系 PR を 5 本以上 release/zenn にマージすると Zenn rate-limit に hit する（`memory/reference_zenn_rate_limit_spec.md`）。本スキルが連続実行されても main 段階では deploy 発火しないため安全だが、release/zenn への取り込みは別途ペーシング必要。
+**rate-limit 注意**: 本スキルを続けて実行しても main 段階では deploy されない。release/zenn へ取り込むときの公開ペースは `BASE_REF=origin/release/zenn npm run check:zenn-pace` の出力で判断する（数値の正本は `docs/publish-operating-policy.md` §Rate-limit 遵守）。
 
 ## 手順
 
@@ -127,10 +127,8 @@ PR本文は `review-applier` エージェントの採否テンプレートを使
 - `reviews/zenn/ai-driven-tdd-nextjs.md`
 - Issue #11
 
-## 関連 Memory / Learnings
-- `memory/feedback_github_account_s977043.md` — gh active account 確認
-- `memory/feedback_zenn_publish_rate_pacing.md` — 24h あたり 3 本までの分散ルール
-- `memory/reference_zenn_rate_limit_spec.md` — rate-limit 仕様、Inquiry 申請手順
+## 関連 Learnings
+- `docs/publish-operating-policy.md` §Rate-limit 遵守 — 公開ペースの数値の正本
 - `AGENT_LEARNINGS.md` 2026-05-07「Zenn rate-limit はアカウント単位...」
 - `AGENTS.md` §「Zenn 公開フロー（release/zenn ブランチ経由）」
 - `docs/archive/zenn-release-rollout-plan.md` — 段階公開計画書
