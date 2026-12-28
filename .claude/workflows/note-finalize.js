@@ -343,8 +343,10 @@ if (!canContinueWithIntent(contract)) return { article: ARTICLE, state: STATE, v
 
 const CONTRACT = contractText(contract)
 
+// 4 Gate は互いの結果を使わない review-only なので並列に走らせる。
+// 進捗の振り分けは各 agent の opts.phase が担う（phase() は並列だと競合する）。
 phase('DomainReview')
-const domain = await agent(
+const domainGate = () => agent(
   `${SYSTEM_GUARD}
 
 あなたはDomain Expert Review担当です。
@@ -368,7 +370,7 @@ StructuredOutputで返してください。`,
 )
 
 phase('LanguageReview')
-const language = await agent(
+const languageGate = () => agent(
   `${SYSTEM_GUARD}
 
 あなたは日本語記事のLanguage / Humanize Gate担当です。
@@ -393,7 +395,7 @@ StructuredOutputで返してください。`,
 )
 
 phase('VisualReview')
-const visual = await agent(
+const visualGate = () => agent(
   `${SYSTEM_GUARD}
 
 あなたはVisual Review担当です。
@@ -421,7 +423,7 @@ StructuredOutputで返してください。`,
 )
 
 phase('EditorialReview')
-const editorial = await agent(
+const editorialGate = () => agent(
   `${SYSTEM_GUARD}
 
 あなたはnote公開前の最終編集担当です。
@@ -446,6 +448,9 @@ findingsはmust/highを優先して最大5件。
 StructuredOutputで返してください。`,
   { schema: EDITORIAL_SCHEMA, label: 'note-finalize-editorial', phase: 'EditorialReview' }
 )
+
+// 失敗した Gate は null で返り、下の gate-result-missing で UNVERIFIED になる
+const [domain, language, visual, editorial] = await parallel([domainGate, languageGate, visualGate, editorialGate])
 
 phase('FinalGate')
 
