@@ -37,7 +37,7 @@ articles_note/
 ├── guides/     # 構成判断の正本
 ├── checklists/ # 品質確認
 ├── new/        # 未投稿。編集の正
-├── drafts/     # note上の下書きミラー。読み取り専用
+├── drafts/     # note上の下書きミラー
 └── published/  # note公開済み記事。修正はnote側へ手動反映
 
 reviews/note/
@@ -60,11 +60,16 @@ reviews/note/
 
 ## 状態別の扱い
 
+状態ごとの可否はこの節を正とする（規約の正本は `AGENTS.md` §記事の状態（note固有））。他の節はこの節を前提に手順だけを書く。
+
 - **`new/`**: 未投稿。本文反映・編集が自由
-- **`drafts/`**: noteエクスポートから再生成される**読み取り専用ミラー**。レビュー生成は可、**指摘反映は不可**
+- **`drafts/`**: noteエクスポートから再生成される**読み取り専用ミラー**。レビュー生成は可（成果物は `reviews/note/drafts/<slug>.md` のみ）、**指摘反映は不可**
 - **`published/`**: note公開済み。ローカルで修正提案を作る場合は ⚠️ 公開済み記事 バナー必須。マージ後はnote管理画面へ手動反映する
 
-`drafts/` に対応する `new/` の編集正本が存在する場合は、反映対象をその `new/` へ切り替えて明示的にレビューし直す。対応する `new/` がない場合はnote管理画面で修正し、次回バックアップで同期する。
+**`drafts/` を反映対象に渡されたら停止する。** レビュー生成でも反映でも `articles_note/drafts/**` をEditしない。`note-review-applier` に記事編集をさせず、commit / push / 反映PRを作らず、本文反映成果物も作らない。停止したうえで次を案内する。
+
+- 対応する `new/` の編集正本が存在する: 反映対象をその `new/` へ切り替えて明示的にレビューし直す
+- 対応する `new/` がない: note管理画面で修正し、次回バックアップで同期する
 
 ## レビュー生成フェーズ
 
@@ -134,8 +139,6 @@ git push -u origin docs/review-note-<slug>
 gh pr create --title "docs(reviews): add note review for <state>/<slug>" --body "(レビュー要約)"
 ```
 
-`drafts/` もレビュー成果物の生成までは可能。記事本文は変更しない。
-
 ## 反映フェーズ
 
 ### 6. state gate
@@ -144,7 +147,7 @@ gh pr create --title "docs(reviews): add note review for <state>/<slug>" --body 
 
 - `new` → 続行
 - `published` → 続行。ただし公開済みバナー + note管理画面への手動反映が必須
-- **`drafts` → ここで停止。`note-review-applier` に記事編集をさせず、commit / push / 反映PRを作らない**
+- **`drafts` → ここで停止する**（「状態別の扱い」のとおり、以降の手順 7〜10 を実行しない）
 
 ### 7. 採否分類
 
@@ -160,7 +163,6 @@ gh pr create --title "docs(reviews): add note review for <state>/<slug>" --body 
 - 対象: `articles_note/new/<slug>.md` または `articles_note/published/<slug>.md`
 - 最小差分でEdit
 - `reviews/note/**` は記録として変更しない
-- **`articles_note/drafts/**` はEditしない**
 
 ### 9. 検証
 
@@ -178,8 +180,6 @@ git commit -m "docs(articles_note): apply review feedback to <state>/<slug>"
 gh pr create --title "docs(articles_note): apply note review feedback to <state>/<slug>" --body "$(採否一覧テンプレート)"
 ```
 
-この手順は `new/` / `published/` のみ。`drafts/` では実行しない。
-
 `published/` 記事の場合、PR本文冒頭に必ず次を含める。
 
 ```markdown
@@ -192,7 +192,7 @@ gh pr create --title "docs(articles_note): apply note review feedback to <state>
 
 - [ ] `claim_boundary: required` の原稿で、境界 Check を飛ばして3ペルソナに入らない
 - [ ] レビュー生成では `articles_note/**/*.md` を変更しない
-- [ ] **`articles_note/drafts/**` はレビューのみ。反映時にEdit / commit / PRしない**
+- [ ] **`articles_note/drafts/**` はレビューのみ。反映しない**（「状態別の扱い」）
 - [ ] 反映時は `note-review-applier` を使い、Zenn固有記法を混入させない
 - [ ] `published/` の反映PRには ⚠️ バナー必須
 - [ ] 自動マージ禁止
@@ -204,7 +204,7 @@ gh pr create --title "docs(articles_note): apply note review feedback to <state>
 
 ## エラー回復
 
-- `drafts/` を反映対象に渡された: 本文を変更せず停止し、`new/` 正本またはnote管理画面での修正を案内
+- `drafts/` を反映対象に渡された: 「状態別の扱い」に従って停止し、案内する
 - Edit conflict: 該当指摘を保留にして理由を記録
 - URL検証失敗: 未検証として扱う
 - JTF修正が文意を変えそう: 自動反映せず保留
@@ -214,7 +214,6 @@ gh pr create --title "docs(articles_note): apply note review feedback to <state>
 
 - レビュー: `reviews/note/<state>/<slug>.md`
 - 反映: `new/` / `published/` のみ記事差分 + 採否一覧を含むPR
-- `drafts/`: レビュー成果物のみ。本文反映成果物は作らない
 
 ## 参考
 
