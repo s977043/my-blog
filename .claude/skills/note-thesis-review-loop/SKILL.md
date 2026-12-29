@@ -177,19 +177,9 @@ PR本文には最低限、次を残す。
 | `note-thesis-review-loop` | 主張型記事を複数観点で反復改善。主題・中心主張の保持を最優先 |
 | `article-humanizer-ja` | AI定型表現や文章の不自然さをHumanize観点で確認 |
 
-推奨順:
+`note-finalize` / `article-prepublish-polish` との順序は `CLAUDE.md` §note 記事の最終化まわり を正とする（ここには書かない）。
 
-```text
-下書き
-  ↓
-note-thesis-review-loop
-  ↓
-article-humanizer-ja
-  ↓
-note-article-review（公開前の通常品質ゲート）
-```
-
-ただし短い記事や純粋なハウツー記事では、3ループは過剰になり得る。その場合は `note-article-review` のみでよい。
+短い記事や純粋なハウツー記事では、3ループは過剰になり得る。その場合は `note-article-review` のみでよい。
 
 ## ガードレール
 

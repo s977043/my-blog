@@ -7,7 +7,7 @@ description: 公開前の記事を、複数の仮想ペルソナレビュー→�
 
 公開前の仕上げ手順。順序制御は Workflow が持つので、手で順番を再現しない。
 
-`/review-improve-loop`（事実精度・構成の反復改善と publish-readiness の記録）や `note-finalize`（公開可否の判定）の代わりではない。読者の反応と日本語・UX を仕上げる段階で使う。
+`/review-improve-loop`（事実精度・構成の反復改善と publish-readiness の記録）や `note-finalize`（公開可否の判定）の代わりではない。読者の反応と日本語・UX を仕上げる段階で使う。note 記事での `note-finalize` / `note-thesis-review-loop` との順序は `CLAUDE.md` §note 記事の最終化まわり を正とする（ここには書かない）。
 
 ## 起動
 

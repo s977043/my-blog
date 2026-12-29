@@ -20,8 +20,9 @@ Claude Code 向けのツールガイド。規約（何が正しいか）は `@AG
 
 ### note 記事の最終化まわり
 
-**使い分け**: `note-finalize` は公開直前の**最終判定**で、記事を一切編集しない（review-only）。`note-thesis-review-loop` はその判定が NEEDS_CHANGES だったときに回す**改善ラウンド**で、記事本文を編集する。順序は finalize →（NEEDS_CHANGES なら）loop → finalize 再実行。
+**使い分け（順序の正本）**: `note-finalize` は公開直前の**最終判定**で、記事を一切編集しない（review-only）。`note-thesis-review-loop` はその判定が NEEDS_CHANGES だったときに回す**改善ラウンド**で、記事本文を編集する。順序は finalize →（NEEDS_CHANGES なら）loop → finalize 再実行。`article-prepublish-polish` は `note-finalize`（公開可否の判定）の代わりではなく、読者の反応と日本語・UX を仕上げる段階で使う。`new/` の個人記事が未校正のときに勧める `mode: "proofread"` は、本文が変わるので、最終判定より先に行う（`/finalize-note-article` 実行前の手順 4）。3 つの順序はここだけに書き、各 SKILL.md には書かない。
 
+- `Workflow({ name: "article-prepublish-polish", args: { article } })` … ペルソナレビュー・編集部の改善・校正で仕上げる。**記事本文が変わる**。会社公式（`PRONI-`）記事は対象外。手順と不変条件は `.claude/skills/article-prepublish-polish/SKILL.md`
 - `/finalize-note-article <articles_note/<state>/<slug>.md>` … 下記 `note-finalize` Workflow の入口
 - `Workflow({ name: "note-finalize", args: { article } })` … Domain / 言語密度 / 図 / 編集の独立 Gate を通し **`READY` / `NEEDS_CHANGES` / `UNVERIFIED`** を返す。記事は編集しない。`drafts/` は読み取り専用ミラー扱い
 - `Workflow({ name: "note-thesis-review-loop", args: { article, loops } })` … 主題・中心主張を固定したままレビュー→改善→再レビューを N ループ。**`args.loops` は 3（既定）か 5 のみ**。`5` のときだけ Loop4（専門領域の事実境界）と Loop5（言語密度・note 表記規約・図）が付く。**記事本文が変わる**
