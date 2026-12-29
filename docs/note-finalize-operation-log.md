@@ -165,7 +165,7 @@ blockers の遷移:
 | --- | --- |
 | 最終結果が READY / NEEDS_CHANGES / UNVERIFIED になる | 達成。8 run すべてで判定が出た |
 | 画像本体を確認できない場合 UNVERIFIED になる | 部分達成。domain の一次情報 unverified は run #8 で実際に発火。**visual の UNVERIFIED は 8 run で 0 件**（代わりに図を見落とした run が 2 件ある） |
-| 専門領域を自動判定し、**必要な場合だけ** Domain Expert Review が走る | **未達**。`note-finalize.js` は Domain / Language / Visual / Editorial を無条件・直列に実行する。skip の分岐は存在しない |
+| 専門領域を自動判定し、**必要な場合だけ** Domain Expert Review が走る | **未達**。`note-finalize.js` は Domain / Language / Visual / Editorial を無条件に実行する（2026-12-28 以降は並列）。skip の分岐は存在しない |
 | Final Gate が UNVERIFIED を READY として扱わない | 達成。run #8 は unverified により READY にならない |
 
 ### 無条件実行のコストは許容範囲か

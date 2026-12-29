@@ -152,7 +152,7 @@ gh pr create \
 - 記事本文 (`articles_note/$1.md`) は変更しない
 - `drafts/` をレビューした後に本文反映を自動続行しない
 - 自動マージ禁止
-- GitHub active accountは `gh api user` で確認する
+- GitHub active accountは `npm run gh:ensure` で揃える
 - 構成ガイドを固定テンプレートとして強制しない
 - H2の本数を固定値で評価しない。読者が追う思考軸と見出しの役割重複で判断する
 - 用語集セクションを自動追加しない。初出の一言説明で解決できるかを先に見る
