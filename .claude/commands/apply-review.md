@@ -87,7 +87,7 @@ PR本文にはエージェント生成の採否一覧を含め、`published: tru
 - 自動マージ禁止
 - 採用0件ならPRを作らない
 - URL検証失敗をリンク切れと断定しない
-- GitHub active accountは `gh api user` で実値を確認する
+- GitHub active accountは `npm run gh:ensure` で揃える
 
 ## Zenn 公開フロー上の位置づけ（2026-05-07 以降）
 
@@ -99,5 +99,4 @@ PR本文にはエージェント生成の採否一覧を含め、`published: tru
 
 - `AGENTS.md` §「Zenn 公開フロー（release/zenn ブランチ経由）」
 - `docs/archive/zenn-release-rollout-plan.md`
-- `memory/feedback_zenn_publish_rate_pacing.md`
-- `memory/reference_zenn_rate_limit_spec.md`
+- `docs/publish-operating-policy.md` §Rate-limit 遵守

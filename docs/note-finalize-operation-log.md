@@ -38,7 +38,7 @@ run 内の全サブエージェント JSONL の最初と最後の `timestamp` �
 
 各 run: 428 / 687 / 683 / 759 / 810 / 619 / 728 / 596 秒。
 
-5 フェーズは `note-finalize.js` で **直列 `await`** なので、この値がそのまま壁時計時間に近い。並列化は未実施。（2026-12-28 追記: Extract 後の 4 Gate を並列実行に変更した。この文書の所要時間は直列時の実測で、並列化後の値は未計測）
+5 フェーズは `note-finalize.js` で **直列 `await`** なので、この値がそのまま壁時計時間に近い。並列化は未実施。（2026-12-28 追記: Extract 後の 4 Gate を並列実行に変更した。この文書の所要時間は直列時の実測。並列化後の実測は 2026-12-29 の 1 run（`wf_d84dd1f1-80e`、`articles_note/new/media-operating-system-boundary-by-change.md`、10.6KB）だけで、177 秒・5 体・エラー 0・判定 READY・サブエージェント計 約 0.58M トークン。記事もモデルも直列時の 8 run と違うので、短縮のうち並列化の寄与は切り分けられない）
 
 ## 3. エージェント数とトークン消費
 
@@ -165,7 +165,7 @@ blockers の遷移:
 | --- | --- |
 | 最終結果が READY / NEEDS_CHANGES / UNVERIFIED になる | 達成。8 run すべてで判定が出た |
 | 画像本体を確認できない場合 UNVERIFIED になる | 部分達成。domain の一次情報 unverified は run #8 で実際に発火。**visual の UNVERIFIED は 8 run で 0 件**（代わりに図を見落とした run が 2 件ある） |
-| 専門領域を自動判定し、**必要な場合だけ** Domain Expert Review が走る | **未達**。`note-finalize.js` は Domain / Language / Visual / Editorial を無条件・直列に実行する。skip の分岐は存在しない |
+| 専門領域を自動判定し、**必要な場合だけ** Domain Expert Review が走る | **未達**。`note-finalize.js` は Domain / Language / Visual / Editorial を無条件に実行する（2026-12-28 以降は並列）。skip の分岐は存在しない |
 | Final Gate が UNVERIFIED を READY として扱わない | 達成。run #8 は unverified により READY にならない |
 
 ### 無条件実行のコストは許容範囲か

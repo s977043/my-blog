@@ -127,4 +127,4 @@ npm run gh:ensure   # active account を s977043 に揃える（切り替えら�
 - 自動マージ禁止
 - 全指摘が採用0件ならPRを作らない
 - URL検証失敗をリンク切れと断定しない
-- GitHub active accountは `gh api user` で実値を確認する
+- GitHub active accountは `npm run gh:ensure` で揃える
