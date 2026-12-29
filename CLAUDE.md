@@ -37,18 +37,9 @@ Zenn は `/publish-zenn <slug>`、Qiita は `/publish-qiita <slug>`。**公開�
 
 ### Zenn / Qiita （npm）
 
-```bash
-npm run preview            # Zenn プレビュー
-npm run preview:qiita      # Qiita プレビュー
-npm run check              # 記事・登壇資料を含むリポジトリ全体の集約チェック
-npm run new:qiita -- <slug>
-npm run pull:qiita
-npm run publish:qiita -- <slug>   # Qiita公開はこのproject標準scriptで叩く（生 npx qiita publish は安全機構でブロックされやすい）。実行前に必ず npm run check
-```
+プレビュー・新規作成・取得のコマンドは `README.md` §Zenn / §Qiita「よく使うコマンド」、`npm run check` に含めていない検査（`check:qiita-drift` など）と実行するタイミングは `README.md` §一括チェックの範囲 を参照する。Qiita の drift チェック・公開準備（hygiene）・公開実行は `.claude/commands/publish-qiita.md` のフェーズ0〜1 に従う。
 
-> Qiita 公開準備: `ignorePublish:false` 化・`updated_at` 更新・公開当日HTMLコメント削除を `npm run check`（`check:qiita-publish-hygiene` 含む）で検証してから `publish:qiita`。詳細は `@AGENT_LEARNINGS.md` 2026-05-18 エントリ群。
-
-> **Qiita drift 検知**: `npm run check:qiita-drift` はローカル `Qiita/public/*.md` と Qiita リモート本文の差分を検知する。Qiita API のレート制限（無認証 60req/h）のため `npm run check` に**含めていない**。Qiita 作業の前・複数記事を触った後に単独実行する（取得失敗時は skip し誤検知しない）。
+- Qiita 公開は `npm run publish:qiita -- <slug>` で叩く（生 `npx qiita publish` は安全機構でブロックされやすい）。実行前に必ず `npm run check`
 
 ### note （Python）
 
@@ -81,7 +72,7 @@ npm run publish:qiita -- <slug>   # Qiita公開はこのproject標準scriptで�
    - **記事に図を入れる場合は `diagram-design` スキルで作る**（全媒体共通。2026-10-08 ユーザー決定）。初回に出る style guide の確認には「(e) keep default」で答える。出力は PNG にして各媒体の画像置き場へ置き、置いた後は `article-visual-review` で確認する。スキルがセッションの一覧に無いときは再起動を依頼する
    - **note 記事の表紙（見出し画像）は `note-cover-image` スキルで設計・作成・レビューする**。保存先は `articles_note/assets/<slug>-cover.png`
 7. **release/zenn 系 PR を作る前に `BASE_REF=origin/release/zenn npm run check:zenn-pace` を実行し、その出力で可否を判断する**（BASE_REF なしの date モードでは既存 update のみの deploy も WARN になる）。rate-limit の規則と数値は `docs/publish-operating-policy.md` §Rate-limit 遵守 を正とする。release/zenn への sync PR は `scripts/sync-release-zenn.sh "<commit message>"` で一括実行できる（`articles_note/drafts/` の rename/rename 競合を main 採用で自動解決）
-   - **公開キュー (`docs/publish-queue.md`) と実態の乖離チェック**: queue から記事を公開準備に着手する前に、対象ファイルの `id:` と `curl -s -o /dev/null -w "%{http_code}" "https://qiita.com/mine_take/items/<id>"` で web 状態を確認する。**id が null でなく web 200 なら公開済み**なので queue を Done へ移すだけで終わる（2026-05-27 に二重公開準備で10分以上ロス）
+   - **公開キュー (`docs/publish-queue.md`) と実態の乖離チェック**: queue から記事を公開準備に着手する前に、`.claude/commands/publish-qiita.md` §0-1「二重公開チェック」の手順で id と web 状態を確認する。**id が null でなく web 200 なら公開済み**
 8. **`git switch -c <new>` 直後に `git branch --show-current` で意図ブランチと一致するか確認** — 並列セッション干渉対策。不一致なら commit を作らず停止
 9. 既存 Skill / Agent / Command で対応できないか確認
 10. `@AGENT_LEARNINGS.md` で類似タスクの落とし穴を確認
