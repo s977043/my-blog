@@ -1,6 +1,6 @@
 ---
 name: note-article-review
-description: note.com記事（articles_note/<state>/<slug>.md、<state>は new/drafts/published）の通常レビュー成果物を生成し、編集可能な状態では指摘を反映するワークフロー。実装・検証・効果がある原稿は先に oss-article-claim-boundary を通す。主題保護型の反復3/5ループは note-thesis-review-loop を使う。drafts は読み取り専用ミラーのためレビューのみ行う。
+description: note 記事（articles_note/）の通常レビュー（3ペルソナで1回）と、new・published への指摘反映に使う。drafts はレビューのみ。主題を固定した3/5ループは note-thesis-review-loop、Zenn 記事は article-review-apply、主張境界だけの確認は oss-article-claim-boundary を使う。
 ---
 
 # note-article-review

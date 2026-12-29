@@ -1,6 +1,6 @@
 ---
 name: lt-slides
-description: 'LT・社内勉強会など、口頭で話す短い発表のスライドを作る・直す。前提の確認 → 話の骨子 → 文言 → スライドの生成 → Google スライドへ変換 → 全ページの目視、の順で進める。頼まれれば Google Vids でナレーション付きの動画にする・直す。Use when: 「LT 資料を作って」「LT のスライドを改善して」「社内勉強会の発表スライドを作って」「発表スライドを見直して」「LT のスライドを Google Vids で動画にして」「LT の動画を直して」。営業・講義・配布用の資料は対象外。LT の依頼では、.pptx が関わっていても汎用の pptx スキルよりこの手順を優先する。使い分け: `talks/<slug>/` に Marp の登壇資料を作る・レビューする → /talk-workflow と talk-* スキル / Google スライド・PPTX・動画で仕上げる → 本スキル。'
+description: 'LT・社内勉強会など、口頭で話す短い発表のスライドを Google スライド・PPTX で作る・直す。頼まれれば Google Vids の動画も作る・直す。Use when: 「LT 資料を作って」「発表スライドを見直して」「LT を動画にして」。営業・講義・配布用の資料は対象外。LT の依頼では汎用の pptx スキルより優先する。`talks/<slug>/` の Marp 登壇資料は /talk-workflow と talk-* スキルを使う。'
 ---
 
 # LT Slides
