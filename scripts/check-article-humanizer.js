@@ -93,6 +93,19 @@ function validate(files) {
   for (const ref of [PATHS.skill, PATHS.protectedContent, PATHS.strategy, PATHS.workflow, PATHS.noteWorkflow]) {
     if (!files[ref].includes('根拠と限定を一緒に前出し')) errors.push(`missing evidence/limit guard: ${ref}`)
   }
+  // Structural contract only: not a proof of semantic correctness or actual review execution.
+  const resultScopeRefs = [PATHS.skill, PATHS.protectedContent, PATHS.strategy, PATHS.workflow, PATHS.noteWorkflow]
+  for (const ref of resultScopeRefs) {
+    if (!files[ref].includes('検証結果と検証範囲を分ける')) errors.push(`missing result/scope guard: ${ref}`)
+  }
+  const noteReviewPrompt = files[PATHS.noteWorkflow].split('const makeReviewPrompt = ')[1]?.split('const improvePrompt = ')[0] || ''
+  if (!noteReviewPrompt.includes(PATHS.protectedContent) || !noteReviewPrompt.includes('検証結果と検証範囲を分ける')) {
+    errors.push('note common review prompt must load result/scope guidance')
+  }
+  for (const token of ['集計条件', '予定全項目の実行', '前後比較による検出と因果', '現行維持', '記録の欠如だけで誤り・捏造と断定しない']) {
+    if (!protectedContent.includes(token)) errors.push(`protected-content.md missing result/scope detail: ${token}`)
+  }
+  if (!evaluationGuide.includes('現行維持・部分採用・不採用')) errors.push('evaluation guide must retain no-change/partial/reject decisions')
   if (!upstreamLicense.includes('4cc01cdd5aff4102888e9396c3ba16da99828f78')) {
     errors.push('upstream-license.md must pin the reviewed upstream commit')
   }
@@ -189,6 +202,13 @@ function selfTest() {
     'test:article-humanizer': 'npm run test:article-humanizer-contract && npm run test:article-language-density',
   } })
 
+  for (const ref of [PATHS.skill, PATHS.protectedContent, PATHS.strategy, PATHS.workflow, PATHS.noteWorkflow]) {
+    base[ref] += ' 検証結果と検証範囲を分ける'
+  }
+  base[PATHS.noteWorkflow] = PATHS.protectedContent + ' 根拠と限定を一緒に前出し'
+  base[PATHS.noteWorkflow] += ' const makeReviewPrompt = ' + PATHS.protectedContent + ' 検証結果と検証範囲を分ける const improvePrompt = '
+  base[PATHS.protectedContent] += ' 集計条件 予定全項目の実行 前後比較による検出と因果 現行維持 記録の欠如だけで誤り・捏造と断定しない'
+  base[PATHS.evaluationGuide] += ' 現行維持・部分採用・不採用'
   const validErrors = validate(base)
   if (validErrors.length) throw new Error(`valid fixture failed: ${validErrors.join('; ')}`)
 
@@ -237,6 +257,20 @@ function selfTest() {
     }
   }
   console.log('[test:article-humanizer-contract] spot-check wiring: 13 negative cases PASS')
+
+  for (const ref of [PATHS.skill, PATHS.protectedContent, PATHS.strategy, PATHS.workflow, PATHS.noteWorkflow]) {
+    const mutated = { ...base, [ref]: base[ref].replace('検証結果と検証範囲を分ける', '') }
+    if (!validate(mutated).includes(`missing result/scope guard: ${ref}`)) throw new Error(`missing result/scope guard fixture was not rejected: ${ref}`)
+  }
+  for (const token of ['集計条件', '予定全項目の実行', '前後比較による検出と因果', '現行維持', '記録の欠如だけで誤り・捏造と断定しない']) {
+    const mutated = { ...base, [PATHS.protectedContent]: base[PATHS.protectedContent].replace(token, '') }
+    if (!validate(mutated).includes(`protected-content.md missing result/scope detail: ${token}`)) throw new Error(`missing result/scope detail fixture was not rejected: ${token}`)
+  }
+  const missingDecision = { ...base, [PATHS.evaluationGuide]: base[PATHS.evaluationGuide].replace('現行維持・部分採用・不採用', '') }
+  if (!validate(missingDecision).includes('evaluation guide must retain no-change/partial/reject decisions')) throw new Error('missing decision fixture was not rejected')
+  const misplacedGuard = { ...base, [PATHS.noteWorkflow]: PATHS.protectedContent + ' 根拠と限定を一緒に前出し 検証結果と検証範囲を分ける const makeReviewPrompt = no-guard const improvePrompt = ' }
+  if (!validate(misplacedGuard).includes('note common review prompt must load result/scope guidance')) throw new Error('misplaced note guard fixture was not rejected')
+  console.log('[test:article-humanizer-contract] result/scope wiring: 12 negative cases PASS')
 
   console.log('[test:article-humanizer-contract] PASS')
 }

@@ -370,6 +370,7 @@ ${snapshotGuardText(expectedSnapshot)}
 ${CONTRACT}
 ${config.guidance ? config.guidance + '\n' : ''}- 改善案はArticle Contractを強める方向に限定。
 - 派生論点を増やすより中心主張を明確にする。
+- .claude/skills/article-humanizer-ja/references/protected-content.md の「検証結果を読むときの限定」を Read し、検証結果と検証範囲を分ける。既に十分なら現行維持とし、本文変更を強制しない。
 - 架空の実体験は作らない。
 - 指摘IDは ${prefix}-001 から連番。
 - must/high がなければ無理に作らない。

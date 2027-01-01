@@ -1,0 +1,115 @@
+{
+  "ref": "e75fe5dd4f6f5130e40110c7f45d2c9e3cb70ffc",
+  "sampling": {
+    "method": "stratified random once per medium from Seed promotion graph, excluding the six earlier spot-check and initial pilot subjects",
+    "sample_counts": {
+      "Z": 7,
+      "Q": 2,
+      "N": 5
+    },
+    "fixed_selection_before_comparison": true
+  },
+  "mapping": [
+    {
+      "case": "Z",
+      "original": "A",
+      "candidate": "B",
+      "path": "articles/dat-observation-gaps.md",
+      "seed": "article_seeds/ai-driven-development/2026-11-06-dat-observation-gaps.md",
+      "blob": "42c6016eabaeb1b4871fce7b00cdb695f686c556",
+      "index": 2,
+      "count": 7,
+      "edits": [
+        [
+          "- **自動化せずに続けた109件では、時間が抜け、判断の根拠は別の理由でも残りませんでした。** 所要時間 `wallClockMs` は84件（77.1%）が `unknown` で、終了時刻 `endedAt` も57件（52.3%）が `unknown` でした。\n",
+          "- **validatorを通過しても、集計に必要な値が揃うとは限りません。** 自動化せずに貯めた109件では、所要時間 `wallClockMs` が84件（77.1%）、終了時刻 `endedAt` が57件（52.3%）で `unknown` でした。記録単位が途中で変わったため、これは取得状況の総数であり、同一条件の比較結果ではありません。\n"
+        ]
+      ],
+      "candidateBlobs": {
+        "A": "42c6016eabaeb1b4871fce7b00cdb695f686c556",
+        "B": "519f7dd22941ff38ee461dbc2b9dc8cc5275f5ff"
+      },
+      "seedBlob": "930f84b526dfb403cad63464a0ca16e21d5c1f04",
+      "protectedChecks": {
+        "frontmatter": true,
+        "code": true,
+        "inline": false,
+        "url": true,
+        "quote": true
+      }
+    },
+    {
+      "case": "Q",
+      "original": "B",
+      "candidate": "A",
+      "path": "Qiita/public/pnpm-duplicate-lockfile-repair.md",
+      "seed": "article_seeds/app-development/2026-11-03-omikuji-lockfile-repair.md",
+      "blob": "92d65f55fbda3a82008fd267ba94d278b58bb247",
+      "index": 1,
+      "count": 2,
+      "edits": [
+        [
+          "同じ問題を調べるなら、次の順で差分を確認すると、修復と依存更新を区別しやすくなります。\n",
+          "同じ問題を調べるときは、修復と依存更新を区別するため、次の4点を確認します。\n"
+        ],
+        [
+          "4. プロジェクトで指定したpnpmを使い、frozen installと後続のチェックを実行する。\n",
+          "4. プロジェクトで指定したpnpmを使い、frozen installと後続のチェックを実行する。結果は別々に記録する。\n"
+        ]
+      ],
+      "candidateBlobs": {
+        "B": "92d65f55fbda3a82008fd267ba94d278b58bb247",
+        "A": "a1f64a677698a4927252b24f2ab02caa0d50a38b"
+      },
+      "seedBlob": "c14bd0bc29cb967244898939aede4ed9b280149f",
+      "protectedChecks": {
+        "frontmatter": true,
+        "code": true,
+        "inline": true,
+        "url": true,
+        "quote": true
+      }
+    },
+    {
+      "case": "N",
+      "original": "B",
+      "candidate": "A",
+      "path": "articles_note/published/n998de4eb3c09.md",
+      "seed": "article_seeds/ai-driven-development/2026-11-27-proni-dependency-smoke-compare.md",
+      "blob": "cf3e4898f64efd8fe564bb810ff0cae45a2ca51b",
+      "index": 2,
+      "count": 5,
+      "edits": [
+        [
+          "その第一歩が、依存パッケージの更新を機に作った仕組みです。複数のサイトと管理画面で同じ手順を更新前後に実行し、結果を比べます。冒頭の不具合は、更新後の実行で、フォーム送信後の通知まで確かめようとしたときに見つかりました。更新前の結果と比べ、今回の更新で起きた問題だと切り分けました。\n",
+          "その第一歩が、依存パッケージの更新を機に作った仕組みです。複数のサイトと管理画面で同じ手順を更新前後に実行し、結果を比べます。冒頭の不具合は、更新後の実行で、フォーム送信後の通知まで確かめようとしたときに見つかりました。更新前の結果と比べ、更新後に新しく出た問題だと切り分けました。\n"
+        ],
+        [
+          "修正後、次の節で紹介する判定の見直しも済ませてから、回し直しました。巡回した25項目で、更新前に比べて新しく検出した問題は0件でした。既知の問題が解消したことや、巡回していない操作の安全性を確認した結果ではありません。\n",
+          "修正後、次の節で紹介する判定の見直しも済ませてから、回し直しました。巡回した25項目で、更新前に比べて新しく検出した問題は0件でした。ただし、この0件は予定した全項目を巡回できたことの証明ではありません。既知の問題が解消したことや、巡回していない操作の安全性を確認した結果でもありません。\n"
+        ],
+        [
+          "普段の確認では、毎回フォームを送信するとは限りません。今回の不具合を見つけられたのは、AI エージェントに任せる手順に「送信後に、想定した入力エラーの通知が出るところまで見る」と入れていたからです。更新前の結果と比べたことで、今回の更新で起きた問題だと切り分けられました。\n",
+          "普段の確認では、毎回フォームを送信するとは限りません。今回の不具合を見つけられたのは、AI エージェントに任せる手順に「送信後に、想定した入力エラーの通知が出るところまで見る」と入れていたからです。更新前の結果と比べたことで、更新後に新しく出た問題だと切り分けられました。\n"
+        ]
+      ],
+      "candidateBlobs": {
+        "B": "cf3e4898f64efd8fe564bb810ff0cae45a2ca51b",
+        "A": "37e77671df01306d078c8603207b84dfa441bf25"
+      },
+      "seedBlob": "3b882963c85d9cbfb9bc006a7fdb88fc6bee743e",
+      "protectedChecks": {
+        "frontmatter": true,
+        "code": true,
+        "inline": true,
+        "url": true,
+        "quote": true
+      }
+    }
+  ],
+  "evidence": {
+    "Z": "historical measurement rule bac834dc; schema 0dc907df; no original YAML reaggregation",
+    "Q": "03cbb89 diff and runs 41561569192 / 41561569081 + jobs logs",
+    "N": "public article and existing Seed only; no company repository access"
+  }
+}
