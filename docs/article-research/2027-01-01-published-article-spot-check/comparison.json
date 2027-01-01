@@ -1,0 +1,116 @@
+{
+  "ref": "158b12b5e76e04280475ae928486cd36df4b54c6",
+  "mapping": [
+    {
+      "id": "Z",
+      "path": "articles/surface-ultra-hybrid-qa.md",
+      "seed": "article_seeds/ai-driven-development/2026-12-11-surface-ultra-hybrid-qa.md",
+      "original": "B",
+      "improved": "A",
+      "blob": "1d73ccafc58282fea06adefe14c300292814cee0",
+      "seedBlob": "54f8eaf74b1799a7f27a779da6b8a9ffcede60bc",
+      "index": 8,
+      "count": 8,
+      "edits": [
+        [
+          "AIエージェントを使って開発する中で、私は実装だけでなく、実行した結果をどう確かめるかを考えてきた。今回は、そのために整理してきたQAの判断基準はそのままに、分析の実行場所を変える構想をまとめる。",
+          "AIエージェントを使って開発する中で、私は実装だけでなく、実行した結果をどう確かめるかを考えてきた。今回変えたいのは、QAの判断基準ではなく、失敗分析の実行場所だ。SurfaceやLLMがなくても、本文の合成データを使った形式検査から試せる。ただし、それでモデルの分析品質や実機の性能まで確かめられるわけではない。"
+        ]
+      ],
+      "candidateBlobs": {
+        "A": "b58b2f215967a5857b883a70d735ea2488dd1135",
+        "B": "1d73ccafc58282fea06adefe14c300292814cee0"
+      }
+    },
+    {
+      "id": "Q",
+      "path": "Qiita/public/plangate-advent-start.md",
+      "seed": "article_seeds/note-hub-plangate-river-skills/2026-09-24-note-hub-plangate-river-skills.md",
+      "original": "A",
+      "improved": "B",
+      "blob": "6dfa3d802c427945ecddb3c81436da549a41bb60",
+      "seedBlob": "08eea352d32b1fe538c29c5f6b656f6297d02340",
+      "index": 1,
+      "count": 2,
+      "edits": [
+        [
+          "テストはすべて通り、コードも計画どおりの2行だけ。ところが、最後のコミットには、計画で対象にしていなかった作業記録も入っていました。",
+          "テストはすべて通り、コードの差分も計画どおり2ファイル各1行でした。ところが、最後のコミットには、計画で対象にしていなかった作業記録17件も入っていました。"
+        ],
+        [
+          "変えないこと（Out of scope）にも、確かめる方法を用意するのがポイントです。今回は、その確かめ方も計画に書かせました。",
+          "変えないこと（Out of scope）にも、確かめる方法を用意するのがポイントです。今回は、その確かめ方も計画に書かせました。テストの成功と、最終コミットが変更範囲を守ったことは別々に確認する必要があります。"
+        ]
+      ],
+      "candidateBlobs": {
+        "A": "6dfa3d802c427945ecddb3c81436da549a41bb60",
+        "B": "613dcd7dd33ed4c16993dcf41c3b0bc46cd9d16d"
+      }
+    },
+    {
+      "id": "N",
+      "path": "articles_note/published/n514c78b42bf1.md",
+      "seed": "article_seeds/ai-driven-development/2026-10-15-swe-journey-requirements.md",
+      "original": "B",
+      "improved": "A",
+      "blob": "fb230e8e226b9389a1ba1819f14ec240cfaf2f41",
+      "seedBlob": "d9521ceb94a48ca7bc13ed67680bd9c1ab621e9b",
+      "index": 1,
+      "count": 6,
+      "edits": [
+        [
+          "**同じAIでも、依頼するユーザーのタイプによって、開発成果に大きな差が出ていたことです。**",
+          "**模擬ユーザーとの対話条件によって、要求された機能の最終テスト通過率に大きな差が出ていたことです。**"
+        ],
+        [
+          "でも、そこで話を終わらせたくありませんでした。",
+          "でも、専門知識の有無だけで話を終わらせたくありませんでした。"
+        ],
+        [
+          "今用意しているPBI分析やDiscoveryのスキルを通じて、AIが要求の曖昧さをどこまで自分で解消できるのか、そして、どの判断を人間に残すべきかを確かめていきたいと思います。",
+          "まずは曖昧なPBIを一つ選び、既存コードやログからAIが調べられることと、人間に確認する必要があることを分けてみる。今用意しているPBI分析やDiscoveryのスキルを通じて、AIが要求の曖昧さをどこまで自分で解消できるのか、そして、どの判断を人間に残すべきかを確かめていきたいと思います。"
+        ]
+      ],
+      "candidateBlobs": {
+        "A": "9f8c69ca753309e0f72d78066bc30b73ff50b0f0",
+        "B": "fb230e8e226b9389a1ba1819f14ec240cfaf2f41"
+      }
+    }
+  ],
+  "sampling": {
+    "source": "docs/article-graph.json at ref (promotion paths matching articles/*.md, Qiita/public/*.md, articles_note/published/*.md)",
+    "excludePathOrSeedSubstrings": [
+      "river-review-core-design",
+      "dat-exp-001-advent",
+      "nc8667790bca5",
+      "2026-12-09-review-skill-not-to-flag",
+      "2026-12-06-ai-expanded-2026-reflection",
+      "2026-12-24-ai-driven-development-experience"
+    ],
+    "sort": "path localeCompare",
+    "selection": "one Math.random() bucket per medium; 1-based index recorded; no redraw for article selection",
+    "labelCounterbalance": "randomized placement; unanimous initial A improved; one case randomly swapped before review",
+    "eligibleCounts": [
+      8,
+      2,
+      6
+    ]
+  },
+  "evidence": {
+    "Z": [
+      "Z seed at ref",
+      "docs/experiments/surface-ultra-hybrid-qa/README.md at ref",
+      "https://github.com/s977043/river-review/blob/9333fa20cc72282804850f8386191015898d11a4/src/lib/qa-evidence.mjs"
+    ],
+    "Q": [
+      "Q seed at ref",
+      "reviews/qiita/plangate-advent-start.md at ref",
+      "https://github.com/s977043/PlanGate/blob/v8.25.0/plugin/plangate/README.md",
+      "https://github.com/s977043/PlanGate/blob/v8.25.0/plugin/plangate/rules/mode-classification.md"
+    ],
+    "N": [
+      "N seed at ref",
+      "https://arxiv.org/html/2610.11559v1 Table 2 (parent verified; 13-model Final F2P architect 78.50, non-coder 23.00, difference 55.50 percentage points; no independent full-paper recheck)"
+    ]
+  }
+}

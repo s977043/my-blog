@@ -9,6 +9,7 @@ const PATHS = {
   protectedContent: '.claude/skills/article-humanizer-ja/references/protected-content.md',
   stylePatterns: '.claude/skills/article-humanizer-ja/references/style-patterns.md',
   evaluationGuide: '.claude/skills/article-humanizer-ja/references/evaluation-guide.md',
+  strategy: 'docs/content-channel-strategy.md',
   upstreamLicense: '.claude/skills/article-humanizer-ja/references/upstream-license.md',
   command: '.claude/commands/humanize-review.md',
   workflow: '.claude/workflows/article-review-improve-loop.js',
@@ -81,6 +82,17 @@ function validate(files) {
   }
   if (!protectedContent.includes('著者の言葉を初稿から残す')) errors.push('protected-content.md must link to author-source guidance')
   if (!evaluationGuide.includes('A/B評価')) errors.push('evaluation-guide.md must preserve A/B evaluation guidance')
+  // Static wiring only: semantic accuracy and actual reviewer independence are evaluated separately.
+  const spotCheckTokens = ['公開済み記事の抜き取り評価（review-only）', '著者意図・技術的正確性・読者価値・日本語表現', '本文のみ', '本文と根拠', '独立未検証', '採点後まで', '記事本体の変更・再公開・自動修正への昇格は行わない']
+  for (const token of spotCheckTokens) {
+    if (!evaluationGuide.includes(token)) errors.push(`evaluation-guide.md missing spot-check contract: ${token}`)
+  }
+  if (!files[PATHS.strategy].includes('references/evaluation-guide.md#公開済み記事の抜き取り評価review-only')) {
+    errors.push('shared strategy must reference the optional spot-check evaluation')
+  }
+  for (const ref of [PATHS.skill, PATHS.protectedContent, PATHS.strategy, PATHS.workflow, PATHS.noteWorkflow]) {
+    if (!files[ref].includes('根拠と限定を一緒に前出し')) errors.push(`missing evidence/limit guard: ${ref}`)
+  }
   if (!upstreamLicense.includes('4cc01cdd5aff4102888e9396c3ba16da99828f78')) {
     errors.push('upstream-license.md must pin the reviewed upstream commit')
   }
@@ -158,14 +170,15 @@ function selfTest() {
     ...Array.from({ length: 17 }, (_, i) => `| S${String(i + 1).padStart(2, '0')} | x | x | low |`),
     '| T01 | x | x | low |',
   ].join('\n')
-  base[PATHS.skill] = `---\nallowed-tools:\n  - Read\n  - Grep\n  - Glob\n---\nreview-only references/protected-content.md references/style-patterns.md references/evaluation-guide.md references/upstream-license.md`
-  base[PATHS.protectedContent] = 'Front Matter code URL 引用 数値 バージョン 筆者の実体験 著者の言葉を初稿から残す'
+  base[PATHS.skill] = `---\nallowed-tools:\n  - Read\n  - Grep\n  - Glob\n---\nreview-only references/protected-content.md references/style-patterns.md references/evaluation-guide.md references/upstream-license.md 根拠と限定を一緒に前出し`
+  base[PATHS.protectedContent] = 'Front Matter code URL 引用 数値 バージョン 筆者の実体験 著者の言葉を初稿から残す 根拠と限定を一緒に前出し'
   base[PATHS.stylePatterns] = patternRows
-  base[PATHS.evaluationGuide] = 'A/B評価'
+  base[PATHS.evaluationGuide] = 'A/B評価 公開済み記事の抜き取り評価（review-only） 著者意図・技術的正確性・読者価値・日本語表現 本文のみ 本文と根拠 独立未検証 採点後まで 記事本体の変更・再公開・自動修正への昇格は行わない'
+  base[PATHS.strategy] = 'references/evaluation-guide.md#公開済み記事の抜き取り評価review-only 根拠と限定を一緒に前出し'
   base[PATHS.upstreamLicense] = '4cc01cdd5aff4102888e9396c3ba16da99828f78 MIT License'
   base[PATHS.command] = '.claude/skills/article-humanizer-ja/SKILL.md .claude/skills/article-humanizer-ja/references/protected-content.md .claude/skills/article-humanizer-ja/references/style-patterns.md 記事本文は変更しない'
-  base[PATHS.workflow] = "{ title: 'Humanize' } { title: 'Verify' } HUMANIZE_SCHEMA humanizePrompt review-only workflowVerified phase('Humanize') phase('Verify') .claude/skills/article-humanizer-ja/SKILL.md .claude/skills/article-humanizer-ja/references/protected-content.md .claude/skills/article-humanizer-ja/references/style-patterns.md"
-  base[PATHS.noteWorkflow] = PATHS.protectedContent
+  base[PATHS.workflow] = "{ title: 'Humanize' } { title: 'Verify' } HUMANIZE_SCHEMA humanizePrompt review-only workflowVerified phase('Humanize') phase('Verify') .claude/skills/article-humanizer-ja/SKILL.md .claude/skills/article-humanizer-ja/references/protected-content.md .claude/skills/article-humanizer-ja/references/style-patterns.md 根拠と限定を一緒に前出し"
+  base[PATHS.noteWorkflow] = PATHS.protectedContent + ' 根拠と限定を一緒に前出し'
   base[PATHS.languageScript] = 'analyzeMarkdown WARN only --self-test'
   base[PATHS.package] = JSON.stringify({ scripts: {
     'check:article-humanizer-contract': 'node scripts/check-article-humanizer.js',
@@ -207,6 +220,23 @@ function selfTest() {
   if (!validate(missingAuthorSource).some((error) => error.includes('author-source guidance'))) {
     throw new Error('missing author-source reference fixture was not rejected')
   }
+  for (const token of ['公開済み記事の抜き取り評価（review-only）', '著者意図・技術的正確性・読者価値・日本語表現', '本文のみ', '本文と根拠', '独立未検証', '採点後まで', '記事本体の変更・再公開・自動修正への昇格は行わない']) {
+    const mutated = { ...base, [PATHS.evaluationGuide]: base[PATHS.evaluationGuide].replace(token, '') }
+    if (!validate(mutated).some((error) => error === `evaluation-guide.md missing spot-check contract: ${token}`)) {
+      throw new Error(`missing spot-check token fixture was not rejected: ${token}`)
+    }
+  }
+  const missingSpotCheckLink = { ...base, [PATHS.strategy]: base[PATHS.strategy].replace('references/evaluation-guide.md#公開済み記事の抜き取り評価review-only', '') }
+  if (!validate(missingSpotCheckLink).some((error) => error.includes('must reference the optional spot-check'))) {
+    throw new Error('missing optional spot-check link fixture was not rejected')
+  }
+  for (const ref of [PATHS.skill, PATHS.protectedContent, PATHS.strategy, PATHS.workflow, PATHS.noteWorkflow]) {
+    const mutated = { ...base, [ref]: base[ref].replace('根拠と限定を一緒に前出し', '') }
+    if (!validate(mutated).some((error) => error === `missing evidence/limit guard: ${ref}`)) {
+      throw new Error(`missing evidence/limit guard fixture was not rejected: ${ref}`)
+    }
+  }
+  console.log('[test:article-humanizer-contract] spot-check wiring: 13 negative cases PASS')
 
   console.log('[test:article-humanizer-contract] PASS')
 }
