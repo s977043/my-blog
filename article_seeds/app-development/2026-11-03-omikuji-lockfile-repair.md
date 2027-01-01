@@ -68,3 +68,9 @@ article_type_candidates:
 - [ ] 公開後、[SNS引き渡し案](../../docs/share-drafts/2026-11-03-omikuji-lockfile.md)を既存運用へ渡す。投稿・予約・計測は未実施。
 
 Lifecycle: DRAFTED。公開承認・実測結果はまだない。
+
+## 2027-01-02 抜き取り評価（内部記録・公開未承認）
+
+4視点盲検で、既存の手順に復旧結果と品質ゲート結果を別々に記録する旨を添える案が小差で優位。修復コミット・CIの中核結果を再照合した。既に分離した記録が本文にあり、大幅な改稿は不要。原稿・Plan・公開状態は変更しない。
+
+[評価・採否・未検証の記録](../../docs/article-research/2027-01-02-published-article-spot-check/README.md)

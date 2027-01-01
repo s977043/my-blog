@@ -143,3 +143,9 @@ private 6リポジトリのPRは照合に使わない（タイトルや番号を
 - [ ] 公開前に記録を再集計し、対象期間と実行日を更新する。あわせて、`wallClockMs` が数値の25件が両時刻の分かる40件の内数か、仮名refの分母319件の範囲、取り決め §4 の除外の有無を確かめる。
 
 Lifecycle: DRAFTED。初稿は `articles/dat-observation-gaps.md`（`published: false`）。
+
+## 2027-01-02 抜き取り評価（内部記録・公開未承認）
+
+著者意図・技術・読者・日本語の4視点盲検を実施。主要数値付近で集計単位の例外を示す案は有用だが、validatorの論点を中心主張に置き換える案には意図の退行指摘があり、inline codeの出現列差もあるため候補全体は不採用。既存Seedの25件の包含と319件の分母の再確認は未完了。原稿・Plan・公開状態は変更しない。
+
+[評価・採否・未検証の記録](../../docs/article-research/2027-01-02-published-article-spot-check/README.md)
