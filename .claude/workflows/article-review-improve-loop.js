@@ -163,7 +163,8 @@ const HUMANIZE_GUARD = `【Humanizeフェーズ専用制約】
 - コード、inline code、URL、引用、Front Matter、脚注、数値、日付、金額、割合、バージョン、製品名、API名、識別子、公式用語、筆者の経験を保護する。
 - 元記事にない経験・失敗談・会話・感情・数値・固有名詞を生成しない。
 - 「AIっぽい」という印象だけで指摘せず、場所・短い抜粋・理由・最小修正案を示す。
-- 具体性が不足する場合は、内容を補わず risk=high / requiresAuthorInput=true として著者入力を求める。
+- 具体性が不足する場合は、内容を補わず risk=high として指摘し、既存の著者回答・一次資料を確認した上で protected-content.md の著者入力要否に従う。
+- protected-content.md の著者の判断・理由・根拠の保護ルールを適用し、Seed等を確認できる範囲で照合する。
 - 指摘がなければ findings=[] とし、問題を捏造しない。
 `
 

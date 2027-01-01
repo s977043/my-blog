@@ -12,6 +12,7 @@ const PATHS = {
   upstreamLicense: '.claude/skills/article-humanizer-ja/references/upstream-license.md',
   command: '.claude/commands/humanize-review.md',
   workflow: '.claude/workflows/article-review-improve-loop.js',
+  noteWorkflow: '.claude/workflows/note-thesis-review-loop.js',
   languageScript: 'scripts/check-article-language-density.js',
   package: 'package.json',
 }
@@ -78,6 +79,7 @@ function validate(files) {
   for (const token of ['Front Matter', 'code', 'URL', '引用', '数値', 'バージョン', '筆者の実体験']) {
     if (!protectedContent.includes(token)) errors.push(`protected-content.md missing protected content: ${token}`)
   }
+  if (!protectedContent.includes('著者の言葉を初稿から残す')) errors.push('protected-content.md must link to author-source guidance')
   if (!evaluationGuide.includes('A/B評価')) errors.push('evaluation-guide.md must preserve A/B evaluation guidance')
   if (!upstreamLicense.includes('4cc01cdd5aff4102888e9396c3ba16da99828f78')) {
     errors.push('upstream-license.md must pin the reviewed upstream commit')
@@ -105,6 +107,10 @@ function validate(files) {
   }
   for (const token of ['HUMANIZE_SCHEMA', 'humanizePrompt', 'review-only', 'workflowVerified', "phase('Humanize')", "phase('Verify')", '.claude/skills/article-humanizer-ja/SKILL.md', PATHS.protectedContent, PATHS.stylePatterns]) {
     if (!workflow.includes(token)) errors.push(`workflow missing contract token: ${token}`)
+  }
+
+  if (!files[PATHS.noteWorkflow].includes(PATHS.protectedContent)) {
+    errors.push('note workflow must load the same protected-content detail')
   }
 
   const languageScript = files[PATHS.languageScript]
@@ -153,12 +159,13 @@ function selfTest() {
     '| T01 | x | x | low |',
   ].join('\n')
   base[PATHS.skill] = `---\nallowed-tools:\n  - Read\n  - Grep\n  - Glob\n---\nreview-only references/protected-content.md references/style-patterns.md references/evaluation-guide.md references/upstream-license.md`
-  base[PATHS.protectedContent] = 'Front Matter code URL 引用 数値 バージョン 筆者の実体験'
+  base[PATHS.protectedContent] = 'Front Matter code URL 引用 数値 バージョン 筆者の実体験 著者の言葉を初稿から残す'
   base[PATHS.stylePatterns] = patternRows
   base[PATHS.evaluationGuide] = 'A/B評価'
   base[PATHS.upstreamLicense] = '4cc01cdd5aff4102888e9396c3ba16da99828f78 MIT License'
   base[PATHS.command] = '.claude/skills/article-humanizer-ja/SKILL.md .claude/skills/article-humanizer-ja/references/protected-content.md .claude/skills/article-humanizer-ja/references/style-patterns.md 記事本文は変更しない'
   base[PATHS.workflow] = "{ title: 'Humanize' } { title: 'Verify' } HUMANIZE_SCHEMA humanizePrompt review-only workflowVerified phase('Humanize') phase('Verify') .claude/skills/article-humanizer-ja/SKILL.md .claude/skills/article-humanizer-ja/references/protected-content.md .claude/skills/article-humanizer-ja/references/style-patterns.md"
+  base[PATHS.noteWorkflow] = PATHS.protectedContent
   base[PATHS.languageScript] = 'analyzeMarkdown WARN only --self-test'
   base[PATHS.package] = JSON.stringify({ scripts: {
     'check:article-humanizer-contract': 'node scripts/check-article-humanizer.js',
@@ -190,6 +197,15 @@ function selfTest() {
   const wrongOrder = { ...base, [PATHS.workflow]: base[PATHS.workflow].replace("{ title: 'Humanize' } { title: 'Verify' }", "{ title: 'Verify' } { title: 'Humanize' }") }
   if (!validate(wrongOrder).some((error) => error.includes('must run before Verify'))) {
     throw new Error('phase-order fixture was not rejected')
+  }
+
+  const missingNoteProtection = { ...base, [PATHS.noteWorkflow]: '' }
+  if (!validate(missingNoteProtection).some((error) => error.includes('note workflow must load'))) {
+    throw new Error('missing note protection reference fixture was not rejected')
+  }
+  const missingAuthorSource = { ...base, [PATHS.protectedContent]: base[PATHS.protectedContent].replace('著者の言葉を初稿から残す', '') }
+  if (!validate(missingAuthorSource).some((error) => error.includes('author-source guidance'))) {
+    throw new Error('missing author-source reference fixture was not rejected')
   }
 
   console.log('[test:article-humanizer-contract] PASS')

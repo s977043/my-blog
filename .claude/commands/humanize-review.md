@@ -31,7 +31,7 @@ argument-hint: <article-path>
 - `Read` / `Grep` / `Glob` 以外を使わない
 - `Edit` / `Write` / Bash / git 操作を行わない
 - 指摘ゼロを許容し、問題を捏造しない
-- 具体性不足は、実在しない例を補わず `requiresAuthorInput: true` で返す
+- 具体性不足は、実在しない例を補わず、既存の著者回答・一次資料を確認してから protected-content.md の著者入力要否に従って返す
 - コード、URL、引用、数値、日付、バージョン、公式用語を変更対象にしない
 - `articles_note/drafts/` は正本ではないことを結果に明記する
 
