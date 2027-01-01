@@ -9,6 +9,7 @@
 // ■ 判定
 //   - high の例外は domutils の指定勧告URLだけに限定し、critical は常に exit 1
 //   - EXPIRES を過ぎると例外は無効になり exit 1。延長する前に cheerio / zenn-cli の更新を確認する
+//   - 有効な例外が残り7日以内なら、CI warningで期限前の再評価を促す（判定は変更しない）
 //   - audit の実行失敗・不正な v2 レポート・勧告の参照不整合は exit 1
 //
 // ■ 使い方
@@ -19,6 +20,7 @@ const { spawnSync } = require("child_process");
 
 const LABEL = "[check:audit]";
 const EXPIRES = "2027-01-22T00:00:00+09:00";
+const EXPIRY_WARNING_MS = 7 * 24 * 60 * 60 * 1000;
 const ADVISORY_PREFIX = "https://github.com/advisories/";
 const EXCEPTIONS = [
   "GHSA-42h4-gpjh-8xhf",
@@ -114,7 +116,8 @@ function evaluate(report, now) {
     if (!expired && adv.severity === "high" && adv.name === "domutils" && id) ignored.add(id);
     else blocked.set(`${adv.name}:${adv.url}`, `${adv.name}: ${adv.title} (${adv.url})`);
   }
-  return { expired, blocked: [...blocked.values()], ignored: [...ignored] };
+  const expiringSoon = ignored.size > 0 && !expired && Date.parse(EXPIRES) - now <= EXPIRY_WARNING_MS;
+  return { expired, expiringSoon, blocked: [...blocked.values()], ignored: [...ignored] };
 }
 
 function evaluateProcess(res, now) {
@@ -129,20 +132,28 @@ function evaluateProcess(res, now) {
   return result;
 }
 
+function reportResult({ expired, expiringSoon, blocked, ignored }, githubActions, output = console) {
+  if (ignored.length) output.log(`${LABEL} 除外中（${EXPIRES} まで）: ${ignored.join(", ")}`);
+  if (expiringSoon) {
+    const message = `${LABEL} 例外期限が7日以内です（${EXPIRES}）。上流更新・互換性を再評価してください: ${ignored.join(", ")}`;
+    if (githubActions) output.log(`::warning title=Dependency audit exception expiring::${message}`);
+    else output.warn(message);
+  }
+  if (!blocked.length) {
+    output.log(`${LABEL} OK`);
+    return 0;
+  }
+  if (expired) output.error(`${LABEL} 例外は ${EXPIRES} で期限切れです`);
+  for (const line of blocked) output.error(`${LABEL} ${line}`);
+  return 1;
+}
+
 function main() {
   const res = spawnSync("npm", ["audit", "--json", "--omit=dev"], {
     encoding: "utf8",
     maxBuffer: 16 * 1024 * 1024,
   });
-  const { expired, blocked, ignored } = evaluateProcess(res, Date.now());
-  if (ignored.length) console.log(`${LABEL} 除外中（${EXPIRES} まで）: ${ignored.join(", ")}`);
-  if (!blocked.length) {
-    console.log(`${LABEL} OK`);
-    return 0;
-  }
-  if (expired) console.error(`${LABEL} 例外は ${EXPIRES} で期限切れです`);
-  for (const line of blocked) console.error(`${LABEL} ${line}`);
-  return 1;
+  return reportResult(evaluateProcess(res, Date.now()), process.env.GITHUB_ACTIONS === "true");
 }
 
 function selfTest() {
@@ -166,6 +177,33 @@ function selfTest() {
     metadata: { vulnerabilities: { info: 0, low: 0, moderate: 0, high: 0, critical: 0, total: 0 } },
   };
   assert.equal(evaluate(clean, before).blocked.length, 0);
+  const warningStart = Date.parse(EXPIRES) - 7 * 24 * 60 * 60 * 1000;
+  assert.equal(evaluate(allowed, warningStart - 1).expiringSoon, false);
+  assert.equal(evaluate(allowed, warningStart).expiringSoon, true);
+  assert.equal(evaluate(allowed, before).expiringSoon, true);
+  assert.equal(evaluate(allowed, before + 1).expiringSoon, false);
+  assert.equal(evaluate(clean, before).expiringSoon, false);
+  assert.equal(evaluate(report(EXCEPTIONS[0], "critical"), before).expiringSoon, false);
+  assert.equal(evaluate(report("GHSA-new"), before).expiringSoon, false);
+  assert.equal(evaluate(allowed, warningStart).blocked.length, 0);
+  function capture(result, githubActions) {
+    const logs = { log: [], warn: [], error: [] };
+    const output = Object.fromEntries(Object.keys(logs).map(key => [key, line => logs[key].push(line)]));
+    return { code: reportResult(result, githubActions, output), logs };
+  }
+  const soon = evaluate(allowed, warningStart);
+  const github = capture(soon, true);
+  assert.equal(github.code, 0);
+  assert.equal(github.logs.log.filter(line => line.startsWith("::warning title=Dependency audit exception expiring::")).length, 1);
+  assert.equal(github.logs.warn.length, 0);
+  const local = capture(soon, false);
+  assert.equal(local.code, 0);
+  assert.equal(local.logs.warn.length, 1);
+  assert.ok(local.logs.warn[0].includes(EXPIRES));
+  assert.ok(local.logs.warn[0].includes(EXCEPTIONS[0]));
+  assert.equal(capture(evaluate(allowed, warningStart - 1), true).logs.log.some(line => line.startsWith("::warning")), false);
+  assert.equal(capture(evaluate(allowed, before + 1), true).code, 1);
+  assert.equal(capture(evaluate(clean, before), true).logs.log.some(line => line.startsWith("::warning")), false);
   assert.throws(() => evaluate(clean, NaN));
   for (const id of EXCEPTIONS) {
     assert.deepEqual(evaluate(report(id), before).ignored, [id]);

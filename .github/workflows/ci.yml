@@ -78,6 +78,7 @@ jobs:
           npm run test:reader-review-targets
           npm run test:due
           npm run test:audit
+          npm run test:zenn-dependency-compat
           npm run test:learnings-promotion
           npm run test:growth-signals
           npm run test:talk
