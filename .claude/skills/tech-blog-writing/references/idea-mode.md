@@ -147,7 +147,7 @@ Draftの配置は既存媒体規約を再利用する。
 - Qiita: `npm run new:qiita -- <slug>` または既存雛形を使い、公開準備までは `ignorePublish: true` を維持する
 - izanami: `articles_izanami/<slug>.md` を `status: draft` で作る
 
-Draftには `Draft Article Plan` の **Reader Problem / Central Claim / Evidence Boundary / Outline / Out of Scope / claim_boundary** を入力契約として渡す。外部記事や検索結果から新しい中心主張を無断で追加しない。
+Draftには `Draft Article Plan` の **Reader Problem / Central Claim / Evidence Boundary / Outline / Out of Scope / claim_boundary** を入力契約として渡す。外部記事や検索結果から新しい中心主張を無断で追加しない。実体験・判断が主題なら、正本 `docs/content-channel-strategy.md` の「著者の言葉を初稿から残す」に従い、参照箇所と記録の種類を既存 Evidence Boundary / Outline に残して Draft 担当へ渡す。
 
 Draft作成後は、新しいレビュー系を作らず既存フローへ渡す。
 

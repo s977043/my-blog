@@ -950,6 +950,30 @@
       "legacy": false
     },
     {
+      "id": "seed-20270101-author-wording-before-humanize",
+      "path": "article_seeds/ai-driven-development/2027-01-01-author-wording-before-humanize.md",
+      "title": "AIで文章を整える前に、著者の判断を残すと何が変わるか",
+      "date": "2027-01-01",
+      "status": "seed",
+      "topics": [
+        "ai-driven-development",
+        "writing",
+        "verification"
+      ],
+      "source": "mixed",
+      "source_url": "https://gist.github.com/sevenc-nanashi/91ae13582b261e5105a9b635f27af107",
+      "source_ref": "docs/article-research/2027-01-01-author-wording-pilot/README.md",
+      "evidence_status": "observed",
+      "promoted_to": [],
+      "article_type_candidates": [
+        "analysis",
+        "evidence"
+      ],
+      "author_input_required_count": 0,
+      "author_input_gate_open": false,
+      "legacy": false
+    },
+    {
       "id": "seed-20261103-omikuji-lockfile-repair",
       "path": "article_seeds/app-development/2026-11-03-omikuji-lockfile-repair.md",
       "title": "pnpmの重複lock修復と検証範囲を分ける",

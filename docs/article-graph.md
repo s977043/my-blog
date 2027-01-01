@@ -6,8 +6,8 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 
 ## Summary
 
-- Seeds: 45
-- Explicit provenance contract: 37
+- Seeds: 46
+- Explicit provenance contract: 38
 - Legacy seeds: 8
 - Promotion edges: 27
 - Seeds with open author input gate: 7
@@ -54,6 +54,7 @@ This is a read-only projection of `article_seeds/`. The source of truth remains 
 | `seed-20261220-ai-review-checklist-quality` | 2026-12-20 | seed | experience | observed | 1 | analysis, experience | AIレビューにチェックリストを追加すると、品質は本当に上がるのか | `article_seeds/ai-driven-development/2026-12-20-ai-review-checklist-quality.md` | 0 |
 | `seed-20261222-approval-vs-verification-display` | 2026-12-22 | seed | experience | observed | 0 | experience, analysis | AI の承認は、何を確認したと言えるのか | `article_seeds/ai-driven-development/2026-12-22-approval-vs-verification-display.md` | 0 |
 | `seed-20261224-ai-driven-development-experience` | 2026-12-24 | seed | experience | observed | 0 | experience | AIに実装を任せるほど、これまでの経験を使うようになった | `article_seeds/ai-driven-development/2026-12-24-ai-driven-development-experience.md` | 1 |
+| `seed-20270101-author-wording-before-humanize` | 2027-01-01 | seed | mixed | observed | 0 | analysis, evidence | AIで文章を整える前に、著者の判断を残すと何が変わるか | `article_seeds/ai-driven-development/2027-01-01-author-wording-before-humanize.md` | 0 |
 | `seed-20261103-omikuji-lockfile-repair` | 2026-11-03 | seed | external | verified | 0 | analysis | pnpmの重複lock修復と検証範囲を分ける | `article_seeds/app-development/2026-11-03-omikuji-lockfile-repair.md` | 1 |
 | `seed-20261209-r0-routing-all-inputs` | 2026-12-09 | seed | experience | verified | 0 | tutorial | エージェント構成の選択ルールを全入力で実行する | `article_seeds/dat-routing/2026-12-09-r0-routing-all-inputs.md` | 1 |
 | `seed-20260911-media-operating-system-boundaries` | 2026-09-11 | seed | experience | observed | 0 | experience, analysis | Webメディアを4つのリポジトリに分けた。分けたかったのはコードではなく「変更理由」だった | `article_seeds/media-operating-system/2026-09-11-four-repository-media-operating-system.md` | 1 |

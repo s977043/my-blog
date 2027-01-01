@@ -295,6 +295,7 @@ const LOOP_CONFIGS = [
     ],
     guidance: `${NOTE_STYLE_RULES}
 【言語密度レビューの保護領域（article-humanizer-ja 準拠）】
+- .claude/skills/article-humanizer-ja/references/protected-content.md を Read し、著者の判断・理由・根拠の保護ルールを適用する。
 - 主張・結論・強調点、筆者の実体験・感情・時系列、数値・日付・バージョン、製品名やAPI名などの固有名詞、公式用語、コードブロック、inline code、URL、引用、出典、Front Matter は変更対象にしない。
 - 保護領域に触れないと解消できない指摘は、その旨を reason に明記し「著者確認が必要」と書く。指摘を通すために事実や経験を作らない。
 - 「AIっぽい」という印象だけを理由に指摘しない。場所・抜粋・理由・最小修正案を必ず書く。全文リライトを提案しない。
