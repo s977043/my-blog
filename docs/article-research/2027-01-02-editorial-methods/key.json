@@ -1,0 +1,80 @@
+[
+  {
+    "path": "articles/dat-observation-gaps.md",
+    "seed": "article_seeds/ai-driven-development/2026-11-06-dat-observation-gaps.md",
+    "method": 4,
+    "original": "**この記事で扱わないこと**: 品質・速度・コストの改善、エージェント構成の優劣。記録には効果を言える設計がなく、この記事でも効果は主張しません。",
+    "standard": "**この記事で扱わないこと**: 品質・速度・コストの改善、エージェント構成の優劣。効果を測れる設計ではないため、改善したとは言えません。",
+    "trial": "**この記録で判断できないこと**: 品質・速度・コストが改善したか、どのエージェント構成が優れているか。効果を測れる設計ではありません。",
+    "order": [
+      1,
+      0,
+      2
+    ]
+  },
+  {
+    "path": "articles/openspec-plangate-living-spec.md",
+    "seed": "article_seeds/ai-driven-development/2026-09-30-openspec-plangate-living-spec.md",
+    "method": 3,
+    "original": "この記事では、OpenSpecを導入する手順ではなく、そこから見えた **Current What（現在どうあるべきか）と Changed What（今回何を変えるか）を分ける設計**を整理します。",
+    "standard": "この記事では、**Current What（現在どうあるべきか）と Changed What（今回何を変えるか）を分ける設計**を整理します。OpenSpecの導入手順は扱いません。",
+    "trial": "**現在どうあるべきか（Current What）と、今回何を変えるか（Changed What）**。この2つを分ける設計を整理します。OpenSpecの導入手順は扱いません。",
+    "order": [
+      1,
+      0,
+      2
+    ]
+  },
+  {
+    "path": "Qiita/public/pnpm-duplicate-lockfile-repair.md",
+    "seed": "article_seeds/app-development/2026-11-03-omikuji-lockfile-repair.md",
+    "method": 7,
+    "original": "デジタルおみくじの[公開PR #466](https://github.com/s977043/digital-omikuji/pull/466)では、`acorn@8.17.0` の重複を取り除く8行の削除で、後続の検証を実行できる状態になりました。ただし、CI全体は成功していません。小さな修復で何が確かめられ、どこからが別の課題なのかを整理します。",
+    "standard": "デジタルおみくじの[公開PR #466](https://github.com/s977043/digital-omikuji/pull/466)では、`acorn@8.17.0` の重複を取り除く8行の削除で、後続の検証を実行できるようになりました。ただし、CI全体は成功していません。小さな修復で何が確かめられ、どこからが別の課題なのかを整理します。",
+    "trial": "CI全体は成功していません。デジタルおみくじの[公開PR #466](https://github.com/s977043/digital-omikuji/pull/466)では、`acorn@8.17.0` の重複を取り除く8行の削除で、後続の検証を実行できるようになりました。小さな修復で何が確かめられ、どこからが別の課題なのかを整理します。",
+    "order": [
+      2,
+      0,
+      1
+    ]
+  },
+  {
+    "path": "Qiita/public/river-review-advent-skill.md",
+    "seed": "article_seeds/ai-driven-development/2026-09-29-river-review-core-design.md",
+    "method": 16,
+    "original": "AI にコードレビューを頼んで指摘がゼロだったとき、件数だけを見ても、必要な観点をチェックしたうえで問題がなかったのか、その観点自体を見ていなかったのかは区別できません。",
+    "standard": "指摘件数だけでは、必要な観点を確認して問題がなかったのか、その観点を見ていなかったのかは区別できません。",
+    "trial": "指摘件数だけでは、この二つを区別できません。",
+    "order": [
+      2,
+      0,
+      1
+    ]
+  },
+  {
+    "path": "articles_note/published/nfb23210337f3.md",
+    "seed": "article_seeds/ai-driven-development/2026-12-11-ai-review-qa-session.md",
+    "method": 8,
+    "original": "結果は、5件の受け入れ条件がすべてPASSでした。ところが、検査を担当したAIから、確かめたかったことと、検証プログラムが実際に確かめていることにずれがあるという報告がありました。",
+    "standard": "受け入れ条件は5件ともPASSでした。ただ、検査担当のAIから、確かめたかったことと検証プログラムが実際に確かめていることにずれがあると報告がありました。",
+    "trial": "受け入れ条件は5件ともPASSでした。ところが、検査担当のAIから報告がありました。私が確かめたかったことと、検証プログラムが実際に確かめていることがずれていたのです。",
+    "order": [
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "path": "articles_note/published/ncca66b762ee8.md",
+    "seed": "article_seeds/self-introduction/2026-11-28-self-introduction.md",
+    "method": 17,
+    "original": "AIで一人でも速く進められる場面が増えました。ただ、それがチームとしての成果につながるとは限りません。このnoteでは、一人の速さをチームの成果につなげる運用設計について書いています。",
+    "standard": "AIで一人でも速く進められる場面が増えました。ただ、チームの成果につながるとは限りません。このnoteでは、一人の速さをチームの成果につなげる運用設計について書いています。",
+    "trial": "AIで一人でも速く進められる場面が増えました。ただ、それがチームの成果につながるとは限りません。一人の速さをどうすればチームの成果につなげられるのか。このnoteでは、そのための運用設計について書いています。",
+    "order": [
+      1,
+      0,
+      2
+    ]
+  }
+]
